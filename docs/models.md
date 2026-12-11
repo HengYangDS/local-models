@@ -7,14 +7,14 @@
 
 ## 六个包
 
-| 包 | 上游仓库 | revision | 文件 | 字节 | 与上游清单的比对 |
-| --- | --- | --- | --- | --- | --- |
-| `ltx-2.3-mlx-q8` | `dgrauet/ltx-2.3-mlx-q8` | `69f8f11996b7b2ee54e82d0db7a5acad14b8685d` | 14 | 29,754,520,490 | 清单里 7 个 LFS 文件与 sha256 一致；其余 7 个小文件清单未记 oid，只记本地值 |
-| `gemma-3-12b-it-4bit` | `mlx-community/gemma-3-12b-it-4bit` | `86cc6a8dedbc456dd0e4af01a9d09f396f77e558` | 14 | 8,068,019,732 | 4 个 LFS 文件一致；10 个小文件只记本地值。LTX-2.3 的文本塔 |
-| `ltx-2.5-mlx-q8` | `dgrauet/ltx-2.5-mlx-q8` | `746ca9aacb697d2c739f544d68b584214dedcc75` | 27 | 74,718,757,219 | 15 个 LFS 文件一致；12 个小文件只记本地值；两次下载各有校验回执 |
-| `acestep-1.5` | `ACE-Music/Ace-Step1.5` | `19671f406d603126926c1b7e2adc169acbcade22` | 26 | 10,092,095,115 | 26 个文件里 24 个一致；2 个 `.py` 由 ACE-Step 包写入，见下 |
-| `flux2-klein-4b-q4` | `mflux-community/flux2-klein-4b-mflux-q4` | `794cd159538149ad9830848508c31f0ea7088e58` | 13 | 4,619,704,206 | 13 个文件与下载时 etag 逐一一致 |
-| `z-image-turbo-q4` | `mflux-community/z-image-turbo-mflux-q4` | `f427e257d8e6ffa03edd4d9ac554a05809da456c` | 13 | 5,902,988,435 | 13 个文件与下载时 etag 逐一一致 |
+| 包                    | 上游仓库                                  | revision                                   | 文件 | 字节           | 与上游清单的比对                                                            |
+| --------------------- | ----------------------------------------- | ------------------------------------------ | ---- | -------------- | --------------------------------------------------------------------------- |
+| `ltx-2.3-mlx-q8`      | `dgrauet/ltx-2.3-mlx-q8`                  | `69f8f11996b7b2ee54e82d0db7a5acad14b8685d` | 14   | 29,754,520,490 | 清单里 7 个 LFS 文件与 sha256 一致；其余 7 个小文件清单未记 oid，只记本地值 |
+| `gemma-3-12b-it-4bit` | `mlx-community/gemma-3-12b-it-4bit`       | `86cc6a8dedbc456dd0e4af01a9d09f396f77e558` | 14   | 8,068,019,732  | 4 个 LFS 文件一致；10 个小文件只记本地值。LTX-2.3 的文本塔                  |
+| `ltx-2.5-mlx-q8`      | `dgrauet/ltx-2.5-mlx-q8`                  | `746ca9aacb697d2c739f544d68b584214dedcc75` | 27   | 74,718,757,219 | 15 个 LFS 文件一致；12 个小文件只记本地值；两次下载各有校验回执             |
+| `acestep-1.5`         | `ACE-Music/Ace-Step1.5`                   | `19671f406d603126926c1b7e2adc169acbcade22` | 26   | 10,092,095,115 | 26 个文件里 24 个一致；2 个 `.py` 由 ACE-Step 包写入，见下                  |
+| `flux2-klein-4b-q4`   | `mflux-community/flux2-klein-4b-mflux-q4` | `794cd159538149ad9830848508c31f0ea7088e58` | 13   | 4,619,704,206  | 13 个文件与下载时 etag 逐一一致                                             |
+| `z-image-turbo-q4`    | `mflux-community/z-image-turbo-mflux-q4`  | `f427e257d8e6ffa03edd4d9ac554a05809da456c` | 13   | 5,902,988,435  | 13 个文件与下载时 etag 逐一一致                                             |
 
 2026-12-12 用下面的命令全量复算过一遍：六个包的文件大小与 sha256 与本记录一致。LTX-2.5 还留着两次下载后的回执，`build/evidence/video/weights/ltx25-fetch-done.json` 记 25 个文件 `ok`、`bad` 与 `missing` 皆空，`ltx25-dev-done.json` 记 dev 权重与蒸馏 LoRA 各 `ok`。
 
@@ -43,6 +43,7 @@ evidence/video/weights/ltx-2.3-mlx-q8/vae_decoder.safetensors	814349531	f404026f
 evidence/video/weights/ltx-2.3-mlx-q8/vae_encoder.safetensors	637885319	1512f5ef8387901db0baecb328690676e2667ddf2b63e28f8e6645188c1a8c06
 evidence/video/weights/ltx-2.3-mlx-q8/vocoder.safetensors	258313851	410cee86c14f76956bf487d153211ef15050fe8bf51f86d47a1d27ca6e3ba287
 ```
+
 ```text rec-gemma-3-12b-it-4bit
 evidence/video/weights/gemma-3-12b-it-4bit/README.md	945	e6cbf9a42bcd91e2ca8299ba0c509b3b4df5d565b59866ccca79c2f3cbe6a6a0
 evidence/video/weights/gemma-3-12b-it-4bit/added_tokens.json	35	50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946
@@ -59,6 +60,7 @@ evidence/video/weights/gemma-3-12b-it-4bit/tokenizer.json	33384568	4667f2089529e
 evidence/video/weights/gemma-3-12b-it-4bit/tokenizer.model	4689074	1299c11d7cf632ef3b4e11937501358ada021bbdf7c47638d13c0ee982f2e79c
 evidence/video/weights/gemma-3-12b-it-4bit/tokenizer_config.json	1157007	0d95398b39395e5cfb290683a78f3fb0551223c672d8b033333c1a5307473760
 ```
+
 ```text rec-ltx-2.5-mlx-q8
 evidence/video/weights/ltx-2.5-mlx-q8/LICENSE	34441	f73a218c7d5acb02e607d6ac3b1ae11f26b346f08674e0cbad3f0f0e600244e1
 evidence/video/weights/ltx-2.5-mlx-q8/README.md	2410	4ae56d7c5b7467aca173437dd39a5518829b57998e249cdc60b54a930dcdb9b3
@@ -88,6 +90,7 @@ evidence/video/weights/ltx-2.5-mlx-q8/vae_encoder_av.safetensors	637886994	5d627
 evidence/video/weights/ltx-2.5-mlx-q8/vae_encoder_conv.safetensors	637887026	5e1be85f6d31ec059853077101ff673fd6c37f3057194432a8b6f1117e2795fd
 evidence/video/weights/ltx-2.5-mlx-q8/vocoder.safetensors	258315824	da8635f84dc97d35aad860810ca86a2fad8e5f4df8073fff23a4d5d5043ea506
 ```
+
 ```text rec-acestep-1.5
 evidence/music/weights/checkpoints/Qwen3-Embedding-0.6B/added_tokens.json	707	c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680
 evidence/music/weights/checkpoints/Qwen3-Embedding-0.6B/chat_template.jinja	4116	87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5
@@ -116,6 +119,7 @@ evidence/music/weights/checkpoints/config.json	1968	74745ff704ea49164c3d2d1c99fc
 evidence/music/weights/checkpoints/vae/config.json	425	14e019904df567f26df750317a70e2bd08f9f8f3c40ff4a24c97d1cd3f20ccd2
 evidence/music/weights/checkpoints/vae/diffusion_pytorch_model.safetensors	337431388	da17edb604c40deaf09e9b24974e590d1ca83a374070e5d0884cfa4bed9a99b0
 ```
+
 ```text rec-flux2-klein-4b-q4
 runtime/models/image/flux2-klein-4b-q4/.gitattributes	1580	caf3ca02d5e883f643e939cbed54f94237f94c171797f0dfea5e25c7e33315b3
 runtime/models/image/flux2-klein-4b-q4/README.md	2948	eb0e4b2314ba76cd0b02e03fa4c764d0fafd613122b0ead27c3370f87dcfbabe
@@ -131,6 +135,7 @@ runtime/models/image/flux2-klein-4b-q4/transformer/model.safetensors.index.json	
 runtime/models/image/flux2-klein-4b-q4/vae/0.safetensors	165107888	688ae0c3d2e93573ce8a6d3561d793cf6de5a4207b2e128cad6cd0d71e43b10f
 runtime/models/image/flux2-klein-4b-q4/vae/model.safetensors.index.json	17547	e13e551dabf8c088c8b3c6f52fca3f9e64ead5c42dd592586c7a1f868607afa4
 ```
+
 ```text rec-z-image-turbo-q4
 runtime/models/image/z-image-turbo-q4/.gitattributes	1580	caf3ca02d5e883f643e939cbed54f94237f94c171797f0dfea5e25c7e33315b3
 runtime/models/image/z-image-turbo-q4/README.md	2893	1b4ec1e3e5087d87bb6c98c0585a2fb581490a1a5238740dec9a0938901184dc
@@ -146,11 +151,12 @@ runtime/models/image/z-image-turbo-q4/transformer/model.safetensors.index.json	6
 runtime/models/image/z-image-turbo-q4/vae/0.safetensors	164654177	531f8197f218382e2f5d300bee1a0b42edbc50ad7f181e37e994b9d1ca471a58
 runtime/models/image/z-image-turbo-q4/vae/model.safetensors.index.json	17378	ba128a93e6b3c2272c89d77a9df440d22b5ab558855884fc7cd02d1392c617bb
 ```
+
 ## 怎么核对
 
 读本文件里的记录，对 `build/` 下每个文件重算大小与 sha256，与记录逐行比对。只读，约 130 GB 读盘，几分钟。
 
-```bash
+````bash
 R=~/projects/local-models
 N=$R/docs/models.md
 for tag in ltx-2.3-mlx-q8 gemma-3-12b-it-4bit ltx-2.5-mlx-q8 acestep-1.5 flux2-klein-4b-q4 z-image-turbo-q4; do
@@ -163,7 +169,7 @@ for tag in ltx-2.3-mlx-q8 gemma-3-12b-it-4bit ltx-2.5-mlx-q8 acestep-1.5 flux2-k
       done
   ) >/dev/null && echo "$tag matches" || echo "$tag DIFFERS"
 done
-```
+````
 
 只比对记录里列出的文件。包里多出的文件不会报，所以下载或替换权重之后要重新生成该包的记录块，再跑上面的命令。
 
