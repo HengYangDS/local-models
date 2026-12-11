@@ -1,0 +1,7 @@
+# Weights, corpora, generated audio/video and run evidence: rebuildable or reproducible from
+# the pinned sources named in docs/ and models.md. The bench scripts resolve here at runtime.
+/build/
+
+# Bytecode Python writes when a bench script is imported.
+__pycache__/
+*.pyc
