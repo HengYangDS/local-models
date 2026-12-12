@@ -2,19 +2,22 @@
 
 semble 0.7.4 ranks with a hybrid of this model's cosine scores and BM25; alpha weights the two
 (1.0 = semantic only, 0.0 = BM25 only, None = its own query-type guess). The question here is
-whether the semantic half earns its place on this repository, which is a Python codebase with
-English docstrings and Chinese documents.
+whether the semantic half earns its place on a codebase: this repository by default, and any
+other checkout passed with --root.
 
-Gold: every code chunk whose top-level docstring is natural language. The first paragraph of the
-docstring is the query and the chunk's own location is the target; all other chunks are
-distractors. A query that repeats its own identifier is dropped, since BM25 would then match the
-name and the measurement would say nothing about behaviour search.
+Gold comes from the code itself: every Python docstring and every TypeScript JSDoc comment is a
+natural-language description of one definition, and the definition's own chunk is its target. A
+query that repeats its own identifier is dropped, since BM25 would then match the name and the
+measurement would say nothing about behaviour search. A whole file is parsed, not a chunk: most
+chunks begin inside a body, so an AST of a chunk finds only the few definitions that start one
+(12 of 486 here on 2026-12-12).
 
 Symbol set: the definition's own name, which is how an agent searches when it knows the symbol; it
 shows what the code-tuned reranker is tuned for.
 
-Chinese probe: ten hand-written queries, each naming one function of this repository in Chinese,
-to show what the model does when the query language differs from the corpus. Small by design.
+Chinese probe: ten hand-written queries naming functions of this repository, to show what the
+model does when the query language differs from the corpus. Small by design, and it resolves only
+against this repository.
 
 No ticket: CPU only, one model of 16M parameters.
 
@@ -24,16 +27,19 @@ repository's own docstrings; semble's index and search are used as they ship.
 
 import argparse
 import ast
+import hashlib
 import json
+import re
 import statistics
-import textwrap
 import time
+from pathlib import Path
 
 from semble.index import SembleIndex
 from semble.types import ContentType
 
 from paths import EVIDENCE, REPO
 
+SKIP = {"node_modules", "build", "dist", ".venv", "venv", "__pycache__", ".git", "tmp"}
 # (file, definition text, Chinese query). The text is matched inside a chunk, not by line.
 PROBE = [
     ("embed_hard.py", "def literal(", "从另一个脚本里读出顶层常量，不执行它"),
@@ -48,48 +54,83 @@ PROBE = [
     ("ocr_degraded.py", "def lowres(", "把页面缩小再放大，模拟低分辨率"),
 ]
 SETTINGS = [("hybrid (auto)", None, True), ("BM25 only", 0.0, True), ("semantic only", 1.0, True), ("hybrid, no rerank", None, False)]
+DECL = re.compile(r"^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|class|interface|type)\s+(\w+)|^(?:export\s+)?(?:const|let)\s+(\w+)\s*=")
 
 
-def gold(chunks):
-    """(query, file, start_line) from every docstring in the repository's Python files.
+def log(**event) -> None:
+    print(json.dumps(event, ensure_ascii=False), flush=True)
 
-    Parsing whole files rather than chunks: a chunk usually starts inside a body, so an AST of the
-    chunk finds only the few definitions that happen to begin a chunk. Each docstring is mapped to
-    the chunk that contains its definition's line.
-    """
+
+def py_defs(path):
+    """(name, line, docstring, all names in the file) for every documented definition."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except SyntaxError:
+        return []
+    names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+    out = []
+    # A module docstring describes its file's purpose; line 1 lands in the file's first chunk.
+    module_doc = ast.get_docstring(tree, clean=True)
+    if module_doc:
+        out.append((None, 1, module_doc, names))
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            doc = ast.get_docstring(node, clean=True)
+            if doc:
+                out.append((node.name, node.lineno, doc, names))
+    return out
+
+
+def ts_defs(path):
+    """(name, line, jsdoc, all names in the file) for each declaration with a /** */ block above."""
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    names = {(m.group(1) or m.group(2)) for m in map(DECL.match, lines) if m}
+    out, i = [], 0
+    while i < len(lines):
+        if lines[i].strip().startswith("/**"):
+            block, j = [], i
+            while j < len(lines) and "*/" not in lines[j]:
+                block.append(lines[j].strip().lstrip("/*").strip())
+                j += 1
+            for k in range(j + 1, min(j + 4, len(lines))):
+                match = DECL.match(lines[k])
+                if match:
+                    text = " ".join(part for part in block if part and not part.startswith("@"))
+                    out.append((match.group(1) or match.group(2), k + 1, text, names))
+                    break
+            i = j + 1
+            continue
+        i += 1
+    return out
+
+
+def gold(root, chunks, cap):
+    """(items, symbols): queries from doc comments, and symbol names, each mapped to its chunk."""
     by_file = {}
     for chunk in chunks:
         by_file.setdefault(chunk.file_path, []).append(chunk)
     items, symbols, seen = [], [], set()
-    for path in sorted(REPO.rglob("*.py")):
-        rel = str(path.relative_to(REPO))
-        if "build" in path.parts or rel not in by_file:
+    paths = [p for p in sorted(root.rglob("*")) if p.suffix in (".py", ".ts") and not SKIP & set(p.parts)]
+    for path in paths:
+        rel = path.relative_to(root).as_posix()
+        if rel not in by_file:
             continue
-        try:
-            tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
-        except SyntaxError:
-            continue
-        names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Module)):
-                continue
-            doc = ast.get_docstring(node, clean=True)
-            if not doc:
-                continue
+        for name, line, doc, names in (py_defs(path) if path.suffix == ".py" else ts_defs(path)):
             para = " ".join(doc.strip().split("\n\n")[0].split())
             if len(para) < 25 or para in seen:
                 continue
-            if any(name.lower() in para.lower().split() for name in names):
+            if any(n.lower() in para.lower().split() for n in names):
                 continue
-            line = 1 if isinstance(node, ast.Module) else node.lineno
             chunk = next((c for c in by_file[rel] if c.start_line <= line <= c.end_line), None)
             if chunk is None:
                 continue
             seen.add(para)
             items.append((para, rel, chunk.start_line))
-            if not isinstance(node, ast.Module):
-                symbols.append((node.name, rel, chunk.start_line))
-    return items, symbols
+            if name:
+                symbols.append((name, rel, chunk.start_line))
+    # A deterministic cap keeps a large checkout comparable in cost to this repository's run.
+    by_hash = lambda rows: sorted(rows, key=lambda row: hashlib.md5(row[0].encode()).hexdigest())[:cap]
+    return by_hash(items), by_hash(symbols)
 
 
 def probe_targets(chunks):
@@ -116,33 +157,36 @@ def score(index, items, alpha, rerank, top_k=10):
         results = index.search(query, top_k=top_k, alpha=alpha, rerank=rerank)
         latency.append((time.perf_counter() - start) * 1000)
         ranks.append(rank(results, file, line))
-    n = len(ranks)
+    n = max(len(ranks), 1)
     return {
-        "n": n,
+        "n": len(ranks),
         "hit1": round(sum(r == 1 for r in ranks) / n, 3),
         "hit5": round(sum(r is not None and r <= 5 for r in ranks) / n, 3),
         "mrr10": round(sum(1 / r for r in ranks if r) / n, 3),
-        "query_ms_p50": round(statistics.median(latency), 1),
+        "query_ms_p50": round(statistics.median(latency), 1) if latency else None,
         "ranks": ranks,
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, help="Use only the first N gold queries (smoke test).")
+    parser.add_argument("--root", default=str(REPO), help="Checkout to index (default: this repository).")
+    parser.add_argument("--limit", type=int, help="Use only the first N queries per set (smoke test).")
+    parser.add_argument("--max-gold", type=int, default=120, help="Cap per query set, chosen by query hash.")
+    parser.add_argument("--tag", help="Name for the evidence file (default: blink-<root name>).")
     args = parser.parse_args()
+    root = Path(args.root).resolve()
 
     t0 = time.perf_counter()
-    index = SembleIndex.from_path(REPO, content=ContentType.CODE)
+    index = SembleIndex.from_path(root, content=ContentType.CODE)
     build = round(time.perf_counter() - t0, 1)
-    items, symbols = gold(index.chunks)
-    items = items[: args.limit]
-    symbols = symbols[: args.limit] if args.limit else symbols
-    probes = probe_targets(index.chunks)
-    log = lambda **event: print(json.dumps(event, ensure_ascii=False), flush=True)
+    items, symbols = gold(root, index.chunks, args.max_gold)
+    if args.limit:
+        items, symbols = items[: args.limit], symbols[: args.limit]
+    probes = probe_targets(index.chunks) if root == REPO.resolve() else []
 
-    log(event="start", utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), chunks=len(index.chunks),
-        build_seconds=build, gold=len(items), symbols=len(symbols), probe=len(probes))
+    log(event="start", utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), root=str(root),
+        chunks=len(index.chunks), build_seconds=build, gold=len(items), symbols=len(symbols), probe=len(probes))
     rows = []
     for name, alpha, rerank in SETTINGS:
         row = {
@@ -156,9 +200,10 @@ def main() -> None:
             en_hit1=row["english"]["hit1"], en_hit5=row["english"]["hit5"], en_mrr=row["english"]["mrr10"],
             sym_hit1=row["symbols"]["hit1"], sym_hit5=row["symbols"]["hit5"], sym_mrr=row["symbols"]["mrr10"],
             zh_hit1=row["chinese"]["hit1"], zh_hit5=row["chinese"]["hit5"], zh_mrr=row["chinese"]["mrr10"])
-    path = EVIDENCE / f"blink-{time.strftime('%H%M%S', time.gmtime())}.out"
-    path.write_text(json.dumps({"chunks": len(index.chunks), "build_seconds": build, "gold": len(items),
-                                "symbols": len(symbols), "probe": len(probes), "results": rows},
+    tag = args.tag or f"blink-{root.name}"
+    path = EVIDENCE / f"{tag}-{time.strftime('%H%M%S', time.gmtime())}.out"
+    path.write_text(json.dumps({"root": str(root), "chunks": len(index.chunks), "build_seconds": build,
+                                "gold": len(items), "symbols": len(symbols), "probe": len(probes), "results": rows},
                                ensure_ascii=False, indent=1))
     log(event="wrote", path=str(path))
     log(event="end", utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
