@@ -45,7 +45,10 @@ Kinds:
 - ambiguous: you cannot tell, or it could be more than one of the above.
 Rules: never invent an entry id; target names an item only from the record given. The reading
 restates the requirement in the person's own language and keeps its conditions. Classify a
-restatement of your reading by what it says, not by its form."""
+restatement of your reading by what it says, not by its form. If a context is given, use it to
+resolve what the message refers to: a message that answers the context's question is not a new
+requirement unless it states one; a short directive that depends on the previous agent message is
+a new_instruction only when that message makes the requirement explicit."""
 
 
 def normalize(text):
@@ -79,6 +82,7 @@ def build_prompt(payload):
         )
     user = {
         "message": message.get("text", ""),
+        "context": payload.get("context"),
         "agent": message.get("agent"),
         "origin_class": message.get("origin_class"),
         "control": message.get("control"),
