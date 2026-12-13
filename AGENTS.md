@@ -11,3 +11,4 @@
 - 排票：本仓库没有 mise 配置、没有钉 ethos，`~/.local/libexec/agent/queue-ticket.py` 会以「pins no ethos」拒绝（退出 6，12-13 实测）。钉上之前用 `ethos host run --wait 14400 --root <本仓库> -- <命令>`；ethos 不在非交互 shell 的 PATH 上，用 mise 安装目录里的全路径。START/DONE 的排队时刻只从队列文件 `~/Library/Application Support/ethos/host-admission/v1/*.json` 的 `since` 读，不手写；队列文件的 `owner` 为空时，在 START 里写会话 id。
 - 写进本文件的命令，先在本仓库跑一次无副作用的路径（拒绝、`--help`、空跑）再写；只读过文档就写成规则，12-12 的排票一条就是这样写错的。
 - 文档改完跑 `prettier --check --prose-wrap preserve docs`（3.10.2，Homebrew），提交前必须通过。仓库没有 pre-commit 配置，这道检查由提交者自己跑；表内加列后先让 Prettier 重排再读一遍，别手对齐。
+- 同一设置的数字在两次运行间差得离谱时，先比对两次的输入（文件哈希或修改时间）再谈模型稳定性；12-10 Qwen4 透视页 0.277 被记成「跨批次波动」，其实是那一版变换把页面镜像了（12-13 查明）。
