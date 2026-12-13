@@ -29,6 +29,10 @@ DEFAULT_AGREEMENT = {
 }
 DEFAULT_MARKER = r"\[[A-Z]+-\d+ v\d+\]"
 DEFAULT_READING_LIMIT = 110
+# A control widget renders the person's answers back as "question → **answer** _(verdict)_"; that
+# marker is machine-written, so these messages are parsed here and never sent to the model.
+VERDICT_PHRASES = {"确认了建议": "confirm", "更改了建议": "change", "拒绝了建议": "reject"}
+DECISION_ANSWER = re.compile(r"([^→\n]*?)\s*→\s*\*\*(.+?)\*\*\s*_\(([^)]{1,16})\)_")
 
 SYSTEM = """You classify one message a person sent to a coding agent, for a record of their
 standing instructions. Answer with one JSON object and nothing else:
@@ -48,12 +52,48 @@ restates the requirement in the person's own language and keeps its conditions. 
 restatement of your reading by what it says, not by its form. If a context is given, use it to
 resolve what the message refers to: a message that answers the context's question is not a new
 requirement unless it states one; a short directive that depends on the previous agent message is
-a new_instruction only when that message makes the requirement explicit."""
+a new_instruction only when that message makes the requirement explicit (\"按照你的建议\" alone
+states none). A short reply that only picks a numbered option (\"回 1\", \"1 新建子组\") answers
+a question; without that question it is ambiguous, never a new_instruction. A turn-level nudge
+with nothing that outlives the turn (\"继续\", \"跑吧\", \"好\") is not a requirement: give
+unrelated."""
 
 
 def normalize(text):
     text = re.sub(r"\s+", " ", (text or "").strip())
     return text.rstrip("。．.!！?？ ")
+
+
+def language_of(text):
+    cjk = len(re.findall(r"[一-鿿]", text or ""))
+    latin = len(re.findall(r"[A-Za-z]", text or ""))
+    if cjk and latin >= max(8, cjk):
+        return "mixed"
+    if cjk:
+        return "zh"
+    return "en" if latin else "unknown"
+
+
+def rendered_answers(text):
+    """Parse a message that is a rendered reply to a decision form, or return [] for anything else.
+
+    Only the verdict phrases the form writes are accepted, so ordinary prose that happens to contain
+    an arrow and a bold span falls through to the model instead of being read as an answer.
+    """
+    found = []
+    for match in DECISION_ANSWER.finditer(text or ""):
+        verdict = VERDICT_PHRASES.get(match.group(3).strip())
+        if not verdict:
+            return []
+        question = match.group(1)
+        if "决定" in question:
+            question = question.rsplit("决定", 1)[1]
+        question = re.sub(r"^\s*\d+[\.、]\s*(?:\[[A-Z]\]\s*)?", "", question)
+        question = re.sub(r"\s+", " ", question).strip(" #\t")
+        if not question:
+            return []
+        found.append({"question": question, "answer": match.group(2).strip(), "verdict": verdict})
+    return found[:20]
 
 
 def agreement_kind(text, agreement):
@@ -172,6 +212,16 @@ def decide(payload, ask):
             "confidence": 0.0, "evidence_span": (message.get("text") or "").strip()[:120],
             "abstain_reason": "relayed text; not the person's own words",
         }
+    text = message.get("text") or ""
+    answers = rendered_answers(text)
+    if answers:
+        # One message can answer several questions; the caller fans these out, and none of them is a
+        # standing requirement.
+        return {
+            "kind": "answer", "answers": answers, "target": None, "reading": None,
+            "language": language_of(text), "confidence": 1.0,
+            "evidence_span": text.strip()[:120], "abstain_reason": None,
+        }
     last = payload.get("record", {}).get("last_restated")
     agreement = payload.get("conventions", {}).get("agreement") or DEFAULT_AGREEMENT
     if last:
@@ -247,6 +297,31 @@ def selftest():
         ask=no_model,
     )
     assert out["kind"] == "ambiguous" and "relayed" in out["abstain_reason"], out
+
+    reply = (
+        "# Re: 等你定的五件事 ## 决定 1. [B] DR-0029 可以按草稿落地吗？ → **可以，按草稿落** _(确认了建议)_ "
+        "2. [C] beta.11 超出的两项，接受这一次吗？ → **接受这一次** _(确认了建议)_ "
+        "3. [D] 候选条件里的仓库怎么数？ → **只数能读到的** _(确认了建议)_"
+    )
+    out = decide({"message": {"text": reply}, "record": record}, ask=no_model)
+    assert out["kind"] == "answer" and len(out["answers"]) == 3, out
+    assert out["answers"][0]["question"] == "DR-0029 可以按草稿落地吗？", out["answers"][0]
+    assert out["answers"][0]["answer"] == "可以，按草稿落", out["answers"][0]
+    assert out["answers"][2]["question"] == "候选条件里的仓库怎么数？", out["answers"][2]
+    assert all(a["verdict"] == "confirm" for a in out["answers"]), out["answers"]
+
+    out = decide(
+        {"message": {"text": reply, "origin_class": "relayed"}, "record": record},
+        ask=no_model,
+    )
+    assert out["kind"] == "ambiguous" and "relayed" in out["abstain_reason"], out
+
+    for text in ("渠道 A → **走 B** _(随手写的)_", "改动方向：旧 → **新**", "把 A 改成 B"):
+        out = decide(
+            {"message": {"text": text}, "record": record},
+            ask=lambda s, u: {"kind": "new_instruction", "reading": "改", "language": "zh"},
+        )
+        assert out["kind"] == "new_instruction", (text, out)
     print("selftest ok")
 
 
