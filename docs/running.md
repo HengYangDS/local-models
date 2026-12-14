@@ -4,25 +4,25 @@
 
 ## 一、每个能力怎么启动
 
-| 能力                   | 入口                                                                                                                                                                                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 模型冒烟               | `bench/smoke.py`（四个题目，看连通、速度和常驻）                                                                                                                                    |
-| 文本、Agent、工具调用  | `ollama run qwen4:35b-a3b-q4_K_M`；长上下文用 llama.cpp                                                                                                                             |
-| 图像、视频理解         | Ollama chat 带 `images`；原生视频用 `llama-server --video-fps 1 --media-path <dir>`                                                                                                 |
-| 中文 ASR               | `bench/audio/asr_zh.py`；解释器用 uv tool 的 mlx-audio                                                                                                                              |
-| 字幕对齐               | `bench/audio/align_real2.py`（真人）、`bench/audio/align_onsets.py`（合成）；`align_eval.py` 造夹具                                                                                 |
-| TTS 与克隆             | mlx-audio 或 `bench/audio/audio_eval.py`                                                                                                                                            |
-| 音频理解               | `bench/audio/audio_understanding.py`；情绪与中文问句用同目录的 `audio_emotion_*`、`audio_zh_sound.py`                                                                               |
-| 音乐生成               | `bench/music/music_eval.py`（先设 `ACESTEP_MLX_VAE_CHUNK=512`，用 ACE-Step 自己的 venv）                                                                                            |
-| 文本 embedding         | `bench/text/embed_hard.py` 评测（Ollama 的 embedding 接口；请求体里的 `instruction` 字段会被忽略，指令要写进查询文本）                                                              |
-| 多模态 embedding       | `bench/text/mmembed_eval.py`（mlx-vlm）                                                                                                                                             |
-| 重排                   | `bench/text/rerank_eval.py`（干净 20 对）；`--hard` 在 202 段干扰语料上重排 top 20，报 recall@1/@5                                                                                  |
-| 代码检索               | `bench/vision/blink_eval.py`（`--root` 换语料）                                                                                                                                     |
-| OCR / 文档解析         | `bench/ocr/run_glm.sh`（mlx-vlm 服务 + `glmocr parse` + 重排，参数见脚本头）；`bench/ocr/ocr_degraded.py`（Ollama 降质档）                                                          |
-| 版面解析（坐标、表格） | `glmocr parse`（uv tool，Python 3.12），识别接本机 `python -m mlx_vlm.server`                                                                                                       |
-| 图像生成               | `bench/vision/imggen.py`（mflux）                                                                                                                                                   |
-| 视频生成               | `bench/video/video_eval.py`（先设 `LTX2_VAE_DECODE_BUDGET_GB=16`）                                                                                                                  |
-| symphron 判读          | `bench/symphron/symphron_judge.py`（stdin/stdout 各一份 JSON 的侧车）；批量：`judge_items.py`，投影：`project_items.py`，提案卡：`proposals.py`，打分：`score.py --by level\|items` |
+| 能力                   | 入口                                                                                                                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 模型冒烟               | `bench/smoke.py`（四个题目，看连通、速度和常驻）                                                                                                                                                                                     |
+| 文本、Agent、工具调用  | `ollama run qwen4:35b-a3b-q4_K_M`；长上下文用 llama.cpp                                                                                                                                                                              |
+| 图像、视频理解         | Ollama chat 带 `images`；原生视频用 `llama-server --video-fps 1 --media-path <dir>`                                                                                                                                                  |
+| 中文 ASR               | `bench/audio/asr_zh.py`；解释器用 uv tool 的 mlx-audio                                                                                                                                                                               |
+| 字幕对齐               | `bench/audio/align_real2.py`（真人）、`bench/audio/align_onsets.py`（合成）；`align_eval.py` 造夹具                                                                                                                                  |
+| TTS 与克隆             | mlx-audio 或 `bench/audio/audio_eval.py`                                                                                                                                                                                             |
+| 音频理解               | `bench/audio/audio_understanding.py`；情绪与中文问句用同目录的 `audio_emotion_*`、`audio_zh_sound.py`                                                                                                                                |
+| 音乐生成               | `bench/music/music_eval.py`（先设 `ACESTEP_MLX_VAE_CHUNK=512`，用 ACE-Step 自己的 venv）                                                                                                                                             |
+| 文本 embedding         | `bench/text/embed_hard.py` 评测（Ollama 的 embedding 接口；请求体里的 `instruction` 字段会被忽略，指令要写进查询文本）                                                                                                               |
+| 多模态 embedding       | `bench/text/mmembed_eval.py`（mlx-vlm）                                                                                                                                                                                              |
+| 重排                   | `bench/text/rerank_eval.py`（干净 20 对）；`--hard` 在 202 段干扰语料上重排 top 20，报 recall@1/@5。解释器要同时有 `mlx` 与 `mlx_lm`（本机是 hindsight-embed 的 uv 工具 Python；默认 `python3` 没有 `mlx`，mlx-vlm 的没有 `mlx_lm`） |
+| 代码检索               | `bench/vision/blink_eval.py`（`--root` 换语料）                                                                                                                                                                                      |
+| OCR / 文档解析         | `bench/ocr/run_glm.sh`（mlx-vlm 服务 + `glmocr parse` + 重排，参数见脚本头）；`bench/ocr/ocr_degraded.py`（Ollama 降质档）                                                                                                           |
+| 版面解析（坐标、表格） | `glmocr parse`（uv tool，Python 3.12），识别接本机 `python -m mlx_vlm.server`                                                                                                                                                        |
+| 图像生成               | `bench/vision/imggen.py`（mflux）                                                                                                                                                                                                    |
+| 视频生成               | `bench/video/video_eval.py`（先设 `LTX2_VAE_DECODE_BUDGET_GB=16`）                                                                                                                                                                   |
+| symphron 判读          | `bench/symphron/symphron_judge.py`（stdin/stdout 各一份 JSON 的侧车）；批量：`judge_items.py`，投影：`project_items.py`，提案卡：`proposals.py`，打分：`score.py --by level\|items`                                                  |
 
 ## 二、本机的四条硬约束
 
