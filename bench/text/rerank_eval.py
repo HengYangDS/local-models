@@ -10,6 +10,10 @@ Two sets, both from bench/fixtures.py:
 
 The reranker is jina-reranker-v3.5-mlx. Its snapshot ships the `rerank` module beside the weights,
 so the snapshot directory joins sys.path and becomes the working directory for loading.
+
+Run it with an interpreter that has both `mlx` and `mlx_lm`; on this host that is the
+hindsight-embed uv tool's python (`~/Library/Application Support/uv/tools/hindsight-embed/bin/python`).
+The default `python3` has no `mlx`, and the mlx-vlm tool's python has no `mlx_lm`; either fails at import.
 """
 
 import argparse
