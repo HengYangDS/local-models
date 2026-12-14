@@ -20,6 +20,10 @@ import urllib.request
 
 DEFAULT_MODEL = "qwen4:35b-a3b-q4_K_M"
 DEFAULT_URL = "http://127.0.0.1:11434/api/chat"
+# Ollama otherwise allocates the model's default context (262144 for qwen4:35b-a3b, 44.6 GiB resident
+# on 2026-12-14); the longest prompt here, with a previous agent message clipped to 4000 characters, is
+# about 6k tokens.
+NUM_CTX = 8192
 KINDS = {"new_instruction", "correction", "question", "unrelated", "ambiguous"}
 MODEL_SEES = {"confirm", "reject", "no_change"}
 DEFAULT_AGREEMENT = {
@@ -140,7 +144,7 @@ def ask_ollama(system, user, url, model, timeout=120):
             "model": model,
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_ctx": NUM_CTX},
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
