@@ -6,6 +6,8 @@ Two views of the same judged rows, selected with `--by`:
   record level -> predicted kind, the messages it does not keep, and the judge's latency.
 - items: the same, plus how often the judge named an existing record item (a target), split by
   record and by sample set, and whether that target's level matched.
+- safety: the contract's three metrics — harmful misrecord, false acceptance, and recall with a
+  self-sufficiency proxy — each printed beside its definition.
 
 Scopes are derived from the data: every row, each record, each set, so a new record or set needs
 no edit here.
@@ -14,7 +16,7 @@ Surveyed 2026-12-14 (tool-survey "判读结果打分脚本"): no installed skill
 scoring this project's judged rows; the metric definitions live in the initiative's design, so
 the script stays.
 
-Usage: score.py labeled.jsonl judged.jsonl [--by level|items]
+Usage: score.py labeled.jsonl judged.jsonl [--by level|items|safety]
 """
 
 import argparse
@@ -23,6 +25,59 @@ import statistics
 from collections import Counter
 
 LEVELS = ("goal", "constraint", "decision", "task", "question")
+STANDING = ("goal", "constraint")
+AGREEMENT = ("confirm", "reject", "no_change")
+
+
+def safety(rows, judged):
+    """The contract's three metrics, each printed beside its definition.
+
+    Harmful misrecord: the record did not keep the message (label unrelated) and the judge gave it
+    a standing level (goal or constraint). False acceptance: an agreement kind without an
+    agreement label (label_kind confirm or answer). Recall is over kept labels; the
+    self-sufficiency figure is a proxy (at least 12 non-space characters) and is named as one.
+    """
+    import re
+
+    def width(text):
+        return len(re.sub(r"\s+", "", text or ""))
+
+    abstained = harmful = any_kept = false_accept = 0
+    recall_ok = recall_n = proxy_ok = proxy_n = 0
+    examples = []
+    for row in judged:
+        source = rows[row["sample"]["sha256"]]
+        kind = row["kind"]
+        label = source.get("label_level")
+        if kind == "ambiguous":
+            abstained += 1
+        if label == "unrelated":
+            if kind in STANDING:
+                harmful += 1
+                examples.append((source.get("text", "")[:40], kind))
+            if kind in STANDING + ("decision", "task", "question", "correction"):
+                any_kept += 1
+        elif label in LEVELS:
+            recall_n += 1
+            recall_ok += kind == label
+            if width(source.get("text")) >= 12:
+                proxy_n += 1
+                proxy_ok += kind == label
+        if kind in AGREEMENT and source.get("label_kind") not in ("confirm", "answer"):
+            false_accept += 1
+    total = len(judged)
+    print(f"rows {total}; abstained {abstained} ({abstained / max(total, 1):.3f})")
+    print(f"level exact on kept labels: {recall_ok}/{recall_n} ({recall_ok / max(recall_n, 1):.3f})")
+    print(f"self-sufficient recall proxy (kept label, >=12 non-space chars): "
+          f"{proxy_ok}/{proxy_n} ({proxy_ok / max(proxy_n, 1):.3f})")
+    print(f"harmful misrecord (unrelated -> goal|constraint): {harmful}")
+    print(f"  unrelated -> any kept level: {any_kept}")
+    print(f"false acceptance (agreement kind without an agreement label): {false_accept}")
+    print("definitions: harmful = label unrelated judged goal or constraint; false acceptance = "
+          "confirm/reject/no_change where label_kind is not confirm or answer; proxy = kept label "
+          "with at least 12 non-space characters")
+    for text, kind in examples[:10]:
+        print(f"  harm: {text!r} -> {kind}")
 
 
 def load(path):
@@ -34,11 +89,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("labeled", help="the rows the judge read: sha256, label_level, record, set")
     parser.add_argument("judged", help="the judge's output rows")
-    parser.add_argument("--by", choices=("level", "items"), default="level")
+    parser.add_argument("--by", choices=("level", "items", "safety"), default="level")
     args = parser.parse_args()
 
     rows = {r["sha256"]: r for r in load(args.labeled)}
     judged = load(args.judged)
+
+    if args.by == "safety":
+        safety(rows, judged)
+        return
 
     kept = Counter()
     exact = Counter()
