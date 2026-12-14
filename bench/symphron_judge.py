@@ -24,7 +24,8 @@ DEFAULT_URL = "http://127.0.0.1:11434/api/chat"
 # on 2026-12-14); the longest prompt here, with a previous agent message clipped to 4000 characters, is
 # about 6k tokens.
 NUM_CTX = 8192
-KINDS = {"new_instruction", "correction", "question", "unrelated", "ambiguous"}
+LEVELS = ("goal", "constraint", "decision", "task", "question")  # symphron conventions.toml [body] levels
+KINDS = set(LEVELS) | {"correction", "unrelated", "ambiguous"}
 MODEL_SEES = {"confirm", "reject", "no_change"}
 DEFAULT_AGREEMENT = {
     "confirm": ["认可这一版", "认可", "同意", "是", "是的", "对", "Yes", "Confirm", "Agree", "Agreed"],
@@ -38,30 +39,32 @@ DEFAULT_READING_LIMIT = 110
 VERDICT_PHRASES = {"确认了建议": "confirm", "更改了建议": "change", "拒绝了建议": "reject"}
 DECISION_ANSWER = re.compile(r"([^→\n]*?)\s*→\s*\*\*(.+?)\*\*\s*_\(([^)]{1,16})\)_")
 
-SYSTEM = """You classify one message a person sent to a coding agent, for a record of their
-standing instructions. Answer with one JSON object and nothing else:
-{"kind": "new_instruction|correction|question|unrelated|ambiguous",
+SYSTEM = """You decide whether a record of a person's intent should keep one message they sent to
+a coding agent, and at which level. Answer with one JSON object and nothing else:
+{"kind": "goal|constraint|decision|task|question|correction|unrelated|ambiguous",
  "target": {"entry": "C-1", "version": 2} or null,
  "reading": "one sentence, at most %d characters, no [entry vN] marker" or null,
  "language": "zh|en|mixed", "confidence": 0.0, "evidence_span": "short quote from the message"}
 
-Kinds:
-- new_instruction: states a new requirement or rule.
-- correction: changes or narrows an existing item; name that item in target.
-- question: asks something and states no requirement.
-- unrelated: not about the work or the record.
-- ambiguous: you cannot tell, or it could be more than one of the above.
+Levels the record keeps (pick the one the message's content belongs to):
+- goal: an outcome the person wants reached, that other work serves.
+- constraint: a rule, boundary or standard that holds until replaced.
+- decision: a choice the person made, not to be reopened or offered again; this includes picking
+  an option the agent offered, approving the agent's proposal, or answering the agent's question.
+- task: a piece of work to be done once (\"提交这批改动\", \"晨报发我看看\").
+- question: a question the person leaves open for the agent to answer later.
+Other kinds:
+- correction: changes or narrows an item already in the record; name that item in target.
+- unrelated: nothing to keep: a nudge (\"继续\", \"跑吧\", \"好\"), small talk, or a question
+  answered within the turn that carries no requirement.
+- ambiguous: you cannot tell.
 Rules: never invent an entry id; target names an item only from the record given. The reading
-restates the requirement in the person's own language and keeps its conditions. Classify a
-restatement of your reading by what it says, not by its form. If a context is given, use it to
-resolve what the message refers to: a message that answers the context's question is not a new
-requirement unless it states one; a short directive that depends on the previous agent message is
-a new_instruction only when that message makes the requirement explicit (\"按照你的建议\" alone
-states none). A short reply that only picks a numbered option (\"回 1\", \"1 新建子组\") answers
-a question; without that question it is ambiguous, never a new_instruction. A message that only
-nudges (\"继续\", \"跑吧\", \"好\") states nothing and is unrelated; one that begins with a
-nudge but also names a target, a deliverable or a report request (\"继续修复优化，看是否还能进一步提升\",
-\"继续，结果出来再汇报\") states a requirement and is a new_instruction."""
+restates the item in the person's own language and keeps its conditions. A question that carries
+a requirement (\"changelog 正文中不写版本就好了吧？\") is kept at the level of that requirement. If a
+context is given, it is the agent's last turn before the message: use it to resolve what a short
+reply refers to (\"按照你建议的方式\", \"1 升到 1.2.3\") and write the reading from what was chosen.
+Without context, a reply that only points at a proposal or an option is ambiguous. A message that
+begins with a nudge but also names a target, a deliverable or a report request is kept."""
 
 
 def normalize(text):
@@ -138,13 +141,13 @@ def build_prompt(payload):
     return SYSTEM % limit, json.dumps(user, ensure_ascii=False)
 
 
-def ask_ollama(system, user, url, model, timeout=120):
+def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX):
     body = json.dumps(
         {
             "model": model,
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0, "num_ctx": NUM_CTX},
+            "options": {"temperature": 0, "num_ctx": num_ctx},
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
@@ -220,10 +223,10 @@ def decide(payload, ask):
     text = message.get("text") or ""
     answers = rendered_answers(text)
     if answers:
-        # One message can answer several questions; the caller fans these out, and none of them is a
-        # standing requirement.
+        # One message can answer several questions; each answer is a decision, and the caller fans
+        # them out into one item each.
         return {
-            "kind": "answer", "answers": answers, "target": None, "reading": None,
+            "kind": "decision", "answers": answers, "target": None, "reading": None,
             "language": language_of(text), "confidence": 1.0,
             "evidence_span": text.strip()[:120], "abstain_reason": None,
         }
@@ -269,9 +272,9 @@ def selftest():
 
     out = decide(
         {"message": {"text": "同意，但先不要动接口。"}, "record": record},
-        ask=lambda s, u: {"kind": "new_instruction", "reading": "先不要动接口", "language": "zh", "confidence": 0.9},
+        ask=lambda s, u: {"kind": "constraint", "reading": "先不要动接口", "language": "zh", "confidence": 0.9},
     )
-    assert out["kind"] == "new_instruction", out
+    assert out["kind"] == "constraint", out
 
     out = decide(
         {"message": {"text": "嗯"}, "record": {"items": [], "last_restated": None}},
@@ -287,13 +290,13 @@ def selftest():
 
     out = decide(
         {"message": {"text": "加一条"}, "record": record},
-        ask=lambda s, u: {"kind": "new_instruction", "reading": "[C-1 v2] " + "长" * 200, "language": "zh"},
+        ask=lambda s, u: {"kind": "constraint", "reading": "[C-1 v2] " + "长" * 200, "language": "zh"},
     )
     assert out["kind"] == "ambiguous" and "over" in out["abstain_reason"], out
 
     out = decide(
         {"message": {"text": "加一条"}, "record": record},
-        ask=lambda s, u: {"kind": "new_instruction", "reading": "[C-1 v2] 记录里加一条", "language": "zh", "confidence": 3},
+        ask=lambda s, u: {"kind": "constraint", "reading": "[C-1 v2] 记录里加一条", "language": "zh", "confidence": 3},
     )
     assert out["reading"] == "记录里加一条" and out["confidence"] == 1.0, out
 
@@ -309,7 +312,7 @@ def selftest():
         "3. [D] 候选条件里的仓库怎么数？ → **只数能读到的** _(确认了建议)_"
     )
     out = decide({"message": {"text": reply}, "record": record}, ask=no_model)
-    assert out["kind"] == "answer" and len(out["answers"]) == 3, out
+    assert out["kind"] == "decision" and len(out["answers"]) == 3, out
     assert out["answers"][0]["question"] == "DR-0029 可以按草稿落地吗？", out["answers"][0]
     assert out["answers"][0]["answer"] == "可以，按草稿落", out["answers"][0]
     assert out["answers"][2]["question"] == "候选条件里的仓库怎么数？", out["answers"][2]
@@ -324,9 +327,14 @@ def selftest():
     for text in ("渠道 A → **走 B** _(随手写的)_", "改动方向：旧 → **新**", "把 A 改成 B"):
         out = decide(
             {"message": {"text": text}, "record": record},
-            ask=lambda s, u: {"kind": "new_instruction", "reading": "改", "language": "zh"},
+            ask=lambda s, u: {"kind": "constraint", "reading": "改", "language": "zh"},
         )
-        assert out["kind"] == "new_instruction", (text, out)
+        assert out["kind"] == "constraint", (text, out)
+    out = decide(
+        {"message": {"text": "加一条"}, "record": record},
+        ask=lambda s, u: {"kind": "new_instruction", "reading": "加一条"},
+    )
+    assert out["kind"] == "ambiguous" and "unknown kind" in out["abstain_reason"], out
     print("selftest ok")
 
 
