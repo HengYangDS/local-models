@@ -32,8 +32,8 @@
     "evidence": { "…": "抽取层给的证据，原样透传" }
   },
   "context": {
-    "previous_agent_message": "上一条 agent 消息（可选）",
-    "answered_question": "这条消息在回答的问题（可选）"
+    "previous_agent_message": "上一条 agent 消息，逐字，≤4000 字（可选）",
+    "answered_question": "这条消息在回答的问题（可选；不许用问题日志回填）"
   },
   "record": {
     "items": [
@@ -358,12 +358,57 @@ swap 一侧的读数由主机准入的 keeper 每 2–4 分钟采一次：51241 
 
 **验收在真实使用里量**，不用这批的数：人接受的比例（接受与改后接受对拒绝）；接受的提案里人改动的比例（改级别与改读法分开计）；一条卡人花多久、比自己回想快多少。头 100 条真实提案后看一次。
 
-**工程形态**：侧车 CLI，stdin 一份 JSON（`message`、`record`、`context`、`conventions`），stdout 一份 JSON（上面那些字段）；不写账本、不联网，只连本机 Ollama。symphron 要接时，在它现有的投递路径旁加一次子进程调用即可；在接之前，本仓库的脚本能出提案文件，人照样能看——样例是按第八批的判读结果渲染的 8 张卡：`build/evidence/symphron-samples/proposals-sample.md`，渲染脚本 `bench/symphron/proposals.py`。
+**工程形态**：侧车 CLI，stdin 一份 JSON（`message`、`record`、`context`、`conventions`），stdout 一份 JSON（上面那些字段）；不写账本、不联网，只连本机 Ollama；`--timeout` 默认 8 秒（见下面的契约）。symphron 要接时，在它现有的投递路径旁加一次子进程调用即可；在接之前，本仓库的脚本能出提案文件，人照样能看——样例是按第八批的判读结果渲染的 8 张卡：`build/evidence/symphron-samples/proposals-sample.md`，渲染脚本 `bench/symphron/proposals.py`。
+
+## 接口契约（2026-12-14 定）
+
+「提案用法」说它做什么，这一节说两边各交什么、什么情况下不给提案。
+
+### 调用位置与截止时间
+
+- 位置：symphron 的投递钩子内（Claude Code 适配器的 `UserPromptSubmit` 与 `Stop`，`timeout` 15 秒）。钩子里不做别的网络调用。
+- 预算：`conventions.toml` 的 `[hook] timeout_seconds 15` 扣掉 `allowance_seconds 5`，留给判断的约 10 秒；侧车默认 `--timeout 8`，留出进程启动与回写。实测 p50 3.0–6.3 秒、p90 5.3 秒。
+- 到点：模型没答完就返回 `ambiguous` 与 `abstain_reason: "deadline reached; no proposal"`，不重试、不拖住钩子。调用方把弃权当「这次不给提案」，不当拒绝。
+
+### 输入
+
+- `message.text`：原话，未改；`agent`、`session`、`record_id`、`time`、`origin_class`、`control`、`question`、`evidence` 原样透传。
+- `context.previous_agent_message`：这条消息之前最后一轮 agent 的话（文字与它摆出的方案），逐字，截到 4000 字。同一轮里连着发的几条用户消息共用这一条。
+- `context.answered_question`：这条消息在回答的那个问题；有就传，没有就空。
+- **不许拿问题日志回填。** 问题日志记的是 agent 问过的话，不保证是这条消息在回答的那一问；12-14 用日志回填的 16 条，0 条翻正。没有真正的上一轮就传空——判不了会弃权，这是设计行为。
+- `record.items`：默认空。只有这条可能是 `correction`、需要指项时，才传按消息检索的前 12 个生效项；字段 `id`、`level`、`state`、`words`、`reading`、`latest_version`。
+- `record.last_restated`：只用于整条认可匹配；没有就不传。
+- `conventions`：`marker`、`reading_limit`、`agreement` 三张表从 symphron 的 `conventions.toml` 原样取，侧车里不另抄一份。
+
+### 输出
+
+一个 JSON 对象：`kind`（五级加 `correction`、`unrelated`、`ambiguous`）、`target`、`reading`、`language`、`confidence`、`evidence_span`、`abstain_reason`；控件回写的消息另带 `answers`，一条消息可拆成多条 `decision`。读法 ≤ `reading_limit` 字，不带 `[编号 vN]`。
+
+### 不受模型影响的部分
+
+- 转发的消息（`origin_class=relayed`）一律弃权：那是别人的话，读法会替人立论。
+- 控件回写的解析：只认渲染形态「问题 → **回答** _(判定)_」与三个判定短语；13 条回执解出 32 个回答，零误伤。
+- 整条认可：整条文本归一化后与 `agreement` 某条答案相等、且存在 `last_restated`，才判 `confirm` / `reject` / `no_change`。
+
+### 失败与降级
+
+模型不可达、超时、返回不是 JSON、类别不在表里、读法超长、`correction` 没有合法目标——一律 `ambiguous` 加原因；不重试、不猜、不改写原话。调用方拿到的永远是「提案或弃权」，不是错误码，也不该把它当拒绝。
+
+### 评测协议（下一轮开跑前照此写）
+
+- 标签来自记录正文：每项 `Words` 的原话在账本里逐字匹配到的消息，就是它当时的原话；不自己写标签。三批的教训是标注错多于判断器错。
+- 样本按消息计，不按行：`eval-levels.jsonl` 205 行只有 186 条不同消息，19 行是重复。
+- 规模：要分辨 5 点增益，按正态近似需要 ≥225 条消息（80% 检验力）；3 点要 440 条。宁多勿少，报区间。
+- 开跑前写撤回条件，跑完照做；第八批就是靠这一条干净撤回的。
+- 指标：有害误记（把不是要求的话记成常驻要求）0、假认可 0、自足要求召回 ≥90%；弃权率只报，不设上限。
+
+### 在真实使用里验收
+
+头 100 条真实提案看三项：人接受（含改后接受）的比例；接受的提案里人改级别、改读法的比例（分开计）；一条卡人花多久、比人自己回想快多少。0.56 是人对照的级别一致率，不对外称准确率。
 
 ## 还要定的
 
-1. 样本从账本的 `words.jsonl` 导，还是直接读会话原始日志？账本已遮敏感内容，我倾向账本。
-2. 提案卡的界面放在哪：symphron 自己的输出里，还是先在终端出一份清单。前者要等它接侧车，后者今天就能用。
+1. 提案卡的界面放在哪：symphron 自己的输出里，还是先在终端出一份清单。前者要等它接侧车，后者今天就能用。
 
 ## 未证实
 

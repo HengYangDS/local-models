@@ -1,14 +1,14 @@
 """Judge one message for symphron: what it is, and a reading draft.
 
 Reads the interface on standard input and answers on standard output; see
-`docs/symphron/判断接口与样本需求-2026-12-14.md`. Agreement is matched deterministically against the
+`docs/initiatives/symphron-判断层.md`. Agreement is matched deterministically against the
 caller's answer lists (symphron's `conventions.toml`), so a confirmation never depends on the
 model; the model is asked only for the kinds that need reading comprehension.
 
 Surveyed 2026-12-14: tool-survey "symphron message judge sidecar" found no installed skill or CLI
 for judging a message against a record; the installed symphron command only delivers and stores.
 
-Usage: symphron_judge.py [--model NAME] [--url URL] [--dry-run|--selftest]
+Usage: symphron_judge.py [--model NAME] [--url URL] [--timeout SECONDS] [--dry-run|--selftest]
 """
 
 import argparse
@@ -24,6 +24,11 @@ DEFAULT_URL = "http://127.0.0.1:11434/api/chat"
 # on 2026-12-14); the longest prompt here, with a previous agent message clipped to 4000 characters, is
 # about 6k tokens.
 NUM_CTX = 8192
+# The symphron delivery hook allows 15 seconds and keeps 5 for finishing the turn, so this sidecar
+# gets about 10; 8 leaves room for process start and the answer's write-back. A call that has not
+# answered by then returns an abstain instead of holding the hook open.
+DEFAULT_TIMEOUT = 8
+CONTEXT_LIMIT = 4000
 LEVELS = ("goal", "constraint", "decision", "task", "question")  # symphron conventions.toml [body] levels
 KINDS = set(LEVELS) | {"correction", "unrelated", "ambiguous"}
 MODEL_SEES = {"confirm", "reject", "no_change"}
@@ -128,9 +133,17 @@ def build_prompt(payload):
                 "latest_version": item.get("latest_version"),
             }
         )
+    context = payload.get("context") or {}
+    if not isinstance(context, dict):
+        context = {}
+    context = {
+        "previous_agent_message": (context.get("previous_agent_message") or "")[:CONTEXT_LIMIT],
+        "answered_question": (context.get("answered_question") or "")[:CONTEXT_LIMIT],
+    }
+    context = {key: value for key, value in context.items() if value}
     user = {
         "message": message.get("text", ""),
-        "context": payload.get("context"),
+        "context": context or None,
         "agent": message.get("agent"),
         "origin_class": message.get("origin_class"),
         "control": message.get("control"),
@@ -246,7 +259,13 @@ def decide(payload, ask):
             }
     try:
         answer = ask(*build_prompt(payload))
-    except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as error:
+    except TimeoutError:
+        return {
+            "kind": "ambiguous", "target": None, "reading": None, "language": "unknown",
+            "confidence": 0.0, "evidence_span": "",
+            "abstain_reason": "deadline reached; no proposal",
+        }
+    except (urllib.error.URLError, ValueError, KeyError) as error:
         return {
             "kind": "ambiguous", "target": None, "reading": None, "language": "unknown",
             "confidence": 0.0, "evidence_span": "",
@@ -335,6 +354,27 @@ def selftest():
         ask=lambda s, u: {"kind": "new_instruction", "reading": "加一条"},
     )
     assert out["kind"] == "ambiguous" and "unknown kind" in out["abstain_reason"], out
+
+    def too_slow(*_):
+        raise TimeoutError("timed out")
+
+    out = decide({"message": {"text": "加一条"}, "record": record}, ask=too_slow)
+    assert out["kind"] == "ambiguous" and "deadline" in out["abstain_reason"], out
+
+    _, user = build_prompt(
+        {
+            "message": {"text": "继续"},
+            "context": {"previous_agent_message": "长" * 9000, "answered_question": ""},
+            "record": record,
+        }
+    )
+    sent = json.loads(user)["context"]
+    assert list(sent) == ["previous_agent_message"], sent
+    assert len(sent["previous_agent_message"]) == CONTEXT_LIMIT, len(sent["previous_agent_message"])
+
+    _, user = build_prompt({"message": {"text": "继续"}, "record": record})
+    assert json.loads(user)["context"] is None
+
     print("selftest ok")
 
 
@@ -342,6 +382,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--url", default=DEFAULT_URL)
+    ap.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
+                    help="seconds before the model call is abandoned and an abstain returned "
+                         "(the delivery hook leaves about 10)")
     ap.add_argument("--dry-run", action="store_true", help="print the prompt, call no model")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
@@ -354,7 +397,7 @@ def main():
         print(system)
         print(user)
         return
-    result = decide(payload, ask=lambda s, u: ask_ollama(s, u, args.url, args.model))
+    result = decide(payload, ask=lambda s, u: ask_ollama(s, u, args.url, args.model, timeout=args.timeout))
     print(json.dumps(result, ensure_ascii=False))
 
 
