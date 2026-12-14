@@ -54,9 +54,10 @@ resolve what the message refers to: a message that answers the context's questio
 requirement unless it states one; a short directive that depends on the previous agent message is
 a new_instruction only when that message makes the requirement explicit (\"按照你的建议\" alone
 states none). A short reply that only picks a numbered option (\"回 1\", \"1 新建子组\") answers
-a question; without that question it is ambiguous, never a new_instruction. A turn-level nudge
-with nothing that outlives the turn (\"继续\", \"跑吧\", \"好\") is not a requirement: give
-unrelated."""
+a question; without that question it is ambiguous, never a new_instruction. A message that only
+nudges (\"继续\", \"跑吧\", \"好\") states nothing and is unrelated; one that begins with a
+nudge but also names a target, a deliverable or a report request (\"继续修复优化，看是否还能进一步提升\",
+\"继续，结果出来再汇报\") states a requirement and is a new_instruction."""
 
 
 def normalize(text):
