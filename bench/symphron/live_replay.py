@@ -15,6 +15,7 @@ Usage: PYTHONPATH=<symphron>/src python3.14 live_replay.py [--limit N] [--check]
 """
 
 import argparse
+import collections
 import json
 import os
 import shutil
@@ -30,6 +31,7 @@ if src:
 # imported after SYMPHRON_SRC is on the path, so a worktree's code can be replayed
 from symphron.delivery import judge  # noqa: E402
 from symphron.extraction import Message  # noqa: E402
+from symphron.extraction.extraction import _criteria  # noqa: E402
 from symphron.record import records  # noqa: E402
 
 DEFAULT_HOME = Path.home() / ".config" / "symphron"
@@ -37,6 +39,9 @@ DEFAULT_SIDECAR = Path(__file__).resolve().parent / "symphron_judge.py"
 DEFAULT_OUT = Path.home() / "projects" / "local-models" / "build" / "evidence" / "symphron-live-trial"
 TRANSCRIPTS = Path.home() / ".claude" / "projects"
 STAMP = "%Y-%m-%dT%H:%M:%S.%fZ"
+# assistant records kept before each message: enough to pass the reader's unshown and
+# synthetic filters and still reach the last turn that shows text
+CANDIDATES = 8
 JUDGE_TABLE = (
     '\n[judge]\ncommand = "{python}"\n'
     'args = ["{sidecar}", "--timeout", "{timeout}"]\ntimeout_seconds = {timeout}\n'
@@ -85,10 +90,15 @@ def session_file(session):
 
 
 def slices(rows, folder):
-    """One pass per session transcript; each wanted message becomes a two-line file holding the
-    assistant record just before it and the message's own record, which is what the live reader
-    sees. Returns message_id -> slice path."""
+    """One pass per session transcript; each wanted message becomes a small file holding the last
+    few assistant records that carry text or a control call, then the message's own record. The live
+    reader takes the last assistant record with shown text before the message, which is often
+    several records back (the one just before is usually a bare tool call), so a slice keeps
+    enough candidates for symphron's own reader to apply its filters and choose. Returns
+    message_id -> slice path."""
     folder.mkdir(parents=True, exist_ok=True)
+    # the control calls the reader counts as an agent turn, named by symphron's own criteria
+    controls = [f'"name":"{c["tool"]}"'.encode() for c in _criteria("claude-code")["control"]]
     wanted = {}
     for _, entry in rows:
         wanted.setdefault(entry["session"], set()).add(entry["message_id"])
@@ -97,26 +107,33 @@ def slices(rows, folder):
         path = session_file(session)
         if path is None:
             continue
-        last = None
+        recent = collections.deque(maxlen=CANDIDATES)
+        marks = {i.encode(): i for i in ids}
         with path.open("rb") as lines:
             for line in lines:
-                if not line.strip():
-                    continue
-                if b'"assistant"' in line[:200]:
-                    last = line
-                    continue
-                if not ids or b'"user"' not in line[:200]:
+                if not ids:
+                    break
+                # a byte test picks the lines worth parsing; the parsed type decides, because a
+                # record's field order (and so where "type" sits in the line) is not fixed
+                target = next((i for b, i in marks.items() if b in line), None)
+                candidate = b'"type":"text"' in line or any(name in line for name in controls)
+                if target is None and not candidate:
                     continue
                 try:
                     record = json.loads(line)
                 except ValueError:
                     continue
-                uid = record.get("uuid") if isinstance(record, dict) else None
-                if record.get("type") == "user" and uid in ids:
-                    target = folder / f"{uid}.jsonl"
-                    target.write_bytes((last or b"") + line)
-                    found[uid] = target
+                if not isinstance(record, dict):
+                    continue
+                if record.get("type") == "user" and record.get("uuid") in ids:
+                    uid = record["uuid"]
+                    out = folder / f"{uid}.jsonl"
+                    out.write_bytes(b"".join(recent) + line)
+                    found[uid] = out
                     ids.discard(uid)
+                    marks.pop(uid.encode(), None)
+                elif record.get("type") == "assistant" and candidate:
+                    recent.append(line)
         ids.clear()
     return found
 
@@ -126,9 +143,20 @@ def scratch_home(source, target, sidecar, timeout):
     if target.exists():
         shutil.rmtree(target)
     (target / "records").mkdir(parents=True)
-    shutil.copy2(source / "config.toml", target / "config.toml")
+    # the real configuration may name a judge already; the copy names only this replay's
+    kept, inside = [], False
+    for line in (source / "config.toml").read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("["):
+            inside = line.strip() == "[judge]"
+        if not inside:
+            kept.append(line)
+    (target / "config.toml").write_text("\n".join(kept) + "\n", encoding="utf-8")
     for record in (source / "records").iterdir():
         shutil.copytree(record, target / "records" / record.name)
+        # proposals the live hook already wrote are not this replay's: the ledger goes with its
+        # chain head and any uncommitted batch, or every append here would be refused
+        for name in ("proposals.jsonl", "proposals.jsonl.head", "proposals.jsonl.uncommitted"):
+            (target / "records" / record.name / name).unlink(missing_ok=True)
     with (target / "config.toml").open("a") as f:
         f.write(JUDGE_TABLE.format(python=sys.executable, sidecar=sidecar, timeout=timeout))
 
@@ -141,12 +169,22 @@ def main():
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--check", action="store_true", help="build every payload, call no model")
+    parser.add_argument(
+        "--same-as", type=Path, help="replay exactly the messages of an earlier seconds.jsonl"
+    )
     options = parser.parse_args()
 
     today = datetime.now(UTC).date()
     day = options.out / today.isoformat()
     home = day / "home"
-    rows = persons(options.home, today)[: options.limit]
+    rows = persons(options.home, today)
+    if options.same_as:
+        wanted = {json.loads(line)["message_id"] for line in options.same_as.open() if line.strip()}
+        rows = [pair for pair in rows if pair[1]["message_id"] in wanted]
+        if len(rows) != len(wanted):
+            raise SystemExit(f"--same-as names {len(wanted)} messages, {len(rows)} found")
+    else:
+        rows = rows[: options.limit]
     if not rows:
         raise SystemExit("no own messages in the real home")
     print(f"{len(rows)} messages, newest {rows[0][1]['timestamp']}", flush=True)
@@ -155,6 +193,8 @@ def main():
     missing = sum(1 for _, entry in rows if entry["message_id"] not in cut)
     print(f"slices: {len(cut)} with a transcript, {missing} without", flush=True)
 
+    scratch_home(options.home, home, str(options.sidecar), int(options.timeout))
+    table = records(home, today)
     if options.check:
         for record, entry in rows:
             path = cut.get(entry["message_id"])
@@ -164,11 +204,9 @@ def main():
                 )
             except Exception as error:  # noqa: BLE001 - a check reports and goes on
                 raise SystemExit(f"payload fails for {entry['message_id']}: {error}") from error
-        print("check ok: every payload builds")
+        print(f"check ok: every payload builds; scratch home reads {len(table)} records")
         return
 
-    scratch_home(options.home, home, str(options.sidecar), int(options.timeout))
-    table = records(home, today)
     by_name = {record["name"]: record for record in table}
     seconds_path = day / "seconds.jsonl"
     seconds_path.parent.mkdir(parents=True, exist_ok=True)
@@ -177,6 +215,8 @@ def main():
     for record, entry in rows:
         target = by_name[record["name"]] | {"ledgers": home / "records" / record["name"]}
         message = message_of(entry)
+        ledger = home / "records" / record["name"] / "proposals.jsonl"
+        before = len(entries(ledger))
         begin = time.monotonic()
         judge.propose(
             home,
@@ -188,8 +228,11 @@ def main():
             datetime.now(UTC).strftime(STAMP),
         )
         took = round(time.monotonic() - begin, 2)
-        proposals = entries(home / "records" / record["name"] / "proposals.jsonl")
-        answer = proposals[-1]["answer"] if proposals else {"kind": "none"}
+        proposals = entries(ledger)
+        if len(proposals) != before + 1:
+            # propose() swallows a refused append by design; a replay must not
+            raise SystemExit(f"no proposal stored for {entry['message_id']} in {ledger}")
+        answer = proposals[-1]["answer"]
         with seconds_path.open("a") as out:
             out.write(
                 json.dumps(
