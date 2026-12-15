@@ -34,6 +34,8 @@ CONTEXT_LIMIT = 4000
 # gap timed out (4 of the first 5 live calls). The owner chose 30 minutes on 2026-12-15, trading
 # about 35 GiB resident (estimated from the model file, not measured) during and after work for
 # proposals that arrive. Only the sidecar passes it; batch runs keep Ollama's default.
+# Known limit (Ollama log, 2026-12-15 17:39): keep_alive applies only once a load completes;
+# a cold call that times out closes the connection and Ollama aborts the load.
 KEEP_ALIVE = "30m"
 LEVELS = ("goal", "constraint", "decision", "task", "question")  # symphron conventions.toml [body] levels
 KINDS = set(LEVELS) | {"correction", "unrelated", "ambiguous"}
