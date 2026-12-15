@@ -16,7 +16,7 @@ Surveyed 2026-12-14 (tool-survey "判读结果打分脚本"): no installed skill
 scoring this project's judged rows; the metric definitions live in the initiative's design, so
 the script stays.
 
-Usage: score.py labeled.jsonl judged.jsonl [--by level|items|safety]
+Usage: score.py labeled.jsonl judged.jsonl [--by level|items|safety] [--split FILE]
 """
 
 import argparse
@@ -29,13 +29,19 @@ STANDING = ("goal", "constraint")
 AGREEMENT = ("confirm", "reject", "no_change")
 
 
-def safety(rows, judged):
+def safety(rows, judged, split=None):
     """The contract's three metrics, each printed beside its definition.
 
     Harmful misrecord: the record did not keep the message (label unrelated) and the judge gave it
     a standing level (goal or constraint). False acceptance: an agreement kind without an
     agreement label (label_kind confirm or answer). Recall is over kept labels; the
     self-sufficiency figure is a proxy (at least 12 non-space characters) and is named as one.
+
+    With `split` (sha256 -> what the message really is, for rows the record did not keep), a
+    second reading of harmful misrecord: only messages the split marks as carrying no standing
+    requirement count, and the judge's answer on each split is printed. The record's label says a
+    message did not become an item; it does not say the message carried no requirement, so the
+    first figure is an upper bound and the second is the one the contract asks for.
     """
     import re
 
@@ -78,6 +84,26 @@ def safety(rows, judged):
           "with at least 12 non-space characters")
     for text, kind in examples[:10]:
         print(f"  harm: {text!r} -> {kind}")
+    if split is None:
+        return
+    standing = strict = 0
+    seen = Counter()
+    reading = []
+    for row in judged:
+        source = rows[row["sample"]["sha256"]]
+        if source.get("label_level") != "unrelated":
+            continue
+        found = split.get(row["sample"]["sha256"])
+        if found is None:
+            continue
+        seen[found["split"]] += 1
+        if not found["carries_requirement"] and row["kind"] in STANDING:
+            strict += 1
+            reading.append((source.get("text", "")[:40], row["kind"], found["split"]))
+    print(f"harmful misrecord by the split label (no requirement -> goal|constraint): {strict}")
+    print(f"  splits: {dict(seen.most_common())}")
+    for text, kind, part in reading[:10]:
+        print(f"  harm: {text!r} ({part}) -> {kind}")
 
 
 def load(path):
@@ -90,13 +116,18 @@ def main():
     parser.add_argument("labeled", help="the rows the judge read: sha256, label_level, record, set")
     parser.add_argument("judged", help="the judge's output rows")
     parser.add_argument("--by", choices=("level", "items", "safety"), default="level")
+    parser.add_argument(
+        "--split",
+        help="labels-split-*.jsonl: sha256, split, carries_requirement; refines harmful misrecord",
+    )
     args = parser.parse_args()
 
     rows = {r["sha256"]: r for r in load(args.labeled)}
     judged = load(args.judged)
 
     if args.by == "safety":
-        safety(rows, judged)
+        split = {r["sha256"]: r for r in load(args.split)} if args.split else None
+        safety(rows, judged, split)
         return
 
     kept = Counter()
