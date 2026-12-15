@@ -13,6 +13,7 @@ Usage: symphron_judge.py [--model NAME] [--url URL] [--timeout SECONDS] [--dry-r
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -43,8 +44,11 @@ KEEP_ALIVE = "30m"
 # starts the load in a detached process and abstains; when another completion model is loaded (a host
 # ticket's work, say), it abstains without loading, so it never evicts someone else's model. The owner
 # chose this on 2026-12-15. Embedding models do not count as in use: they are small and coexist.
+# The load takes no host ticket, so it first passes host rule 9's memory readings through the host's
+# own reader of that rule, and does not load when the reader refuses or cannot answer.
 STATUS_TIMEOUT = 2
 LOAD_TIMEOUT = 300
+MEMORY_CHECK = os.path.expanduser("~/.local/libexec/agent/queue-ticket.py")
 
 
 class NotReady(Exception):
@@ -220,6 +224,19 @@ def start_load(url, model):
     )
 
 
+def memory_check():
+    """(fits, readings) from the host's reader of rule 9; it fits only when the reader exits 0."""
+    try:
+        done = subprocess.run(
+            [sys.executable, "-I", MEMORY_CHECK, "--memory-check"],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=STATUS_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return False, f"memory reader did not answer: {error}"
+    readings = (done.stdout.strip() or done.stderr.strip() or f"exit {done.returncode}").splitlines()[-1]
+    return done.returncode == 0, readings
+
+
 def ready(url, model):
     """Raise NotReady unless `model` is loaded; start its load first when no other completion model
     is loaded."""
@@ -229,6 +246,9 @@ def ready(url, model):
     busy = [n for n in loaded if "completion" in _api(url, "/api/show", {"model": n}).get("capabilities", [])]
     if busy:
         raise NotReady(f"model not loaded and {', '.join(busy)} is in use; not loading it; no proposal")
+    fits, readings = memory_check()
+    if not fits:
+        raise NotReady(f"model not loaded and host rule 9 refuses a load now ({readings}); not loading it; no proposal")
     start_load(url, model)
     raise NotReady("model not loaded; loading it in the background while no other model is in use; no proposal")
 
@@ -441,18 +461,20 @@ def selftest():
     assert json.loads(user)["context"] is None
 
     # warming: the model loaded, nothing loaded, another chat model loaded, only an embedding model
-    global start_load
-    real_api, real_start = _api, start_load
+    global start_load, memory_check
+    real_api, real_start, real_memory = _api, start_load, memory_check
     started = []
     start_load = lambda url, model: started.append(model)  # noqa: E731
     try:
-        for loaded, caps, expect_start, expect_reason in (
-            (["m"], {}, False, None),
-            ([], {}, True, "loading it"),
-            (["chat:27b"], {"chat:27b": ["completion", "tools"]}, False, "chat:27b is in use"),
-            (["embed:0.6b"], {"embed:0.6b": ["embedding"]}, True, "loading it"),
+        for loaded, caps, fits, expect_start, expect_reason in (
+            (["m"], {}, False, False, None),
+            ([], {}, True, True, "loading it"),
+            ([], {}, False, False, "rule 9 refuses"),
+            (["chat:27b"], {"chat:27b": ["completion", "tools"]}, True, False, "chat:27b is in use"),
+            (["embed:0.6b"], {"embed:0.6b": ["embedding"]}, True, True, "loading it"),
         ):
             started.clear()
+            memory_check = lambda fits=fits: (fits, "swap used 1 MB, pressure level 1" if fits else "pressure level 2")  # noqa: E731
 
             def fake_api(url, path, body=None, timeout=None, loaded=loaded, caps=caps):
                 if path == "/api/ps":
@@ -468,7 +490,7 @@ def selftest():
             assert (reason is None) == (expect_reason is None) and (not reason or expect_reason in reason), reason
             assert bool(started) == expect_start, (loaded, started)
     finally:
-        globals()["_api"], start_load = real_api, real_start
+        globals()["_api"], start_load, memory_check = real_api, real_start, real_memory
 
     def not_ready(*_):
         raise NotReady("model not loaded; loading it")
