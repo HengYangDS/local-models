@@ -53,6 +53,14 @@
 
 Hindsight：生成 `qwen3.8:27b-mlx`、embedding `multilingual-e5-small`、重排 `mmarco-mMiniLMv2-L12-H384-v1`。semble 0.7.4：`minishlab/blink-code-16M-int8`，MCP server 启动即预加载。filmkit：构建链钉 Qwen3-ASR-0.6B。表里被钉住的模型，升级要动对应消费者，不在这张表里改。
 
+## 检索层现在怎么用
+
+三条 12-14 规划里要收口的说法，结论如下；依据见 `records/2026-12-12-选型与陷阱.md`。
+
+- **e5-small 在它自己的消费者上没测过。** 表里 0.610 是它在本文库 146 题上的数字，不是 Hindsight 检索上的数字；Hindsight 每天在跑，量它要拿它自己的语料与查询，没有这些之前记为未测。
+- **embedding 两个默认不预设。** 0.6B 给延迟敏感的路由与去重，8B 给质量优先的消费者；出现第一个质量优先的消费者时按它的语料量一次再定，之前保持现在两处各自的用法。
+- **semble 与重排各有一条用法边界。** 中文查询拿不到结果（BM25 不切中文），中文找法用 `rg`；jina-reranker-v3.5-mlx 是 cc-by-nc-4.0，商用或对外交付时换成 Apache 许可的 Qwen3-Reranker 或 bge-reranker。
+
 ## 未证实
 
 embedding 的难题重测是单次运行，题库由英文检索集翻译而来；代码检索的数字出自两个语料各一次，题库与被检文本同源；GLM-OCR 只在「Text Recognition:」一种提示下测过；MinerU 2.5 只有公开资料。完整的限定见两份记录各自的「未证实」。
