@@ -14,6 +14,7 @@ Usage: symphron_judge.py [--model NAME] [--url URL] [--timeout SECONDS] [--dry-r
 import argparse
 import json
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -37,6 +38,17 @@ CONTEXT_LIMIT = 4000
 # Known limit (Ollama log, 2026-12-15 17:39): keep_alive applies only once a load completes;
 # a cold call that times out closes the connection and Ollama aborts the load.
 KEEP_ALIVE = "30m"
+# Because a cold call cannot wait for its own load, the sidecar first asks Ollama what is loaded (it
+# answers in milliseconds). When the model is not loaded and no other completion model is either, it
+# starts the load in a detached process and abstains; when another completion model is loaded (a host
+# ticket's work, say), it abstains without loading, so it never evicts someone else's model. The owner
+# chose this on 2026-12-15. Embedding models do not count as in use: they are small and coexist.
+STATUS_TIMEOUT = 2
+LOAD_TIMEOUT = 300
+
+
+class NotReady(Exception):
+    """The model is not loaded; the message says why no proposal is made now."""
 LEVELS = ("goal", "constraint", "decision", "task", "question")  # symphron conventions.toml [body] levels
 KINDS = set(LEVELS) | {"correction", "unrelated", "ambiguous"}
 MODEL_SEES = {"confirm", "reject", "no_change"}
@@ -182,6 +194,45 @@ def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX, keep_aliv
     return json.loads(data["message"]["content"])
 
 
+def _api(url, path, body=None, timeout=STATUS_TIMEOUT):
+    """GET (no body) or POST one Ollama endpoint beside the chat URL and return its JSON."""
+    base = url.rsplit("/api/", 1)[0]
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(base + path, data=data, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read())
+
+
+def start_load(url, model):
+    """Load the model in a process of its own, with the context and keep-alive the calls use, so the
+    load is not abandoned when this sidecar exits; its output goes nowhere, so the hook's pipes close."""
+    base = url.rsplit("/api/", 1)[0]
+    body = json.dumps({"model": model, "keep_alive": KEEP_ALIVE, "options": {"num_ctx": NUM_CTX}})
+    code = (
+        "import sys, urllib.request; urllib.request.urlopen(urllib.request.Request(sys.argv[1], "
+        "data=sys.argv[2].encode(), headers={'Content-Type': 'application/json'}), "
+        "timeout=float(sys.argv[3])).read()"
+    )
+    subprocess.Popen(
+        [sys.executable, "-I", "-c", code, base + "/api/generate", body, str(LOAD_TIMEOUT)],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+
+
+def ready(url, model):
+    """Raise NotReady unless `model` is loaded; start its load first when no other completion model
+    is loaded."""
+    loaded = [m.get("name") or m.get("model") for m in _api(url, "/api/ps").get("models", [])]
+    if model in loaded:
+        return
+    busy = [n for n in loaded if "completion" in _api(url, "/api/show", {"model": n}).get("capabilities", [])]
+    if busy:
+        raise NotReady(f"model not loaded and {', '.join(busy)} is in use; not loading it; no proposal")
+    start_load(url, model)
+    raise NotReady("model not loaded; loading it in the background while no other model is in use; no proposal")
+
+
 def validate(answer, payload):
     conventions = payload.get("conventions", {})
     marker = re.compile(conventions.get("marker") or DEFAULT_MARKER)
@@ -268,6 +319,11 @@ def decide(payload, ask):
             }
     try:
         answer = ask(*build_prompt(payload))
+    except NotReady as reason:
+        return {
+            "kind": "ambiguous", "target": None, "reading": None, "language": "unknown",
+            "confidence": 0.0, "evidence_span": "", "abstain_reason": str(reason),
+        }
     except TimeoutError:
         return {
             "kind": "ambiguous", "target": None, "reading": None, "language": "unknown",
@@ -384,6 +440,42 @@ def selftest():
     _, user = build_prompt({"message": {"text": "继续"}, "record": record})
     assert json.loads(user)["context"] is None
 
+    # warming: the model loaded, nothing loaded, another chat model loaded, only an embedding model
+    global start_load
+    real_api, real_start = _api, start_load
+    started = []
+    start_load = lambda url, model: started.append(model)  # noqa: E731
+    try:
+        for loaded, caps, expect_start, expect_reason in (
+            (["m"], {}, False, None),
+            ([], {}, True, "loading it"),
+            (["chat:27b"], {"chat:27b": ["completion", "tools"]}, False, "chat:27b is in use"),
+            (["embed:0.6b"], {"embed:0.6b": ["embedding"]}, True, "loading it"),
+        ):
+            started.clear()
+
+            def fake_api(url, path, body=None, timeout=None, loaded=loaded, caps=caps):
+                if path == "/api/ps":
+                    return {"models": [{"name": n} for n in loaded]}
+                return {"capabilities": caps[body["model"]]}
+
+            globals()["_api"] = fake_api
+            try:
+                ready("http://x/api/chat", "m")
+                reason = None
+            except NotReady as error:
+                reason = str(error)
+            assert (reason is None) == (expect_reason is None) and (not reason or expect_reason in reason), reason
+            assert bool(started) == expect_start, (loaded, started)
+    finally:
+        globals()["_api"], start_load = real_api, real_start
+
+    def not_ready(*_):
+        raise NotReady("model not loaded; loading it")
+
+    out = decide({"message": {"text": "加一条"}, "record": record}, ask=not_ready)
+    assert out["kind"] == "ambiguous" and "loading it" in out["abstain_reason"], out
+
     print("selftest ok")
 
 
@@ -406,8 +498,11 @@ def main():
         print(system)
         print(user)
         return
-    result = decide(payload, ask=lambda s, u: ask_ollama(
-        s, u, args.url, args.model, timeout=args.timeout, keep_alive=KEEP_ALIVE))
+    def ask(system, user):
+        ready(args.url, args.model)
+        return ask_ollama(system, user, args.url, args.model, timeout=args.timeout, keep_alive=KEEP_ALIVE)
+
+    result = decide(payload, ask=ask)
     print(json.dumps(result, ensure_ascii=False))
 
 
