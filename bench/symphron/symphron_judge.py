@@ -40,10 +40,12 @@ CONTEXT_LIMIT = 4000
 # a cold call that times out closes the connection and Ollama aborts the load.
 KEEP_ALIVE = "30m"
 # Because a cold call cannot wait for its own load, the sidecar first asks Ollama what is loaded (it
-# answers in milliseconds). When the model is not loaded and no other completion model is either, it
-# starts the load in a detached process and abstains; when another completion model is loaded (a host
-# ticket's work, say), it abstains without loading, so it never evicts someone else's model. The owner
-# chose this on 2026-12-15. Embedding models do not count as in use: they are small and coexist.
+# answers in milliseconds). When the model is not loaded and no other model is either, it starts the
+# load in a detached process and abstains; when any other model is loaded (a host ticket's work, say),
+# it abstains without loading, because Ollama unloads idle models of any kind, embedding models
+# included, when a new one does not fit (Ollama FAQ, "How does Ollama handle concurrent requests?").
+# The owner chose this on 2026-12-15; the host admission keeper accepted it without a ticket on the
+# same day on these conditions, and rule 2's wording goes to the owner on 2026-12-19.
 # The load takes no host ticket, so it first passes host rule 9's memory readings through the host's
 # own reader of that rule, and does not load when the reader refuses or cannot answer.
 STATUS_TIMEOUT = 2
@@ -198,12 +200,9 @@ def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX, keep_aliv
     return json.loads(data["message"]["content"])
 
 
-def _api(url, path, body=None, timeout=STATUS_TIMEOUT):
-    """GET (no body) or POST one Ollama endpoint beside the chat URL and return its JSON."""
-    base = url.rsplit("/api/", 1)[0]
-    data = None if body is None else json.dumps(body).encode()
-    req = urllib.request.Request(base + path, data=data, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+def _api(url, path, timeout=STATUS_TIMEOUT):
+    """GET one Ollama endpoint beside the chat URL and return its JSON."""
+    with urllib.request.urlopen(url.rsplit("/api/", 1)[0] + path, timeout=timeout) as resp:
         return json.loads(resp.read())
 
 
@@ -238,14 +237,12 @@ def memory_check():
 
 
 def ready(url, model):
-    """Raise NotReady unless `model` is loaded; start its load first when no other completion model
-    is loaded."""
+    """Raise NotReady unless `model` is loaded; start its load first when no model is loaded."""
     loaded = [m.get("name") or m.get("model") for m in _api(url, "/api/ps").get("models", [])]
     if model in loaded:
         return
-    busy = [n for n in loaded if "completion" in _api(url, "/api/show", {"model": n}).get("capabilities", [])]
-    if busy:
-        raise NotReady(f"model not loaded and {', '.join(busy)} is in use; not loading it; no proposal")
+    if loaded:
+        raise NotReady(f"model not loaded and {', '.join(loaded)} is loaded; not loading it; no proposal")
     fits, readings = memory_check()
     if not fits:
         raise NotReady(f"model not loaded and host rule 9 refuses a load now ({readings}); not loading it; no proposal")
@@ -460,26 +457,25 @@ def selftest():
     _, user = build_prompt({"message": {"text": "继续"}, "record": record})
     assert json.loads(user)["context"] is None
 
-    # warming: the model loaded, nothing loaded, another chat model loaded, only an embedding model
+    # warming: the model loaded, nothing loaded, memory refused, another chat model, only an embedding model
     global start_load, memory_check
     real_api, real_start, real_memory = _api, start_load, memory_check
     started = []
     start_load = lambda url, model: started.append(model)  # noqa: E731
     try:
-        for loaded, caps, fits, expect_start, expect_reason in (
-            (["m"], {}, False, False, None),
-            ([], {}, True, True, "loading it"),
-            ([], {}, False, False, "rule 9 refuses"),
-            (["chat:27b"], {"chat:27b": ["completion", "tools"]}, True, False, "chat:27b is in use"),
-            (["embed:0.6b"], {"embed:0.6b": ["embedding"]}, True, True, "loading it"),
+        for loaded, fits, expect_start, expect_reason in (
+            (["m"], False, False, None),
+            ([], True, True, "loading it"),
+            ([], False, False, "rule 9 refuses"),
+            (["chat:27b"], True, False, "chat:27b is loaded"),
+            (["embed:0.6b"], True, False, "embed:0.6b is loaded"),
         ):
             started.clear()
             memory_check = lambda fits=fits: (fits, "swap used 1 MB, pressure level 1" if fits else "pressure level 2")  # noqa: E731
 
-            def fake_api(url, path, body=None, timeout=None, loaded=loaded, caps=caps):
-                if path == "/api/ps":
-                    return {"models": [{"name": n} for n in loaded]}
-                return {"capabilities": caps[body["model"]]}
+            def fake_api(url, path, timeout=None, loaded=loaded):
+                assert path == "/api/ps", path
+                return {"models": [{"name": n} for n in loaded]}
 
             globals()["_api"] = fake_api
             try:
