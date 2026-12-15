@@ -34,7 +34,8 @@ CONTEXT_LIMIT = 4000
 # How long Ollama keeps the model loaded after a sidecar call. Its default is 5 minutes, and a cold
 # load (about 15.6 s on 2026-12-15) outlasts the hook's 8 s, so the first proposal after every idle
 # gap timed out (4 of the first 5 live calls). The owner chose 30 minutes on 2026-12-15, trading
-# about 35 GiB resident (estimated from the model file, not measured) during and after work for
+# about 22 GiB resident (measured 2026-12-15 18:31: llama-server RSS 21.9 GiB, mostly the mapped
+# model file; Ollama's /api/ps size 20.4 GiB) during and after work for
 # proposals that arrive. Only the sidecar passes it; batch runs keep Ollama's default.
 # Known limit (Ollama log, 2026-12-15 17:39): keep_alive applies only once a load completes;
 # a cold call that times out closes the connection and Ollama aborts the load.
