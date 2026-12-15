@@ -29,6 +29,12 @@ NUM_CTX = 8192
 # answered by then returns an abstain instead of holding the hook open.
 DEFAULT_TIMEOUT = 8
 CONTEXT_LIMIT = 4000
+# How long Ollama keeps the model loaded after a sidecar call. Its default is 5 minutes, and a cold
+# load (about 15.6 s on 2026-12-15) outlasts the hook's 8 s, so the first proposal after every idle
+# gap timed out (4 of the first 5 live calls). The owner chose 30 minutes on 2026-12-15, trading
+# about 35 GiB resident (estimated from the model file, not measured) during and after work for
+# proposals that arrive. Only the sidecar passes it; batch runs keep Ollama's default.
+KEEP_ALIVE = "30m"
 LEVELS = ("goal", "constraint", "decision", "task", "question")  # symphron conventions.toml [body] levels
 KINDS = set(LEVELS) | {"correction", "unrelated", "ambiguous"}
 MODEL_SEES = {"confirm", "reject", "no_change"}
@@ -154,10 +160,11 @@ def build_prompt(payload):
     return SYSTEM % limit, json.dumps(user, ensure_ascii=False)
 
 
-def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX):
+def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX, keep_alive=None):
     body = json.dumps(
         {
             "model": model,
+            **({"keep_alive": keep_alive} if keep_alive else {}),
             "stream": False,
             "format": "json",
             "options": {"temperature": 0, "num_ctx": num_ctx},
@@ -397,7 +404,8 @@ def main():
         print(system)
         print(user)
         return
-    result = decide(payload, ask=lambda s, u: ask_ollama(s, u, args.url, args.model, timeout=args.timeout))
+    result = decide(payload, ask=lambda s, u: ask_ollama(
+        s, u, args.url, args.model, timeout=args.timeout, keep_alive=KEEP_ALIVE))
     print(json.dumps(result, ensure_ascii=False))
 
 
