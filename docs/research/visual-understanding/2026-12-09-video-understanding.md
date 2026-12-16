@@ -23,7 +23,7 @@ Both were right, and on the direction question the model also gave the positions
 
 ## Native video input (llama.cpp takes the video directly)
 
-Ollama's /api/chat accepts only images, but llama.cpp 1.1.1 understands the `video_url` content type and samples frames itself at `--video-fps`. A separate llama-server was started with the Qwen4 GGUF and mmproj that Ollama had already downloaded, and the same videos were fed in whole:
+Ollama's `/api/chat` accepts only images, but llama.cpp 1.1.1 understands the `video_url` content type and samples frames itself at `--video-fps`. A separate llama-server was started with the Qwen4 GGUF and mmproj that Ollama had already downloaded, and the same videos were fed in whole:
 
 | Test            | Correct answer | Model answer                                                                                                                                                                                                                                                                                                            | prompt tokens | Time   |
 | --------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------ |
@@ -32,7 +32,7 @@ Ollama's /api/chat accepts only images, but llama.cpp 1.1.1 understands the `vid
 
 Server start parameters:
 
-```
+```sh
 llama-server -m <qwen4 的 gguf blob> --mmproj <mmproj blob> \
   -c 32768 -np 1 --port 18080 --no-webui -fa auto \
   --video-fps 1 --media-path /Users/yheng/projects/local-models/build/evidence/vid

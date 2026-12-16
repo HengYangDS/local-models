@@ -14,15 +14,15 @@ This page records the survey of System One decision models (the Jev type) and th
 
 Models of this kind generate nothing. Given a state and a set of typed questions, they return structured judgements: Choice (one item from a closed set, with a probability distribution), Score (a value on a given scale), Noul (the probability that a proposition is true). They suit routing, tool selection, threshold decisions and whether to trigger an action. The division of labour with generative models: the decision model decides "which one", the large model decides "what to write".
 
-| Model      | Organization       | Structure                                                 | License                    | Usable on this host                   | Key figures                                                                                           |
-| ---------- | ------------------ | --------------------------------------------------------- | -------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Jev 1.13   | TypeSafe AI        | Closed, hosted only                                       | Proprietary                | Cannot run locally                    | 70–500 ms; input USD 0.042 per million tokens; jabr 0.966                                             |
-| Laya       | Convai Innovations | 421M ModernBERT-large + decision head                     | Apache-2.0                 | `laya-apple` 1.7.0 installed, MLX/ANE | Measured on this host: 2 questions in 134 ms; three questions in 66 ms on an M3 Pro CPU               |
-| Von        | wfzyx              | 395M ModernBERT                                           | Apache-2.0                 | CPU/MPS, `pip install von-sdk`        | JevBench 27.5 vs Jev 63.3; the repository is archived, and the author points to LiquidAI/d1-omni-600M |
-| Kev        | Jared Palmer       | Qwen3.5/3.8 + rank-16 LoRA (0.8/4/9B)                     | Apache-2.0                 | MLX, 47 ms                            | Held-out set 0.822 vs Jev 0.857                                                                       |
-| Nimble     | Bespoke Labs       | Qwen3.5-9B + LoRA, MLX ParallelScorer                     | Not stated in the write-up | MLX                                   | Own set 90.12% (292/324)                                                                              |
-| SemIf      | TheoLeeCJ          | Frozen Qwen3.5-4B, reads the logits directly, no training | Not stated                 | llama.cpp / MLX                       | Modal agreement with Jev's published results 0.845                                                    |
-| Rizzo Flow | Rizzo AI Academy   | Spark-X2.5-4B + LoRA                                      | Base model Apache-2.0      | llama.cpp, four commands              | About 50 ms per short decision                                                                        |
+| Model      | Organization       | Structure                                                 | License                    | Usable on this host                                   | Key figures                                                                                           |
+| ---------- | ------------------ | --------------------------------------------------------- | -------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Jev 1.13   | TypeSafe AI        | Closed, hosted only                                       | Proprietary                | Cannot run locally                                    | 70–500 ms; input USD 0.042 per million tokens; jabr 0.966                                             |
+| Laya       | Convai Innovations | 421M ModernBERT-large + decision head                     | Apache-2.0                 | `laya-apple` 1.7.0 installed, MLX/Apple Neural Engine | Measured on this host: 2 questions in 134 ms; three questions in 66 ms on an M3 Pro CPU               |
+| Von        | wfzyx              | 395M ModernBERT                                           | Apache-2.0                 | CPU/MPS, `pip install von-sdk`                        | JevBench 27.5 vs Jev 63.3; the repository is archived, and the author points to LiquidAI/d1-omni-600M |
+| Kev        | Jared Palmer       | Qwen3.5/3.8 + rank-16 LoRA (0.8/4/9B)                     | Apache-2.0                 | MLX, 47 ms                                            | Held-out set 0.822 vs Jev 0.857                                                                       |
+| Nimble     | Bespoke Labs       | Qwen3.5-9B + LoRA, MLX ParallelScorer                     | Not stated in the write-up | MLX                                                   | Own set 90.12% (292/324)                                                                              |
+| SemIf      | TheoLeeCJ          | Frozen Qwen3.5-4B, reads the logits directly, no training | Not stated                 | llama.cpp / MLX                                       | Modal agreement with Jev's published results 0.845                                                    |
+| Rizzo Flow | Rizzo AI Academy   | Spark-X2.5-4B + LoRA                                      | Base model Apache-2.0      | llama.cpp, four commands                              | About 50 ms per short decision                                                                        |
 
 Conclusion for this host: Laya is the first choice. The CLI is installed, the weights are Apache-2.0, and it has a Jev-compatible `serve` interface that can replace the existing Jev client. Chinese intent routing worked in a test (`"我的订单三天没发货"` ("my order hasn't shipped in three days") → 查询物流 (check shipping) 0.685, asks for an answer today 0.306). For the fastest MLX option use Kev; for a pure CPU endpoint use Von, though it is no longer maintained.
 
@@ -30,7 +30,7 @@ Note: each project compares itself with Jev on its own test set; the only fairly
 
 The command run and its result:
 
-```
+```sh
 laya-apple predict laya-typed-decisions --context "用户说：我的订单三天没发货，麻烦查一下物流。" \
   --questions '{"route":{"type":"choice","instructions":"用户这句话属于哪一类意图？","criteria":["查询物流","申请退款","投诉","闲聊"]},"urgent":{"type":"noul","instructions":"用户是否要求今天内答复？"}}' \
   --device gpu
