@@ -1,0 +1,12 @@
+# Coverage settings. ETHOS passes this file with --cov-config; its proof also requires every product
+# source file to be in the report and exercised.
+[tool.coverage.run]
+branch = true
+source = ["src/local_models"]
+data_file = "build/runtime/work/coverage/.coverage"
+
+[tool.coverage.report]
+fail_under = 80
+precision = 2
+show_missing = true
+skip_empty = false

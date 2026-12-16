@@ -1,0 +1,12 @@
+# The rules and width that ETHOS's static gate applies, so that a local check finds what the proof finds.
+line-length = 100
+target-version = "py314"
+
+[lint]
+select = ["E", "F", "B", "I", "UP"]
+
+# Adapters run inside each model runtime's own interpreter, the oldest of which is Python 3.11, so
+# they keep syntax that 3.11 parses. At py314 the formatter would rewrite `except (A, B):` to the
+# 3.14-only `except A, B:`.
+[per-file-target-version]
+"src/local_models/adapters/**" = "py311"

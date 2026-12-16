@@ -1,0 +1,5 @@
+# Pytest settings. ETHOS passes this file with -c and the repository root as --rootdir.
+[pytest]
+minversion = "9.2"
+testpaths = ["tests"]
+pythonpath = ["src"]
