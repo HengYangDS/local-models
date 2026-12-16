@@ -26,6 +26,8 @@ def main():
     ap.add_argument("--num-ctx", type=int, default=20480)
     ap.add_argument("--model", default=MODEL, help="another model on the same Ollama, e.g. qwen3.8:27b-q4_K_M")
     ap.add_argument("--no-think", action="store_true", help="send think=false, as Hindsight's own calls do")
+    ap.add_argument("--draft-num-predict", type=int,
+                    help="match Hindsight's own calls; a different value makes Ollama reload the runner")
     ap.add_argument("--stop-after-slow", type=int, metavar="N",
                     help="stop once N answers took over 8 seconds, the sidecar's limit")
     ap.add_argument("--check", action="store_true",
@@ -77,7 +79,9 @@ def main():
             start = time.time()
             result = decide(
                 payload,
-                ask=lambda s, u: ask_ollama(s, u, URL, args.model, num_ctx=num_ctx, think=think),
+                ask=lambda s, u: ask_ollama(s, u, URL, args.model, num_ctx=num_ctx, think=think,
+                                            extra={"draft_num_predict": args.draft_num_predict}
+                                            if args.draft_num_predict else None),
             )
             result["seconds"] = round(time.time() - start, 2)
             result["sample"] = {

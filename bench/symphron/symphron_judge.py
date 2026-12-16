@@ -181,7 +181,8 @@ def build_prompt(payload):
     return SYSTEM % limit, json.dumps(user, ensure_ascii=False)
 
 
-def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX, keep_alive=None, think=None):
+def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX, keep_alive=None, think=None,
+               extra=None):
     body = json.dumps(
         {
             "model": model,
@@ -189,7 +190,7 @@ def ask_ollama(system, user, url, model, timeout=120, num_ctx=NUM_CTX, keep_aliv
             **({"think": think} if think is not None else {}),
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0, "num_ctx": num_ctx},
+            "options": {"temperature": 0, "num_ctx": num_ctx, **(extra or {})},
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
