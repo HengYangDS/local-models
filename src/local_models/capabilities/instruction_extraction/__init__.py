@@ -15,18 +15,16 @@ from local_models.capabilities.instruction_extraction import (
     score,
     symphron_samples,
 )
-
-# judge_items and live_replay call the model; live_replay also replays symphron's own code.
-judge_items.HEAVY = True
-live_replay.HEAVY = True
+from local_models.core.evaluations import Module
 
 EVALUATIONS = {
-    "samples": symphron_samples,
-    "eval-set": eval_set,
-    "project": project_items,
-    "judge": judge_items,
-    "score": score,
-    "proposals": proposals,
-    "cards": render_cards,
-    "live-replay": live_replay,
+    "samples": Module(symphron_samples),
+    "eval-set": Module(eval_set),
+    "project": Module(project_items),
+    # judge and live-replay call the model; live-replay also replays symphron's own code.
+    "judge": Module(judge_items, heavy=True),
+    "score": Module(score),
+    "proposals": Module(proposals),
+    "cards": Module(render_cards),
+    "live-replay": Module(live_replay, heavy=True),
 }

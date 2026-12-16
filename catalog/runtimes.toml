@@ -1,6 +1,7 @@
-# How each model is reached on this host. A server is called over HTTP; an interpreter runs an
-# adapter under src/local_models/adapters/; a command is run as it ships. `doctor` checks that each
-# one exists and, where a version is declared, that it is that version.
+# How each model is reached on this host. A server is called over HTTP; an interpreter is a Python
+# that holds a model library and runs a capability's measurement scripts; a command is run as it
+# ships. A relative location is taken from the repository root. `doctor` checks that each one exists
+# and, where a version is declared, that its package is at that version.
 
 [ollama]
 kind = "server"
@@ -35,8 +36,10 @@ version = "0.1.5"
 package = "glmocr"
 
 [laya-apple]
-kind = "command"
-location = "~/Library/Application Support/uv/tools/laya-apple/bin/laya-apple"
+kind = "interpreter"
+location = "~/Library/Application Support/uv/tools/laya-apple/bin/python"
+version = "1.7.0"
+package = "laya-apple"
 
 [semble]
 kind = "interpreter"
@@ -64,6 +67,17 @@ version = "0.18.0"
 package = "ltx-pipelines-mlx"
 
 [mflux]
-# Run through uvx with mflux 0.24.0, which resolves into uv's own cache.
-kind = "command"
+# mflux 0.24.0 through uvx, resolved offline from uv's own cache; nothing is installed for it.
+kind = "interpreter"
 location = "/opt/homebrew/bin/uvx"
+args = ["--offline", "--from", "mflux==0.24.0", "python"]
+version = "0.24.0"
+package = "mflux"
+
+[pypinyin]
+# The lyric rating of music generation compares in pinyin; pypinyin 0.55.0 through uvx, as above.
+kind = "interpreter"
+location = "/opt/homebrew/bin/uvx"
+args = ["--offline", "--from", "pypinyin==0.55.0", "python"]
+version = "0.55.0"
+package = "pypinyin"

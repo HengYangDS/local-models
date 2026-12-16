@@ -1,7 +1,9 @@
-"""Where the repository, its build tree and the shared tool cache are.
+"""Where the repository, its build tree, the capability scripts and the shared tool cache are.
 
 Every path is derived from the repository root, which is found from this file, so the checkout can
-move without an edit. Two environment variables override the places outside the checkout.
+move without an edit. Measurement scripts import this module in their runtimes' own interpreters, so
+it stays standard library only and parseable by Python 3.11. `evidence`, `tool_cache` and `scripts`
+return strings, because the scripts join them into longer paths.
 """
 
 import os
@@ -10,21 +12,28 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 BUILD = REPO / "build"
 EVIDENCE = BUILD / "evidence"
-MODELS = BUILD / "runtime" / "models"
+# Single inputs that several runs share, such as the OCR test page and the vision test image.
+LOOSE = EVIDENCE / "loose"
 WORK = BUILD / "runtime" / "work"
 CATALOG = REPO / "catalog"
 FIXTURES = REPO / "fixtures"
+CAPABILITIES = Path(__file__).resolve().parents[1] / "capabilities"
 
 
-def evidence(name: str) -> Path:
+def evidence(name: str) -> str:
     """The evidence directory of one evaluation."""
-    return EVIDENCE / name
+    return str(EVIDENCE / name)
 
 
-def tool_cache(name: str) -> Path:
+def tool_cache(name: str) -> str:
     """One directory of the film toolchain's model cache, read in place.
 
     `ETHOS_TOOL_CACHE` moves the whole cache; its default is the ethos-film checkout's own.
     """
     default = Path.home() / "projects" / "ethos-film" / "build" / "runtime" / "tool-cache"
-    return Path(os.environ.get("ETHOS_TOOL_CACHE", default)) / name
+    return str(Path(os.environ.get("ETHOS_TOOL_CACHE", default)) / name)
+
+
+def scripts(capability: str) -> str:
+    """The measurement scripts of one capability, named as in the catalog."""
+    return str(CAPABILITIES / capability.replace("-", "_") / "scripts")

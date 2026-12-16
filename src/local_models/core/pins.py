@@ -12,6 +12,8 @@ import plistlib
 import tomllib
 from pathlib import Path
 
+from local_models.core.paths import REPO
+
 
 class Unreadable(ValueError):
     """The file or key could not be read; the message names which."""
@@ -50,8 +52,11 @@ def _constants(source: str) -> dict:
 
 
 def read(file: str, key: str):
-    """The value at the dotted key, or Unreadable naming the file and the missing segment."""
-    value = _load(Path(file).expanduser())
+    """The value at the dotted key, or Unreadable naming the file and the missing segment.
+
+    A relative file is taken from the repository root, as the catalog's other paths are.
+    """
+    value = _load(REPO / Path(file).expanduser())
     for segment in key.split("."):
         if isinstance(value, str):
             try:

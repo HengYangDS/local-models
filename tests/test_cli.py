@@ -5,7 +5,7 @@ import types
 import pytest
 
 from local_models import cli
-from local_models.core import catalog, doctor, host
+from local_models.core import catalog, doctor, evaluations
 
 
 @pytest.fixture
@@ -49,26 +49,43 @@ def test_invalid_catalog_exits_two(monkeypatch):
 
 @pytest.fixture
 def fake_capability(monkeypatch):
-    light = types.SimpleNamespace(main=lambda argv: len(argv))
-    heavy = types.SimpleNamespace(main=lambda argv: 0, HEAVY=True)
-    module = types.SimpleNamespace(EVALUATIONS={"light": light, "heavy": heavy})
-    monkeypatch.setattr(cli, "evaluations", lambda: {"demo": module})
+    light = evaluations.Module(types.SimpleNamespace(main=lambda argv: len(argv)))
+    heavy = evaluations.Module(types.SimpleNamespace(main=lambda argv: None), heavy=True)
+    script = evaluations.Script("probe.py", args=("gen",))
+    table = {"light": light, "heavy": heavy, "script": script}
+    monkeypatch.setattr(
+        cli, "capability_modules", lambda: {"demo": types.SimpleNamespace(EVALUATIONS=table)}
+    )
+    monkeypatch.setattr(catalog, "load", lambda: catalog.Catalog({}, {}, {}, {}, {}))
 
 
 def test_eval_runs_light_and_guards_heavy(monkeypatch, fake_capability):
     assert run(["eval", "demo", "light", "--limit", "3"])[0] == 2
-    monkeypatch.setattr(host, "in_ticket", lambda: False)
-    code, text = run(["eval", "demo", "heavy"])
-    assert code == 3 and "ethos host run" in text
-    monkeypatch.setattr(host, "in_ticket", lambda: True)
+    monkeypatch.setattr(evaluations, "in_ticket", lambda: False)
+    code, text = run(["eval", "demo", "heavy", "--x"])
+    assert code == 3 and "ethos host run --wait 14400" in text and "eval demo heavy --x" in text
+    monkeypatch.setattr(evaluations, "in_ticket", lambda: True)
     assert run(["eval", "demo", "heavy"])[0] == 0
     code, text = run(["eval", "demo", "nope"])
-    assert code == 2 and "known: heavy, light" in text
+    assert code == 2 and "known: heavy, light, script" in text
+
+
+def test_eval_starts_a_script_with_its_arguments(fake_capability):
+    seen = []
+
+    def runner(command, check):
+        seen.append(command)
+        return types.SimpleNamespace(returncode=4)
+
+    args = cli.parser().parse_args(["eval", "demo", "script", "--only", "x"])
+    assert cli._eval(args, io.StringIO(), run=runner) == 4
+    assert seen[0][-4].endswith("demo/scripts/probe.py")
+    assert seen[0][-3:] == ["gen", "--only", "x"]
 
 
 def test_every_capability_package_is_discovered():
-    found = cli.evaluations()
-    assert all(hasattr(module, "EVALUATIONS") for module in found.values())
+    found = cli.capability_modules()
+    assert "instruction-extraction" in found and "document-ocr" in found
 
 
 def test_help_lists_the_three_verbs(capsys):

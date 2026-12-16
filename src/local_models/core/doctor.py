@@ -5,14 +5,17 @@ loads or unloads; the only network calls are to the declared servers' version an
 """
 
 import json
-import os
 import subprocess
 from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
 from local_models.core import catalog as catalog_module
-from local_models.core import clients, pins, weights
+from local_models.core import pins, weights
+
+
+class Unreachable(RuntimeError):
+    """A declared server did not answer its version request."""
 
 
 def _server_version(url: str, opener) -> str:
@@ -21,12 +24,12 @@ def _server_version(url: str, opener) -> str:
         with opener(request_url, timeout=3) as response:
             return json.loads(response.read().decode("utf-8")).get("version", "")
     except (OSError, ValueError) as error:
-        raise clients.Unavailable(f"{request_url}: {error}") from error
+        raise Unreachable(f"{request_url}: {error}") from error
 
 
-def _package_version(interpreter: str, package: str, run=subprocess.run) -> str:
+def _package_version(python: list[str], package: str, run=subprocess.run) -> str:
     done = run(
-        [interpreter, "-I", "-c", f"import importlib.metadata as m; print(m.version({package!r}))"],
+        [*python, "-I", "-c", f"import importlib.metadata as m; print(m.version({package!r}))"],
         capture_output=True,
         text=True,
         timeout=30,
@@ -43,17 +46,19 @@ def runtimes(c: catalog_module.Catalog, opener, run=subprocess.run) -> list[str]
         if runtime.kind == "server":
             try:
                 observed = _server_version(runtime.location, opener)
-            except clients.Unavailable as error:
+            except Unreachable as error:
                 found.append(f"{where}: not reachable ({error})")
                 continue
         else:
-            path = Path(os.path.expanduser(runtime.location))
+            path = runtime.path()
             if not path.exists():
                 found.append(f"{where}: {path} does not exist")
                 continue
             if not runtime.version:
                 continue
-            observed = _package_version(str(path), runtime.package, run) if runtime.package else ""
+            observed = (
+                _package_version(runtime.python(), runtime.package, run) if runtime.package else ""
+            )
         if runtime.version and observed != runtime.version:
             found.append(f"{where}: declared {runtime.version}, found {observed or 'nothing'}")
     return found

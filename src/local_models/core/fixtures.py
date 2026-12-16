@@ -1,10 +1,9 @@
-"""Evaluation inputs that are data: corpora, labelled items and prompts, read from `fixtures/`.
+"""The shared evaluation corpora under `fixtures/`, one JSON file each.
 
-Each fixture is one JSON file, so its language and content are data and the code holds none.
-Tuples come back as lists; a caller that needs tuples converts where it uses them.
+Measurement scripts import this module in their runtimes' own interpreters, so it stays standard
+library only and parseable by Python 3.11. JSON has no tuples: a pair comes back as a list.
 """
 
-import hashlib
 import json
 
 from local_models.core.paths import FIXTURES
@@ -13,8 +12,3 @@ from local_models.core.paths import FIXTURES
 def load(name: str) -> dict:
     """The fixture `fixtures/<name>.json`."""
     return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def digest(name: str) -> str:
-    """The SHA-256 of a fixture file, recorded with every result that used it."""
-    return hashlib.sha256((FIXTURES / f"{name}.json").read_bytes()).hexdigest()

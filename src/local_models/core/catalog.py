@@ -9,7 +9,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from local_models.core.paths import CATALOG
+from local_models.core.paths import CATALOG, REPO
 
 
 class Invalid(ValueError):
@@ -26,10 +26,20 @@ class Runtime:
 
     name: str
     kind: str  # "server", "interpreter" or "command"
-    location: str  # URL for a server, absolute path otherwise; "~" is expanded
+    location: str  # URL for a server; otherwise a path, "~"-expanded, relative to the repository
     version: str = ""
     package: str = ""
     shared: bool = False
+    # For an interpreter started through another program, such as uvx: the arguments after it.
+    args: tuple[str, ...] = ()
+
+    def path(self) -> Path:
+        """The location as an absolute path; a relative one is taken from the repository root."""
+        return REPO / Path(self.location).expanduser()
+
+    def python(self) -> list[str]:
+        """The command that starts this interpreter's Python."""
+        return [str(self.path()), *self.args]
 
 
 @dataclass(frozen=True)
@@ -119,10 +129,10 @@ def _build(cls, file: str, key: str, entry: dict, **extra):
 
 def load(root: Path = CATALOG) -> Catalog:
     """Load and cross-check the whole catalog; raise Invalid naming the first inconsistency."""
-    runtimes = {
-        key: _build(Runtime, "runtimes.toml", key, entry)
-        for key, entry in _read(root, "runtimes.toml").items()
-    }
+    runtimes = {}
+    for key, entry in _read(root, "runtimes.toml").items():
+        args = tuple(entry.pop("args", ()))
+        runtimes[key] = _build(Runtime, "runtimes.toml", key, entry, args=args)
     models = {
         key: _build(Model, "models.toml", key, entry)
         for key, entry in _read(root, "models.toml").items()

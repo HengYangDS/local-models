@@ -15,7 +15,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from local_models.core.evidence import read_jsonl
+from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
 
 CONFIG = Path.home() / ".config/symphron/config.toml"
 HEAD = re.compile(r"^### ([A-Z]+-\d+) · ([a-z]+) · ([a-z]+)\s*$", re.M)

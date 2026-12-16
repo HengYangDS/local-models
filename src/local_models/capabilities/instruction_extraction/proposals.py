@@ -7,7 +7,7 @@ Usage: proposals.py eval-levels.jsonl judged.jsonl proposals.md [--limit N] [--t
 
 import sys
 
-from local_models.core.evidence import read_jsonl
+from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
 
 LEVEL_NOTE = {
     "goal": "目标：要达成的结果",
