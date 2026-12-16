@@ -29,7 +29,9 @@ if src:
     sys.path.insert(0, src)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # the sidecar, a sibling, under -I
-from symphron_judge import DEFAULT_MODEL, DEFAULT_URL, NotReady, ready  # noqa: E402
+import urllib.request  # noqa: E402
+
+from symphron_judge import DEFAULT_MODEL, DEFAULT_URL, LOAD_TIMEOUT, NotReady, load_request, ready  # noqa: E402
 
 # imported after SYMPHRON_SRC is on the path, so a worktree's code can be replayed
 from symphron.delivery import judge  # noqa: E402
@@ -63,11 +65,17 @@ def wait_loaded():
     while True:
         try:
             ready(DEFAULT_URL, DEFAULT_MODEL)
-            return round(time.monotonic() - start, 2)
-        except NotReady as why:
+            break
+        except (NotReady, OSError) as why:  # OSError: Ollama slow to answer its status
             if time.monotonic() - start > LOAD_WAIT:
                 raise SystemExit(f"model not loaded after {LOAD_WAIT} s: {why}") from None
         time.sleep(3)
+    # /api/ps may list a model whose load is still running; the same load request returns at once
+    # when the model is ready and blocks until it is, so the load time is not counted as judgment.
+    endpoint, body = load_request(DEFAULT_URL, DEFAULT_MODEL)
+    request = urllib.request.Request(endpoint, data=body.encode(), headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(request, timeout=LOAD_TIMEOUT).read()
+    return round(time.monotonic() - start, 2)
 
 
 def entries(path):
