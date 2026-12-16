@@ -2,8 +2,10 @@
 
 A message is labeled by the record itself: a record item whose `Words` quote appears verbatim in
 the message says what that message became. This tool matches quotes to ledger messages, keeps the
-person's own messages only (relayed text and attach receipts are not theirs to judge), dedups on
-sha256, and extends an existing labeled set to the requested number of distinct messages.
+person's own messages only, dedups on sha256, and extends an existing labeled set to the requested
+number of distinct messages. Relayed text is not the person's to judge. A message that quotes an
+earlier one is matched on what the person wrote below the quote, never on the quote itself: the
+same words recur there, and 10 of the 59 quoting messages would carry a label they did not earn.
 
 Context comes from the Claude Code transcript: for each message, the text blocks and
 AskUserQuestion prompts of the last assistant turn before it, clipped to 4000 characters; the same
@@ -18,6 +20,7 @@ entry or CLI builds this sample; the pieces exist here (body grammar, ledger exp
 so the tool stays.
 
 Usage: eval_set.py --labeled FILE --size 225 --out FILE [--home DIR] [--transcripts DIR]
+       [--shapes plain|quote|plain,quote]
 """
 
 import argparse
@@ -26,6 +29,9 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from symphron_judge import split_quote
 
 HEAD = re.compile(r"^### ([A-Z]+-\d+) · ([a-z]+) · ([a-z]+)\s*$", re.M)
 WORDS = re.compile(r"^- [Ww]ords[:：]\s*(.*)$", re.M)
@@ -65,7 +71,7 @@ def match(record, items, entries):
     pairs = [(quote, item) for item in items for quote in item["quotes"]]
     found = {}
     for entry in entries:
-        text = ws(entry.get("text"))
+        text = ws(split_quote(entry.get("text"))[0])
         if not text:
             continue
         best = None
@@ -119,15 +125,31 @@ def load_labeled(path):
     return rows
 
 
+def shape_of(text):
+    return "quote" if (text or "").lstrip().startswith("<!-- attach -->") else "plain"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--labeled", required=True, help="existing labeled rows to keep")
     parser.add_argument("--size", type=int, default=225, help="distinct messages wanted")
     parser.add_argument("--out", required=True)
+    parser.add_argument("--shapes", default="plain", help="plain, quote, or plain,quote")
     parser.add_argument("--home", default=str(Path("~/.config/symphron").expanduser()))
     parser.add_argument("--transcripts", default=str(Path("~/.claude/projects").expanduser()))
+    parser.add_argument("--check", action="store_true", help="assert the quote split, then exit")
     args = parser.parse_args()
 
+    if args.check:
+        quote = "<!-- attach -->\n> an earlier turn\n\n推送吧"
+        assert split_quote(quote) == ("推送吧", "an earlier turn")
+        assert split_quote("推送吧") == ("推送吧", "")
+        assert shape_of(quote) == "quote" and shape_of("推送吧") == "plain"
+        assert ws(split_quote("<!-- attach -->\n> a card, two lines\n> second line\n\n升")[0]) == "升"
+        print("ok")
+        return
+
+    shapes = set(args.shapes.split(","))
     home = Path(args.home)
     root = Path(args.transcripts)
     rows = load_labeled(Path(args.labeled))
@@ -142,13 +164,14 @@ def main():
                 continue
             if entry.get("source") != "own":
                 continue
-            if (entry.get("text") or "").lstrip().startswith("<!-- attach -->"):
+            shape = shape_of(entry.get("text"))
+            if shape not in shapes:
                 continue
-            candidates.append((record, sha, item, entry))
+            candidates.append((record, sha, item, entry, shape))
     candidates.sort(key=lambda c: (c[0], c[1]))
 
     added, missing_context = 0, 0
-    for record, sha, item, entry in candidates:
+    for record, sha, item, entry, shape in candidates:
         if len(rows) >= args.size:
             break
         transcript = transcripts(root, entry.get("session"))
@@ -166,6 +189,7 @@ def main():
                 "source": entry.get("source"),
                 "origin_class": "own",
                 "text": entry["text"],
+                "shape": shape,
                 "item": item["id"],
                 "label_kind": "new_instruction",
                 "label_rule": f"record-item:{item['id']}",
@@ -176,14 +200,27 @@ def main():
         )
         added += 1
 
+    boundary(rows, added)
     Path(args.out).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
     from collections import Counter
 
     print(
         f"wrote {len(rows)} rows ({added} new, {missing_context} without context) to {args.out}\n"
         f"levels {dict(Counter(row['label_level'] for row in rows))}\n"
+        f"shapes {dict(Counter(shape_of(row['text']) for row in rows))}\n"
         f"sets {dict(Counter(row.get('set') for row in rows))}"
     )
+
+
+def boundary(rows, added):
+    """No row may go out empty, or carry a level the contract does not read."""
+    if added and not rows:
+        raise SystemExit("refused: no rows would be written")
+    for row in rows:
+        if not ws(split_quote(row["text"])[0]):
+            raise SystemExit(f"refused: {row['sha256'][:8]} has no words of its own")
+        if row["label_level"] not in ("goal", "constraint", "decision", "task", "question", "unrelated"):
+            raise SystemExit(f"refused: {row['sha256'][:8]} level {row['label_level']!r}")
 
 
 if __name__ == "__main__":
