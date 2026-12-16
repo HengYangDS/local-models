@@ -1,0 +1,43 @@
+---
+subject: local-models:reference:capability:video-generation
+role: reference
+state: canonical
+relations:
+  derives_from: ../../../catalog/capabilities.toml
+  informed_by:
+    - ../../research/video-generation/2026-12-09-ltx.md
+---
+
+# Video generation
+
+Make a short video clip from a description or an image. Status in the catalog: `chosen`; chosen `ltx-2-5-q8`, `ltx-2-3-q8`; alternatives none. The catalog entry is `[video-generation]` in [capabilities.toml](../../../catalog/capabilities.toml), and each model's source, revision and licence is its entry in [models.toml](../../../catalog/models.toml).
+
+## Conclusion
+
+`ltx-2-5-q8` and `ltx-2-3-q8` make clips with sound: 4 seconds at 768 by 512 in 80 to 110 s,
+8 seconds in about 102 s, 16 seconds in about 235 s at 31 GB peak. The two generations take
+the same time per step back to back. The same seed reproduces the same file. No consumer uses
+it: the films' pictures are drawn by code.
+
+## Measured on this host
+
+Image to video keeps the first frame (PSNR 38.5 and 41.1 dB). The two-stage pipeline takes
+413 s and needs `--low-ram`. A local vision judge said yes to 21 of 24 on-topic questions
+against 2 of 24 for the wrong clip. Evidence: `build/evidence/video/`.
+
+## Run it
+
+`local-models eval video-generation generate`, `judge` (ticket, ltx-2-mlx), `listen`
+(ticket, mlx-audio). The script sets `LTX2_VAE_DECODE_BUDGET_GB=16` and stops a clip when
+swap reaches 32 GiB.
+
+## Limits and unproved
+
+The LTX-2 community licence requires a commercial licence above 10 million US dollars of
+annual revenue; its other terms were not read in full. The ltx-2-mlx environment was built
+under the previous checkout and must be rebuilt before the evaluation runs again. Picture
+quality between the pipelines is not compared objectively.
+
+## Research
+
+- [2026-12-09-ltx](../../research/video-generation/2026-12-09-ltx.md)

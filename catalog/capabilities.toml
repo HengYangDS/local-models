@@ -141,4 +141,4 @@ reason = "This host serves no one outside; content review uses the general text 
 [speculative-drafting]
 effect = "Speed up generation with a small draft model."
 status = "omitted"
-reason = "The mixture-of-experts model activates 3B parameters and already answers in 56 ms per token."
+reason = "The mixture-of-experts model activates about 3B parameters and generated 10 to 97 tokens a second here; a draft model adds weights and a setting for a gain not measured."

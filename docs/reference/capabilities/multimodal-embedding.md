@@ -1,0 +1,33 @@
+---
+subject: local-models:reference:capability:multimodal-embedding
+role: reference
+state: canonical
+relations:
+  derives_from: ../../../catalog/capabilities.toml
+  informed_by:
+    - ../../research/multimodal-embedding/2026-12-09-embeddinggemma-2.md
+---
+
+# Multimodal embedding
+
+Map text, images and audio into one vector space. Status in the catalog: `chosen`; chosen `embeddinggemma-2-4bit`; alternatives none. The catalog entry is `[multimodal-embedding]` in [capabilities.toml](../../../catalog/capabilities.toml), and each model's source, revision and licence is its entry in [models.toml](../../../catalog/models.toml).
+
+## Conclusion
+
+`embeddinggemma-2-4bit` puts text, images and audio in one space. Image to caption is solid
+(85.2% first, 98.6% in the top five among 2,500 captions); audio to label is weak (21.8%
+with English labels, 15.6% with Chinese). No consumer uses it.
+
+## Measured on this host
+
+740M parameters, 2.16 GB peak in MLX. The 4-bit conversion is not the cause of the weak
+audio: the bf16 original scored the same within 2 points. Evidence:
+`build/evidence/mmembed/`.
+
+## Run it
+
+`local-models eval multimodal-embedding cross-modal` (ticket, mmembed).
+
+## Research
+
+- [2026-12-09-embeddinggemma-2](../../research/multimodal-embedding/2026-12-09-embeddinggemma-2.md)

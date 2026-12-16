@@ -7,3 +7,5 @@
 __pycache__/
 *.pyc
 .coverage
+# Pytest's cache; listed here because Prettier reads only the root ignore file.
+.pytest_cache/

@@ -1,0 +1,38 @@
+---
+subject: local-models:reference:capability:speech-synthesis
+role: reference
+state: canonical
+relations:
+  derives_from: ../../../catalog/capabilities.toml
+  informed_by:
+    - ../../research/speech-synthesis/2026-12-09-tts-round-trip.md
+---
+
+# Speech synthesis
+
+Read text aloud, optionally in a cloned voice. Status in the catalog: `chosen`; chosen `qwen3-tts-1-7b`; alternatives none. The catalog entry is `[speech-synthesis]` in [capabilities.toml](../../../catalog/capabilities.toml), and each model's source, revision and licence is its entry in [models.toml](../../../catalog/models.toml).
+
+## Conclusion
+
+`qwen3-tts-1-7b` reads text aloud at about twice real time (real-time factor 0.49 to 0.52)
+and clones a voice from a short sample. Transcribed back by `qwen3-asr-0-6b`, five Chinese
+sentences came back at a 2.63% character error rate, the one difference being a written
+form ("IP68" read as digits).
+
+## Measured on this host
+
+Load 4.3 s; 2.0 to 3.1 s per sentence; peak memory about 6.2 GB. Samples in
+`build/evidence/tts/`.
+
+## Run it
+
+`local-models eval speech-synthesis round-trip` (ticket, mlx-audio).
+
+## Limits and unproved
+
+Five sentences in one voice. The cloning claim (a 3-second reference) is the model's
+published capability, used by filmkit; no clone quality was scored here.
+
+## Research
+
+- [2026-12-09-tts-round-trip](../../research/speech-synthesis/2026-12-09-tts-round-trip.md)

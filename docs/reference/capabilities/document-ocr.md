@@ -1,0 +1,45 @@
+---
+subject: local-models:reference:capability:document-ocr
+role: reference
+state: canonical
+relations:
+  derives_from: ../../../catalog/capabilities.toml
+  informed_by:
+    - ../../research/document-ocr/2026-12-09-ocr.md
+    - ../../plans/2026-12-13-ocr-pipeline-closeout.md
+---
+
+# Document OCR
+
+Read the text, and where needed the layout, of a page image. Status in the catalog: `chosen`; chosen `glm-ocr`; alternatives `qwen4-35b-a3b`. The catalog entry is `[document-ocr]` in [capabilities.toml](../../../catalog/capabilities.toml), and each model's source, revision and licence is its entry in [models.toml](../../../catalog/models.toml).
+
+## Conclusion
+
+`glm-ocr` transcribes pages: 100% on eight of nine photographed degradations, four
+characters lost at blur σ=2.5, 1.2 to 1.4 s a page. When headings and table structure are
+needed, `qwen4-35b-a3b` reads the page into Markdown (4.5 to 11.3 s a page). For layout
+with coordinates, the GLM-OCR SDK pipeline adds a layout model on the CPU and returns each
+region with its box and class.
+
+## Measured on this host
+
+The two models were run back to back in one ticket on the same pages
+(`build/evidence/ocr-glm-044832.out`, `ocr-degraded-044817.out`). The pipeline ran one page
+end to end in 12 seconds including server start (`build/evidence/ocr-e2e/`).
+
+## Run it
+
+`local-models eval document-ocr glm` and `degraded` (ticket, mlx-vlm), `pipeline` (ticket;
+starts an mlx-vlm server and runs `glmocr parse` against it), `reorder` (reading order of
+parsed regions, no model).
+
+## Limits and unproved
+
+One prompt ("Text Recognition:") was tried; handwriting, stamps, folds and multi-column
+pages are untested; the pipeline's coordinates have no labelled boxes to compare with. The
+measurements used mlx-vlm 0.8.4; this host now has 0.8.5.
+
+## Research
+
+- [2026-12-09-ocr](../../research/document-ocr/2026-12-09-ocr.md)
+- [2026-12-13-ocr-pipeline-closeout](../../plans/2026-12-13-ocr-pipeline-closeout.md)

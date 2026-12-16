@@ -1,0 +1,52 @@
+---
+subject: local-models:reference:capabilities
+role: index
+state: canonical
+relations:
+  derives_from: ../../../catalog/capabilities.toml
+---
+
+# Capabilities
+
+One page per job a local model does on this host. Each states the current conclusion (the
+model to use, the numbers behind it, how to run its evaluations and what is unproved) and links
+the dated research it rests on. Which model is chosen is declared once, in
+[catalog/capabilities.toml](../../../catalog/capabilities.toml); a page explains that choice and
+does not restate the catalog. `local-models eval` with no arguments lists every evaluation, the
+interpreter it runs in and whether it needs a host ticket.
+
+## Chosen and measured
+
+- [Text generation](text-generation.md)
+- [Visual understanding](visual-understanding.md)
+- [Text classification](text-classification.md)
+- [Instruction extraction](instruction-extraction.md)
+- [Speech recognition](speech-recognition.md)
+- [Speech alignment](speech-alignment.md)
+- [Speech synthesis](speech-synthesis.md)
+- [Audio understanding](audio-understanding.md)
+- [Music generation](music-generation.md)
+- [Text embedding](text-embedding.md)
+- [Multimodal embedding](multimodal-embedding.md)
+- [Reranking](reranking.md)
+- [Code retrieval](code-retrieval.md)
+- [Document OCR](document-ocr.md)
+- [Image generation](image-generation.md)
+- [Video generation](video-generation.md)
+
+## Untested and omitted
+
+The catalog also lists capabilities with a model installed but not measured
+(`streaming-speech-recognition`, `computer-use`) and those this host deliberately does without
+(code completion, translation, voice activity detection, source separation, sound effects,
+image editing, safety filtering, speculative drafting), each with its reason. They have no page:
+the reason in the catalog is the whole record. The 2026-12-12
+[coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the
+candidates that were considered for each.
+
+## Reading the numbers
+
+Every number on these pages comes from a run on this host whose output is under
+`build/evidence/`, named on the page; a figure from published material says so. Numbers compare
+only when they were run back to back in one ticket; see
+[the evidence rules](../../governance/evidence.md).

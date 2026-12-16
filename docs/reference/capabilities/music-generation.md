@@ -1,0 +1,41 @@
+---
+subject: local-models:reference:capability:music-generation
+role: reference
+state: canonical
+relations:
+  derives_from: ../../../catalog/capabilities.toml
+  informed_by:
+    - ../../research/music-generation/2026-12-09-ace-step.md
+---
+
+# Music generation
+
+Compose a song with sung lyrics from a description. Status in the catalog: `chosen`; chosen `ace-step-1-5`; alternatives none. The catalog entry is `[music-generation]` in [capabilities.toml](../../../catalog/capabilities.toml), and each model's source, revision and licence is its entry in [models.toml](../../../catalog/models.toml).
+
+## Conclusion
+
+`ace-step-1-5` writes a 2.6 to 4 minute song with sung lyrics in 20 to 35 seconds
+(real-time factor about 0.14). Lyric error, median, 6.1% in Chinese and 4.3% in English.
+No consumer uses it: the films are designed without music.
+
+## Measured on this host
+
+20 of the official examples, 10 Chinese and 10 English, every length as requested. Peak
+memory 16.8 to 19.0 GB a song in MLX. The output is not
+reproducible with the same seed. Evidence: `build/evidence/music/`.
+
+## Run it
+
+`local-models eval music-generation generate` (ticket, ace-step), `transcribe` (ticket,
+mlx-audio), `rate` (pinyin comparison, no model). The script sets
+`ACESTEP_MLX_VAE_CHUNK=512` itself; ACE-Step's memory-sized default of 2,048 frames held
+34 GB for one song.
+
+## Limits and unproved
+
+The ace-step environment was built under the previous checkout and must be rebuilt where it
+now lives before `generate` can run again.
+
+## Research
+
+- [2026-12-09-ace-step](../../research/music-generation/2026-12-09-ace-step.md)

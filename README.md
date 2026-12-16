@@ -1,30 +1,44 @@
 # local-models
 
-本机本地模型的评测与落地仓库：评测脚本、按能力沉淀的结论，以及自管权重的逐文件校验记录。它回答一个问题——
-**每个任务用哪个本地模型、证据够不够、由谁在跑。**
+Local models on this host: which model does each job, how good the evidence is, and who runs
+it. The repository holds the declared facts, the command that checks them against the host and
+runs the evaluations, the evaluations themselves, and the record of how each conclusion was
+reached.
 
-## 结构
+## Layout
 
-- `bench/`：评测脚本，按能力分目录（`symphron/`、`ocr/`、`audio/`、`music/`、`video/`、`vision/`、`text/`）。
-  路径只有 `bench/paths.py` 一处出处，评测夹具只有 `bench/fixtures.py` 一处出处。
-- `docs/`：给人读的结论。每一处的职责与读法见 `docs/README.md`；先读它，再读具体文档。
-- `build/`：权重与产物，被 `.gitignore` 排除。`evidence/` 是每次评测的输出，`runtime/` 放权重与中间文件；
-  要留存的结论进 `docs/`，这里只留原始证据。
+- `catalog/`: the current state, declared once. Capabilities with their chosen models, the
+  models with their source, revision and licence, the runtimes that reach them, the consumers
+  that pin them, and the per-file records of the weights this repository downloaded.
+- `src/local_models/`: the `local-models` command. `core/` reads the catalog and checks the
+  host; `capabilities/<capability>/` declares each capability's evaluations, with its
+  measurement scripts in `scripts/`.
+- `fixtures/`: evaluation corpora shared by several capabilities.
+- `docs/`: the explanation and the record, organised by role and then by capability; start at
+  [docs/README.md](docs/README.md).
+- `build/`: weights, evaluation output and other generated files; ignored by Git.
 
-## 跑之前
+## The command
 
-- 重活按 ETHOS 的一张票跑，入场与运行中的内存线、排票命令与兜底见 `docs/running.md`。
-- `video_eval.py` 与 `music_eval.py` 自带看门狗：运行中 swap 到 32 GiB 或压力到 2 就终止并记 `kill_reason`。
-  32 GiB 是入场线，不是运行安全线。
-- 同一组数字只有在同一张票里背靠背跑出来才可比；跨批次比较作废。
-- 权重用 `hf download <仓库> --revision <commit> --local-dir <目录>` 钉版本；下载后登记进 `docs/models.md`。
+```bash
+local-models doctor
+local-models verify <package>
+local-models eval [<capability> [<evaluation> [its options]]]
+```
 
-## 入口
+- `doctor` compares the catalog with this host: runtimes and their versions, the models each
+  consumer pins, the settings callers send to a shared runtime, and the weight records.
+- `verify` recomputes the size and SHA-256 of every recorded file of a weights package.
+- `eval` with no names lists every evaluation, where it runs and whether it needs a host
+  ticket; with names it runs one. Heavy evaluations refuse to start outside a ticket and print
+  the command that queues one.
 
-按任务查 `docs/coverage.md`（当前状态）与 `docs/running.md`（怎么跑）；脚本的用法写在各文件头的 docstring 里，
-输出落在 `build/evidence/<任务>/`。
+None of these loads a model except an evaluation you run. Before running one, read
+[Running on this host](docs/guides/running-on-this-host.md).
 
-## 来历
+## Origin
 
-2026-12-12 从 `~/qwen4-bench` 迁入。迁移前后 52 个脚本与文档的 sha256 全部一致；旧目录已清空。权重没有入库，
-位置与哈希见 `docs/models.md`。
+Moved from `~/qwen4-bench` on 2026-12-12, with the SHA-256 of all 52 scripts and documents
+unchanged by the move. Reorganised by capability, in English, on 2026-12-16 and 2026-12-17
+([DR-0001](docs/decisions/dr-0001-capability-layout.md)); the earlier Chinese documents are in
+Git history.
