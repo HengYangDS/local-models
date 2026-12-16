@@ -157,8 +157,31 @@ def agreement_kind(text, agreement):
     return None
 
 
+# Claude Code marks a reply that quotes part of the agent's turn: a first line `<!-- attach -->`,
+# the quoted passage as `>` lines, then the person's own words (60 of 1896 own messages in the two
+# records on 2026-12-16, every one in that order). On qwen3.8 a quoted plan was judged as the
+# person's decision (2026-12-16 replay, the Otty message), so the quote goes to the context and
+# only the person's lines are judged.
+ATTACH = "<!-- attach -->"
+
+
+def split_quote(text):
+    """(own words, quoted passage) of a message; the passage is empty when the message quotes nothing."""
+    lines = (text or "").split("\n")
+    if lines[0].strip() != ATTACH:
+        return text or "", ""
+    quoted, own = [], []
+    for line in lines[1:]:
+        if line.lstrip().startswith(">") and not own:
+            quoted.append(line.lstrip()[1:].removeprefix(" "))
+        else:
+            own.append(line)
+    return "\n".join(own).strip(), "\n".join(quoted).strip()
+
+
 def build_prompt(payload):
     message = payload.get("message", {})
+    own, quoted = split_quote(message.get("text", ""))
     record = payload.get("record", {})
     limit = payload.get("conventions", {}).get("reading_limit", DEFAULT_READING_LIMIT)
     items = []
@@ -179,10 +202,11 @@ def build_prompt(payload):
     context = {
         "previous_agent_message": (context.get("previous_agent_message") or "")[:CONTEXT_LIMIT],
         "answered_question": (context.get("answered_question") or "")[:CONTEXT_LIMIT],
+        "quoted_passage": quoted[:CONTEXT_LIMIT],
     }
     context = {key: value for key, value in context.items() if value}
     user = {
-        "message": message.get("text", ""),
+        "message": own,
         "context": context or None,
         "agent": message.get("agent"),
         "origin_class": message.get("origin_class"),
@@ -328,6 +352,12 @@ def decide(payload, ask):
             "abstain_reason": "relayed text; not the person's own words",
         }
     text = message.get("text") or ""
+    if not split_quote(text)[0]:
+        return {
+            "kind": "ambiguous", "target": None, "reading": None, "language": "unknown",
+            "confidence": 0.0, "evidence_span": "",
+            "abstain_reason": "only a quoted passage; no words of the person's own",
+        }
     answers = rendered_answers(text)
     if answers:
         # One message can answer several questions; each answer is a decision, and the caller fans
@@ -522,6 +552,17 @@ def selftest():
         subprocess.Popen = real_popen
     assert sent == [{"model": "m", "keep_alive": KEEP_ALIVE, "think": THINK,
                      "options": {"num_ctx": NUM_CTX, **RUNNER_OPTIONS}}], sent
+
+    # A quoted passage is the agent's text the person replies to, not the person's words.
+    seen = []
+    out = decide(
+        {"message": {"text": "<!-- attach -->\n> 改用 open --command 的路线\n> \n\n怎么解决"}, "record": record},
+        ask=lambda system, user: seen.append(json.loads(user)) or {"kind": "question", "reading": "问怎么解决"},
+    )
+    assert seen[0]["message"] == "怎么解决", seen
+    assert seen[0]["context"] == {"quoted_passage": "改用 open --command 的路线"}, seen
+    out = decide({"message": {"text": "<!-- attach -->\n> 只有引用"}, "record": record}, ask=too_slow)
+    assert out["kind"] == "ambiguous" and "quoted" in out["abstain_reason"], out
 
     print("selftest ok")
 
