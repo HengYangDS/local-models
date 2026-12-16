@@ -1,3 +1,7 @@
+## Purpose
+
+The read-only commands that compare this host with the catalog: runtimes and their versions, consumers' pins and shared-runtime settings, and the per-file identity of downloaded weights.
+
 ## ADDED Requirements
 
 ### Requirement: The host check is read-only

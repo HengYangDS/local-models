@@ -1,3 +1,7 @@
+## Purpose
+
+The instruction-extraction sidecar symphron runs: its request and answer, its deadline, and when it abstains instead of judging.
+
 ## ADDED Requirements
 
 ### Requirement: The sidecar answers every request with a proposal or an abstention

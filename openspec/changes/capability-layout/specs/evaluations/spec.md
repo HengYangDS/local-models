@@ -1,3 +1,7 @@
+## Purpose
+
+How a capability declares its evaluations and how the command runs them: in which interpreter, under which host admission, and what the test suite checks without loading a model.
+
 ## ADDED Requirements
 
 ### Requirement: Each evaluation declares where it runs

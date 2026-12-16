@@ -1,3 +1,7 @@
+## Purpose
+
+The declared current state of local model use on this host: which capability uses which model, how each model and runtime is reached, who pins what, and the identity of the weights this repository downloads. Everything else reads these facts from here.
+
 ## ADDED Requirements
 
 ### Requirement: Each fact of the current state has one declared place
