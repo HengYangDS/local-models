@@ -10,43 +10,73 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling imports under -I
-from symphron_judge import DEFAULT_MODEL, NUM_CTX, RUNNER_OPTIONS, THINK, ask_ollama, decide
+from local_models.capabilities.instruction_extraction.judge import (
+    DEFAULT_MODEL,
+    NUM_CTX,
+    RUNNER_OPTIONS,
+    THINK,
+    ask_ollama,
+    decide,
+)
+from local_models.core.evidence import read_jsonl
 
 URL = "http://127.0.0.1:11434/api/chat"
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("projections")
     ap.add_argument("source")
     ap.add_argument("out")
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--num-ctx", type=int,
-                    help="send only this context and no runner options (another model's runs); by default the "
-                         "batch sends the sidecar's own set, so it measures what ships and Ollama does not "
-                         "reload the runner it shares with Hindsight")
-    ap.add_argument("--model", default=DEFAULT_MODEL, help="another model on the same Ollama, e.g. qwen4:35b-a3b-q4_K_M")
-    ap.add_argument("--stop-after-slow", type=int, metavar="N",
-                    help="stop once N answers took over 8 seconds, the sidecar's limit")
-    ap.add_argument("--check", action="store_true",
-                    help="readiness gate: every row projected, prompt inside the budget; no model call")
-    args = ap.parse_args()
+    ap.add_argument(
+        "--num-ctx",
+        type=int,
+        help="send only this context and no runner options (another model's runs); by default the "
+        "batch sends the sidecar's own set, so it measures what ships and Ollama does not "
+        "reload the runner it shares with Hindsight",
+    )
+    ap.add_argument(
+        "--model",
+        default=DEFAULT_MODEL,
+        help="another model on the same Ollama, e.g. qwen4:35b-a3b-q4_K_M",
+    )
+    ap.add_argument(
+        "--stop-after-slow",
+        type=int,
+        metavar="N",
+        help="stop once N answers took over 8 seconds, the sidecar's limit",
+    )
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="readiness gate: every row projected, prompt inside the budget; no model call",
+    )
+    args = ap.parse_args(argv)
     projections, source, out_path = args.projections, args.source, args.out
     limit = args.limit
-    num_ctx, think, extra = (args.num_ctx, None, None) if args.num_ctx else (NUM_CTX, THINK, RUNNER_OPTIONS)
+    num_ctx, think, extra = (
+        (args.num_ctx, None, None) if args.num_ctx else (NUM_CTX, THINK, RUNNER_OPTIONS)
+    )
 
-    records = {r["sha256"]: r for r in (json.loads(line) for line in open(projections))}
-    rows = [json.loads(line) for line in open(source)]
+    records = {r["sha256"]: r for r in read_jsonl(projections)}
+    rows = read_jsonl(source)
     if args.check:
-        # The ticket's readiness gate. No model call, so a refused or repeated precheck costs nothing.
+        # The ticket's readiness gate. No model call, so a refused or repeated precheck costs
+        # nothing.
         missing = [r["sha256"][:8] for r in rows if r["sha256"] not in records]
         if missing:
             raise SystemExit(f"check failed: rows without a projection {missing[:5]}")
-        widest = max(len(json.dumps(records[r["sha256"]]["items"], ensure_ascii=False)) for r in rows)
+        widest = max(
+            len(json.dumps(records[r["sha256"]]["items"], ensure_ascii=False)) for r in rows
+        )
         if widest > 40000:
-            raise SystemExit(f"check failed: widest projection {widest} chars, above the prompt budget")
-        print(f"check ok: {len(rows)} rows projected, widest items {widest} chars, num_ctx {num_ctx}")
+            raise SystemExit(
+                f"check failed: widest projection {widest} chars, above the prompt budget"
+            )
+        print(
+            f"check ok: {len(rows)} rows projected, widest items {widest} chars, num_ctx {num_ctx}"
+        )
         return
     if limit:
         rows = rows[:limit]
@@ -54,7 +84,7 @@ def main():
     # without repeating any (the file is append-only and one row per sample).
     done = set()
     if os.path.exists(out_path):
-        done = {json.loads(line)["sample"]["sha256"] for line in open(out_path) if line.strip()}
+        done = {row["sample"]["sha256"] for row in read_jsonl(out_path)}
     rows = [row for row in rows if row["sha256"] not in done]
     if not rows:
         print(f"nothing left: all samples already judged in {out_path}")
@@ -78,12 +108,23 @@ def main():
             start = time.time()
             result = decide(
                 payload,
-                ask=lambda s, u: ask_ollama(s, u, URL, args.model, num_ctx=num_ctx, think=think, extra=extra),
+                ask=lambda s, u: ask_ollama(
+                    s, u, URL, args.model, num_ctx=num_ctx, think=think, extra=extra
+                ),
             )
             result["seconds"] = round(time.time() - start, 2)
             result["sample"] = {
                 key: row[key]
-                for key in ("record", "agent", "session", "message_id", "time", "source", "origin_class", "sha256")
+                for key in (
+                    "record",
+                    "agent",
+                    "session",
+                    "message_id",
+                    "time",
+                    "source",
+                    "origin_class",
+                    "sha256",
+                )
             }
             result["excluded"] = projected["excluded"]
             result["items_given"] = len(projected["items"])
@@ -91,7 +132,9 @@ def main():
             out.flush()
             slow += result["seconds"] > 8
             if args.stop_after_slow and slow >= args.stop_after_slow:
-                print(f"stopped: {slow} answers over 8 seconds, the rest are not judged", flush=True)
+                print(
+                    f"stopped: {slow} answers over 8 seconds, the rest are not judged", flush=True
+                )
                 return
             print(
                 row["sha256"][:8],
@@ -104,4 +147,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

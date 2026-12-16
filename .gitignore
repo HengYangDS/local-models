@@ -1,7 +1,9 @@
-# Weights, corpora, generated audio/video and run evidence: rebuildable or reproducible from
-# the pinned sources named in docs/ and models.md. The bench scripts resolve here at runtime.
-/build/
+# Weights, corpora, generated media and run evidence: reproducible from the pinned sources in
+# catalog/. A work lane links it to the main checkout's build tree, hence no trailing slash.
+/build
 
-# Bytecode Python writes when a bench script is imported.
+# Python's environment, bytecode and coverage data.
+/.venv/
 __pycache__/
 *.pyc
+.coverage

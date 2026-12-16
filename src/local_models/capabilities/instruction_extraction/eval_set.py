@@ -30,8 +30,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from symphron_judge import split_quote
+from local_models.capabilities.instruction_extraction.judge import split_quote
 
 HEAD = re.compile(r"^### ([A-Z]+-\d+) · ([a-z]+) · ([a-z]+)\s*$", re.M)
 WORDS = re.compile(r"^- [Ww]ords[:：]\s*(.*)$", re.M)
@@ -129,7 +128,7 @@ def shape_of(text):
     return "quote" if (text or "").lstrip().startswith("<!-- attach -->") else "plain"
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--labeled", help="existing labeled rows to keep")
     parser.add_argument("--size", type=int, default=225, help="distinct messages wanted")
@@ -138,14 +137,16 @@ def main():
     parser.add_argument("--home", default=str(Path("~/.config/symphron").expanduser()))
     parser.add_argument("--transcripts", default=str(Path("~/.claude/projects").expanduser()))
     parser.add_argument("--check", action="store_true", help="assert the quote split, then exit")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.check:
         quote = "<!-- attach -->\n> an earlier turn\n\n推送吧"
         assert split_quote(quote) == ("推送吧", "an earlier turn")
         assert split_quote("推送吧") == ("推送吧", "")
         assert shape_of(quote) == "quote" and shape_of("推送吧") == "plain"
-        assert ws(split_quote("<!-- attach -->\n> a card, two lines\n> second line\n\n升")[0]) == "升"
+        assert (
+            ws(split_quote("<!-- attach -->\n> a card, two lines\n> second line\n\n升")[0]) == "升"
+        )
         print("ok")
         return
 
@@ -178,7 +179,9 @@ def main():
         if len(rows) >= args.size:
             break
         transcript = transcripts(root, entry.get("session"))
-        context = previous_agent_message(transcript, entry.get("message_id")) if transcript else None
+        context = (
+            previous_agent_message(transcript, entry.get("message_id")) if transcript else None
+        )
         if context is None:
             missing_context += 1
         rows.append(
@@ -222,9 +225,16 @@ def boundary(rows, added):
     for row in rows:
         if not ws(split_quote(row["text"])[0]):
             raise SystemExit(f"refused: {row['sha256'][:8]} has no words of its own")
-        if row["label_level"] not in ("goal", "constraint", "decision", "task", "question", "unrelated"):
+        if row["label_level"] not in (
+            "goal",
+            "constraint",
+            "decision",
+            "task",
+            "question",
+            "unrelated",
+        ):
             raise SystemExit(f"refused: {row['sha256'][:8]} level {row['label_level']!r}")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

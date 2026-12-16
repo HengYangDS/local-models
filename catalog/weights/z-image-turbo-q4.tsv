@@ -1,0 +1,13 @@
+runtime/models/image/z-image-turbo-q4/.gitattributes	1580	caf3ca02d5e883f643e939cbed54f94237f94c171797f0dfea5e25c7e33315b3
+runtime/models/image/z-image-turbo-q4/README.md	2893	1b4ec1e3e5087d87bb6c98c0585a2fb581490a1a5238740dec9a0938901184dc
+runtime/models/image/z-image-turbo-q4/text_encoder/0.safetensors	2135435241	ecf4b7e89098b92e79e8910ff6ddef8e7fbc1c5d6dffc930faf903bde06c9d07
+runtime/models/image/z-image-turbo-q4/text_encoder/1.safetensors	127582075	8b32bbec7881a83ca6f9de71c131c20881447e31f1d46cebb2d3720591026be8
+runtime/models/image/z-image-turbo-q4/text_encoder/model.safetensors.index.json	51332	0beda6f2b898d2aacce9f9adfa2708b9b8afb55e88f222bb68c9b7c64c6be741
+runtime/models/image/z-image-turbo-q4/tokenizer/chat_template.jinja	4168	a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8
+runtime/models/image/z-image-turbo-q4/tokenizer/tokenizer.json	11422650	be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506
+runtime/models/image/z-image-turbo-q4/tokenizer/tokenizer_config.json	692	1cc816812993bff176eb4f7495433b736f06fba9b6e7b05cac7b4a1780650c95
+runtime/models/image/z-image-turbo-q4/transformer/0.safetensors	2140225820	6dd1c55ab672d2148171b13b9c6e719465aecf12743ccb6d97d5ee1978f7e9ba
+runtime/models/image/z-image-turbo-q4/transformer/1.safetensors	1323528823	135062103c799495abe92f9966b163f39498b590a2244954679c0d709acb8b61
+runtime/models/image/z-image-turbo-q4/transformer/model.safetensors.index.json	61606	0df7a81a99805452f75e45a9887b1d5fcb9fd99dca8da23878f242abdb708f5e
+runtime/models/image/z-image-turbo-q4/vae/0.safetensors	164654177	531f8197f218382e2f5d300bee1a0b42edbc50ad7f181e37e994b9d1ca471a58
+runtime/models/image/z-image-turbo-q4/vae/model.safetensors.index.json	17378	ba128a93e6b3c2272c89d77a9df440d22b5ab558855884fc7cd02d1392c617bb

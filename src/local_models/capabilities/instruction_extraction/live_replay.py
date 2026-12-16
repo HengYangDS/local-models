@@ -10,38 +10,54 @@ each sampled message is cut, with the assistant line just before it, into a two-
 `claude_code_previous_message` reads exactly as it reads the original. A message whose
 transcript cannot be found keeps a null context and is counted, not dropped.
 
-Usage: PYTHONPATH=<symphron>/src python3.14 live_replay.py [--limit N] [--check]
+Usage: SYMPHRON_SRC=<symphron>/src local-models eval instruction-extraction live-replay
+       [--limit N] [--check]
        [--sidecar PATH] [--timeout SECONDS] [--out DIR] [--home DIR]
 """
 
 import argparse
 import collections
+import importlib
 import json
 import os
 import shutil
 import sys
 import time
+import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-src = os.environ.get("SYMPHRON_SRC")
-if src:
-    sys.path.insert(0, src)
+from local_models.capabilities.instruction_extraction.judge import (
+    DEFAULT_MODEL,
+    DEFAULT_URL,
+    LOAD_TIMEOUT,
+    NotReady,
+    load_request,
+    ready,
+)
+from local_models.core.evidence import read_jsonl
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # the sidecar, a sibling, under -I
-import urllib.request  # noqa: E402
 
-from symphron_judge import DEFAULT_MODEL, DEFAULT_URL, LOAD_TIMEOUT, NotReady, load_request, ready  # noqa: E402
+class Symphron:
+    """symphron's own modules, from SYMPHRON_SRC when set, so a worktree can be replayed."""
 
-# imported after SYMPHRON_SRC is on the path, so a worktree's code can be replayed
-from symphron.delivery import judge  # noqa: E402
-from symphron.extraction import Message  # noqa: E402
-from symphron.extraction.extraction import _criteria  # noqa: E402
-from symphron.record import records  # noqa: E402
+    def __init__(self, src=None):
+        src = src if src is not None else os.environ.get("SYMPHRON_SRC")
+        if src and src not in sys.path:
+            sys.path.insert(0, src)
+        self.judge = importlib.import_module("symphron.delivery.judge")
+        self.Message = importlib.import_module("symphron.extraction").Message
+        self.criteria = importlib.import_module("symphron.extraction.extraction")._criteria
+        self.records = importlib.import_module("symphron.record").records
+
+
+symphron = None
 
 DEFAULT_HOME = Path.home() / ".config" / "symphron"
-DEFAULT_SIDECAR = Path(__file__).resolve().parent / "symphron_judge.py"
-DEFAULT_OUT = Path.home() / "projects" / "local-models" / "build" / "evidence" / "symphron-live-trial"
+DEFAULT_SIDECAR = Path(__file__).resolve().parent / "judge.py"
+DEFAULT_OUT = (
+    Path.home() / "projects" / "local-models" / "build" / "evidence" / "symphron-live-trial"
+)
 TRANSCRIPTS = Path.home() / ".claude" / "projects"
 STAMP = "%Y-%m-%dT%H:%M:%S.%fZ"
 # assistant records kept before each message: enough to pass the reader's unshown and
@@ -73,7 +89,9 @@ def wait_loaded():
     # /api/ps may list a model whose load is still running; the same load request returns at once
     # when the model is ready and blocks until it is, so the load time is not counted as judgment.
     endpoint, body = load_request(DEFAULT_URL, DEFAULT_MODEL)
-    request = urllib.request.Request(endpoint, data=body.encode(), headers={"Content-Type": "application/json"})
+    request = urllib.request.Request(
+        endpoint, data=body.encode(), headers={"Content-Type": "application/json"}
+    )
     urllib.request.urlopen(request, timeout=LOAD_TIMEOUT).read()
     return round(time.monotonic() - start, 2)
 
@@ -81,13 +99,13 @@ def wait_loaded():
 def entries(path):
     if not path.exists():
         return []
-    return [json.loads(line)["entry"] for line in path.open() if line.strip()]
+    return [row["entry"] for row in read_jsonl(path)]
 
 
 def persons(home, today):
     """Every own message of every record, newest first, as (record, entry)."""
     rows = []
-    for record in records(home, today):
+    for record in symphron.records(home, today):
         for entry in entries(record["ledgers"] / "words.jsonl"):
             if entry.get("agent") != "claude-code" or entry.get("source") != "own":
                 continue
@@ -97,7 +115,7 @@ def persons(home, today):
 
 
 def message_of(entry):
-    return Message(
+    return symphron.Message(
         source=entry["source"],
         text=entry["text"],
         sha256=entry["sha256"],
@@ -128,7 +146,9 @@ def slices(rows, folder):
     message_id -> slice path."""
     folder.mkdir(parents=True, exist_ok=True)
     # the control calls the reader counts as an agent turn, named by symphron's own criteria
-    controls = [f'"name":"{c["tool"]}"'.encode() for c in _criteria("claude-code")["control"]]
+    controls = [
+        f'"name":"{c["tool"]}"'.encode() for c in symphron.criteria("claude-code")["control"]
+    ]
     wanted = {}
     for _, entry in rows:
         wanted.setdefault(entry["session"], set()).add(entry["message_id"])
@@ -191,7 +211,7 @@ def scratch_home(source, target, sidecar, timeout):
         f.write(JUDGE_TABLE.format(python=sys.executable, sidecar=sidecar, timeout=timeout))
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--home", type=Path, default=DEFAULT_HOME)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -202,7 +222,9 @@ def main():
     parser.add_argument(
         "--same-as", type=Path, help="replay exactly the messages of an earlier seconds.jsonl"
     )
-    options = parser.parse_args()
+    options = parser.parse_args(argv)
+    global symphron
+    symphron = Symphron()
 
     today = datetime.now(UTC).date()
     day = options.out / today.isoformat()
@@ -224,12 +246,12 @@ def main():
     print(f"slices: {len(cut)} with a transcript, {missing} without", flush=True)
 
     scratch_home(options.home, home, str(options.sidecar), int(options.timeout))
-    table = records(home, today)
+    table = symphron.records(home, today)
     if options.check:
         for record, entry in rows:
             path = cut.get(entry["message_id"])
             try:
-                judge._payload(
+                symphron.judge._payload(
                     record, entry["session"], message_of(entry), path or Path("/nonexistent")
                 )
             except Exception as error:  # noqa: BLE001 - a check reports and goes on
@@ -249,7 +271,7 @@ def main():
         before = len(entries(ledger))
         waited = wait_loaded()
         begin = time.monotonic()
-        judge.propose(
+        symphron.judge.propose(
             home,
             target,
             entry["session"],
@@ -290,17 +312,19 @@ def main():
             flush=True,
         )
         if judged == 3:
-            first = [json.loads(line) for line in seconds_path.open()]
+            first = read_jsonl(seconds_path)
             if all(
-                row.get("kind") == "ambiguous" and "deadline" not in (row.get("abstain_reason") or "")
+                row.get("kind") == "ambiguous"
+                and "deadline" not in (row.get("abstain_reason") or "")
                 for row in first
             ):
-                raise SystemExit("first three abstained for a non-deadline reason: stop and inspect")
+                raise SystemExit(
+                    "first three abstained for a non-deadline reason: stop and inspect"
+                )
 
     kinds = {}
     times = []
-    for line in seconds_path.open():
-        row = json.loads(line)
+    for row in read_jsonl(seconds_path):
         kinds[row["kind"]] = kinds.get(row["kind"], 0) + 1
         times.append(row["seconds"])
     times.sort()
@@ -314,4 +338,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

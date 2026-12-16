@@ -1,0 +1,177 @@
+# Every model this repository measured or depends on. `id` is the name the runtime and the consumers
+# use; `source` is where it comes from (`ollama:` for Ollama's library, `hf:` for Hugging Face);
+# `weights` names a per-file record under catalog/weights/ when this repository downloaded the files.
+
+[qwen4-35b-a3b]
+id = "qwen4:35b-a3b-q4_K_M"
+runtime = "ollama"
+source = "ollama:qwen4:35b-a3b-q4_K_M"
+licence = "Apache-2.0"
+
+[qwen3-8-27b]
+id = "qwen3.8:27b-q4_K_M"
+runtime = "ollama"
+source = "ollama:qwen3.8:27b-q4_K_M"
+licence = "Apache-2.0"
+
+[qwen3-8-27b-mlx]
+id = "qwen3.8:27b-mlx"
+runtime = "ollama"
+source = "ollama:qwen3.8:27b-mlx"
+licence = "Apache-2.0"
+
+[laya-typed-decisions]
+id = "laya-typed-decisions"
+runtime = "laya-apple"
+source = "laya-apple:laya-typed-decisions"
+licence = "Apache-2.0"
+
+[laya-multilingual]
+id = "laya-multilingual"
+runtime = "laya-apple"
+source = "laya-apple:laya-multilingual"
+licence = "Apache-2.0"
+
+[qwen3-asr-1-7b]
+id = "mlx-community/Qwen3-ASR-1.7B-bf16"
+runtime = "mlx-audio"
+source = "hf:mlx-community/Qwen3-ASR-1.7B-bf16"
+licence = "Apache-2.0"
+
+[qwen3-asr-0-6b]
+id = "mlx-community/Qwen3-ASR-0.6B-bf16"
+runtime = "mlx-audio"
+source = "hf:mlx-community/Qwen3-ASR-0.6B-bf16"
+revision = "eae2b51f96265328f1e7beced788adb0e4536f92"
+licence = "Apache-2.0"
+
+[qwen3-forced-aligner-0-6b]
+id = "mlx-community/Qwen3-ForcedAligner-0.6B-bf16"
+runtime = "mlx-audio"
+source = "hf:mlx-community/Qwen3-ForcedAligner-0.6B-bf16"
+revision = "53c8c0e46733eec430e4b53dd6471d0e5dee45f8"
+licence = "Apache-2.0"
+
+[qwen3-tts-1-7b]
+id = "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
+runtime = "mlx-audio"
+source = "hf:mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
+revision = "a6eb4f68e4b056f1215157bb696209bc82a6db48"
+licence = "Apache-2.0"
+
+[qwen2-audio-7b]
+id = "mlx-community/Qwen2-Audio-7B-Instruct-4bit"
+runtime = "mlx-audio"
+source = "hf:mlx-community/Qwen2-Audio-7B-Instruct-4bit"
+revision = "c65570002626f41b4dc08b7b54f42f99f3e82e7f"
+licence = "Apache-2.0"
+
+[nemotron-asr-streaming-0-6b]
+id = "nvidia/nemotron-3.5-asr-streaming-0.6b"
+runtime = "mlx-audio"
+source = "hf:nvidia/nemotron-3.5-asr-streaming-0.6b"
+
+[ace-step-1-5]
+id = "ACE-Music/Ace-Step1.5"
+runtime = "ace-step"
+source = "hf:ACE-Music/Ace-Step1.5"
+revision = "19671f406d603126926c1b7e2adc169acbcade22"
+weights = "acestep-1.5"
+
+[qwen3-embedding-8b]
+id = "qwen3-embedding:8b"
+runtime = "ollama"
+source = "ollama:qwen3-embedding:8b"
+licence = "Apache-2.0"
+
+[qwen3-embedding-0-6b]
+id = "qwen3-embedding:0.6b"
+runtime = "ollama"
+source = "ollama:qwen3-embedding:0.6b"
+licence = "Apache-2.0"
+
+[multilingual-e5-small]
+id = "intfloat/multilingual-e5-small"
+runtime = "hindsight-embed"
+source = "hf:intfloat/multilingual-e5-small"
+revision = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+licence = "MIT"
+
+[embeddinggemma-2-4bit]
+id = "mlx-community/embeddinggemma-2-4bit"
+runtime = "mmembed"
+source = "hf:mlx-community/embeddinggemma-2-4bit"
+revision = "8ab839e127cb8cb305edd71fb7a02c82f2d49ab3"
+
+[jina-reranker-v3-5]
+id = "jinaai/jina-reranker-v3.5-mlx"
+runtime = "hindsight-embed"
+source = "hf:jinaai/jina-reranker-v3.5-mlx"
+revision = "3dd4ac901ccdcac85abe3815df0a0aaaf44e4a21"
+licence = "CC-BY-NC-4.0"
+
+[mmarco-minilm-l12]
+id = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+runtime = "hindsight-embed"
+source = "hf:cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+revision = "1427fd652930e4ba29e8149678df786c240d8825"
+
+[blink-code-16m]
+id = "minishlab/blink-code-16M-int8"
+runtime = "semble"
+source = "hf:minishlab/blink-code-16M-int8"
+revision = "0b033346145bfcc95b81658349da73c50abfc7a3"
+
+[potion-code-16m]
+id = "minishlab/potion-code-16M-v2"
+runtime = "semble"
+source = "hf:minishlab/potion-code-16M-v2"
+
+[glm-ocr]
+id = "zai-org/GLM-OCR"
+runtime = "mlx-vlm"
+source = "hf:zai-org/GLM-OCR"
+revision = "2e85a62840ccac27daa451df36c736c4636b8628"
+
+[flux2-klein-4b-q4]
+id = "mflux-community/flux2-klein-4b-mflux-q4"
+runtime = "mflux"
+source = "hf:mflux-community/flux2-klein-4b-mflux-q4"
+revision = "794cd159538149ad9830848508c31f0ea7088e58"
+licence = "Apache-2.0"
+weights = "flux2-klein-4b-q4"
+
+[z-image-turbo-q4]
+id = "mflux-community/z-image-turbo-mflux-q4"
+runtime = "mflux"
+source = "hf:mflux-community/z-image-turbo-mflux-q4"
+revision = "f427e257d8e6ffa03edd4d9ac554a05809da456c"
+licence = "Apache-2.0"
+weights = "z-image-turbo-q4"
+
+[ltx-2-5-q8]
+id = "dgrauet/ltx-2.5-mlx-q8"
+runtime = "ltx-2-mlx"
+source = "hf:dgrauet/ltx-2.5-mlx-q8"
+revision = "746ca9aacb697d2c739f544d68b584214dedcc75"
+weights = "ltx-2.5-mlx-q8"
+
+[ltx-2-3-q8]
+id = "dgrauet/ltx-2.3-mlx-q8"
+runtime = "ltx-2-mlx"
+source = "hf:dgrauet/ltx-2.3-mlx-q8"
+revision = "69f8f11996b7b2ee54e82d0db7a5acad14b8685d"
+weights = "ltx-2.3-mlx-q8"
+
+[gemma-3-12b-it-4bit]
+# LTX-2.3's text tower.
+id = "mlx-community/gemma-3-12b-it-4bit"
+runtime = "ltx-2-mlx"
+source = "hf:mlx-community/gemma-3-12b-it-4bit"
+revision = "86cc6a8dedbc456dd0e4af01a9d09f396f77e558"
+weights = "gemma-3-12b-it-4bit"
+
+[fara-1-5-4b]
+id = "microsoft/Fara1.5-4B"
+runtime = "mlx-vlm"
+source = "hf:microsoft/Fara1.5-4B"

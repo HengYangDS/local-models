@@ -58,16 +58,40 @@ def selftest():
         rec = home / "records" / "demo"
         rec.mkdir(parents=True)
         entries = [
-            {"agent": "claude-code", "session": "s1", "message_id": "m1", "sha256": "a",
-             "timestamp": "2026-12-14T09:00:00+08:00", "source": "own", "text": "第一条"},
-            {"agent": "claude-code", "session": "s1", "message_id": "m1", "sha256": "a",
-             "timestamp": "2026-12-14T09:00:00+08:00", "source": "own", "text": "第一条"},
-            {"agent": "claude-code", "session": "s1", "message_id": "m2", "sha256": "b",
-             "timestamp": "2026-12-14T09:01:00+08:00", "source": "control", "text": "认可",
-             "control": "answer", "question": "是否认可 C-1 v2"},
+            {
+                "agent": "claude-code",
+                "session": "s1",
+                "message_id": "m1",
+                "sha256": "a",
+                "timestamp": "2026-12-14T09:00:00+08:00",
+                "source": "own",
+                "text": "第一条",
+            },
+            {
+                "agent": "claude-code",
+                "session": "s1",
+                "message_id": "m1",
+                "sha256": "a",
+                "timestamp": "2026-12-14T09:00:00+08:00",
+                "source": "own",
+                "text": "第一条",
+            },
+            {
+                "agent": "claude-code",
+                "session": "s1",
+                "message_id": "m2",
+                "sha256": "b",
+                "timestamp": "2026-12-14T09:01:00+08:00",
+                "source": "control",
+                "text": "认可",
+                "control": "answer",
+                "question": "是否认可 C-1 v2",
+            },
         ]
         (rec / "words.jsonl").write_text(
-            "".join(json.dumps({"entry": e, "prev": ""}, ensure_ascii=False) + "\n" for e in entries)
+            "".join(
+                json.dumps({"entry": e, "prev": ""}, ensure_ascii=False) + "\n" for e in entries
+            )
         )
         rows = read_ledger(rec / "words.jsonl")
         assert len(rows) == 2, rows
@@ -77,13 +101,13 @@ def selftest():
     print("selftest ok")
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--home", default=str(DEFAULT_HOME.expanduser()))
     ap.add_argument("--record", action="append", help="record name; default: every record")
     ap.add_argument("--out", default="build/evidence/symphron-samples")
     ap.add_argument("--selftest", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.selftest:
         selftest()
         return

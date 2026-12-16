@@ -1,0 +1,103 @@
+"""Compare this host with the catalog, read-only.
+
+Each check returns findings, one line each, naming the catalog key it concerns. Nothing here writes,
+loads or unloads; the only network calls are to the declared servers' version and status endpoints.
+"""
+
+import json
+import os
+import subprocess
+from collections import defaultdict
+from collections.abc import Callable
+from pathlib import Path
+
+from local_models.core import catalog as catalog_module
+from local_models.core import clients, pins, weights
+
+
+def _server_version(url: str, opener) -> str:
+    request_url = f"{url}/api/version"
+    try:
+        with opener(request_url, timeout=3) as response:
+            return json.loads(response.read().decode("utf-8")).get("version", "")
+    except (OSError, ValueError) as error:
+        raise clients.Unavailable(f"{request_url}: {error}") from error
+
+
+def _package_version(interpreter: str, package: str, run=subprocess.run) -> str:
+    done = run(
+        [interpreter, "-I", "-c", f"import importlib.metadata as m; print(m.version({package!r}))"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def runtimes(c: catalog_module.Catalog, opener, run=subprocess.run) -> list[str]:
+    """Each runtime that is absent or at another version than declared."""
+    found = []
+    for runtime in c.runtimes.values():
+        where = f"runtimes.{runtime.name}"
+        if runtime.kind == "server":
+            try:
+                observed = _server_version(runtime.location, opener)
+            except clients.Unavailable as error:
+                found.append(f"{where}: not reachable ({error})")
+                continue
+        else:
+            path = Path(os.path.expanduser(runtime.location))
+            if not path.exists():
+                found.append(f"{where}: {path} does not exist")
+                continue
+            if not runtime.version:
+                continue
+            observed = _package_version(str(path), runtime.package, run) if runtime.package else ""
+        if runtime.version and observed != runtime.version:
+            found.append(f"{where}: declared {runtime.version}, found {observed or 'nothing'}")
+    return found
+
+
+def consumers(c: catalog_module.Catalog, read: Callable = pins.read) -> list[str]:
+    """Each consumer pin that differs from its capability's models, and each conflicting setting."""
+    found = []
+    for consumer in c.consumers.values():
+        for pin in consumer.pins:
+            where = f"consumers.{consumer.name} ({pin.file} {pin.key})"
+            try:
+                value = read(pin.file, pin.key)
+            except pins.Unreadable as error:
+                found.append(f"{where}: {error}")
+                continue
+            if isinstance(value, str) and pin.strip and value.startswith(pin.strip):
+                value = value[len(pin.strip) :]
+            capability = c.capability(pin.capability)
+            allowed = {c.models[m].id for m in capability.chosen + capability.alternatives}
+            if value not in allowed:
+                found.append(
+                    f"{where}: pins {value!r}, not one of {sorted(allowed)} for {capability.name}"
+                )
+    values: dict[tuple[str, str], list[tuple[str, object]]] = defaultdict(list)
+    for consumer in c.consumers.values():
+        for pin in consumer.settings:
+            try:
+                value = read(pin.file, pin.key)
+            except pins.Unreadable as error:
+                found.append(f"consumers.{consumer.name} ({pin.file} {pin.key}): {error}")
+                continue
+            values[(pin.runtime, pin.setting)].append((consumer.name, value))
+    for (runtime, setting), sent in sorted(values.items()):
+        if len({json.dumps(value, sort_keys=True) for _, value in sent}) > 1:
+            listed = ", ".join(f"{name}={value!r}" for name, value in sent)
+            found.append(f"runtimes.{runtime}: callers send different {setting}: {listed}")
+    return found
+
+
+def weight_records(c: catalog_module.Catalog, root: Path | None = None) -> list[str]:
+    """Each recorded weight file that is missing or changed (reads every byte)."""
+    found = []
+    for package, record in c.weights.items():
+        lines = weights.differences(record, root) if root else weights.differences(record)
+        found.extend(f"weights.{package}: {line}" for line in lines)
+    return found

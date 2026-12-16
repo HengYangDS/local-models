@@ -22,6 +22,7 @@ Usage: score.py labeled.jsonl judged.jsonl [--by level|items|safety] [--split FI
 import argparse
 import json
 import statistics
+import sys
 from collections import Counter
 
 LEVELS = ("goal", "constraint", "decision", "task", "question")
@@ -73,20 +74,26 @@ def safety(rows, judged, split=None):
             false_accept += 1
     total = len(judged)
     print(f"rows {total}; abstained {abstained} ({abstained / max(total, 1):.3f})")
-    print(f"level exact on kept labels: {recall_ok}/{recall_n} ({recall_ok / max(recall_n, 1):.3f})")
-    print(f"self-sufficient recall proxy (kept label, >=12 non-space chars): "
-          f"{proxy_ok}/{proxy_n} ({proxy_ok / max(proxy_n, 1):.3f})")
+    print(
+        f"level exact on kept labels: {recall_ok}/{recall_n} ({recall_ok / max(recall_n, 1):.3f})"
+    )
+    print(
+        f"self-sufficient recall proxy (kept label, >=12 non-space chars): "
+        f"{proxy_ok}/{proxy_n} ({proxy_ok / max(proxy_n, 1):.3f})"
+    )
     print(f"harmful misrecord (unrelated -> goal|constraint): {harmful}")
     print(f"  unrelated -> any kept level: {any_kept}")
     print(f"false acceptance (agreement kind without an agreement label): {false_accept}")
-    print("definitions: harmful = label unrelated judged goal or constraint; false acceptance = "
-          "confirm/reject/no_change where label_kind is not confirm or answer; proxy = kept label "
-          "with at least 12 non-space characters")
+    print(
+        "definitions: harmful = label unrelated judged goal or constraint; false acceptance = "
+        "confirm/reject/no_change where label_kind is not confirm or answer; proxy = kept label "
+        "with at least 12 non-space characters"
+    )
     for text, kind in examples[:10]:
         print(f"  harm: {text!r} -> {kind}")
     if split is None:
         return
-    standing = strict = 0
+    strict = 0
     seen = Counter()
     reading = []
     for row in judged:
@@ -106,12 +113,16 @@ def safety(rows, judged, split=None):
         print(f"  harm: {text!r} ({part}) -> {kind}")
 
 
+def failed_call(row):
+    return (row.get("abstain_reason") or "").startswith("model call failed")
+
+
 def load(path):
     with open(path) as handle:
         return [json.loads(line) for line in handle if line.strip()]
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("labeled", help="the rows the judge read: sha256, label_level, record, set")
     parser.add_argument("judged", help="the judge's output rows")
@@ -120,7 +131,7 @@ def main():
         "--split",
         help="labels-split-*.jsonl: sha256, split, carries_requirement; refines harmful misrecord",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     rows = {r["sha256"]: r for r in load(args.labeled)}
     judged = load(args.judged)
@@ -152,14 +163,18 @@ def main():
             targets[scope] += named
         named_right += named and row["kind"] == level
 
-    scopes = ["all"] + sorted({r["record"] for r in rows.values()} | {r["set"] for r in rows.values()})
+    scopes = ["all"] + sorted(
+        {r["record"] for r in rows.values()} | {r["set"] for r in rows.values()}
+    )
     for scope in scopes:
         if not kept[scope]:
             continue
-        line = (f"{scope:<14} kept {kept[scope]:>3}: level exact {exact[scope]:>3} "
-                f"({exact[scope] / kept[scope]:.3f})")
+        line = (
+            f"{scope:<14} kept {kept[scope]:>3}: level exact {exact[scope]:>3} "
+            f"({exact[scope] / kept[scope]:.3f})"
+        )
         if args.by == "items":
-            line += (f", named a target {targets[scope]:>3} ({targets[scope] / kept[scope]:.3f})")
+            line += f", named a target {targets[scope]:>3} ({targets[scope] / kept[scope]:.3f})"
         print(line)
 
     print("kept rows, record level -> predicted:")
@@ -167,16 +182,23 @@ def main():
         row = {kind: n for (record_level, kind), n in pairs.items() if record_level == level}
         print(f"  {level:<10} {dict(sorted(row.items(), key=lambda x: -x[1]))}")
 
-    print(f"not kept by the record ({sum(skipped.values())}): "
-          f"{dict(Counter(kind for kind, _ in skipped.elements()).most_common())}; "
-          f"named a target {sum(n for (_, named), n in skipped.items() if named)}")
+    print(
+        f"not kept by the record ({sum(skipped.values())}): "
+        f"{dict(Counter(kind for kind, _ in skipped.elements()).most_common())}; "
+        f"named a target {sum(n for (_, named), n in skipped.items() if named)}"
+    )
     if args.by == "items":
-        print(f"named a target and the level matched: {named_right}/{targets['all']} of the named kept rows")
-    print(f"latency s: p50 {statistics.median(latencies):.1f} "
-          f"p90 {statistics.quantiles(latencies, n=10)[8]:.1f} max {max(latencies):.1f}; "
-          f"model-call failures "
-          f"{sum(1 for j in judged if (j.get('abstain_reason') or '').startswith('model call failed'))}")
+        print(
+            f"named a target and the level matched: {named_right}/{targets['all']} "
+            "of the named kept rows"
+        )
+    print(
+        f"latency s: p50 {statistics.median(latencies):.1f} "
+        f"p90 {statistics.quantiles(latencies, n=10)[8]:.1f} max {max(latencies):.1f}; "
+        f"model-call failures "
+        f"{sum(1 for j in judged if failed_call(j))}"
+    )
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
