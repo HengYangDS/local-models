@@ -1,7 +1,7 @@
 """Judge samples with the record projection in the input.
 
 Usage: judge_items.py projections.jsonl eval-levels.jsonl out.jsonl
-       [--limit N] [--num-ctx N] [--model NAME] [--as-sidecar] [--stop-after-slow N] [--check]
+       [--limit N] [--num-ctx N] [--model NAME] [--stop-after-slow N] [--check]
 """
 
 import argparse
@@ -22,11 +22,11 @@ def main():
     ap.add_argument("source")
     ap.add_argument("out")
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--num-ctx", type=int, default=20480)
+    ap.add_argument("--num-ctx", type=int,
+                    help="send only this context and no runner options (another model's runs); by default the "
+                         "batch sends the sidecar's own set, so it measures what ships and Ollama does not "
+                         "reload the runner it shares with Hindsight")
     ap.add_argument("--model", default=DEFAULT_MODEL, help="another model on the same Ollama, e.g. qwen4:35b-a3b-q4_K_M")
-    ap.add_argument("--as-sidecar", action="store_true",
-                    help="send the sidecar's own context, think and runner options (Hindsight's set), so the "
-                         "batch measures what ships and Ollama does not reload the runner between callers")
     ap.add_argument("--stop-after-slow", type=int, metavar="N",
                     help="stop once N answers took over 8 seconds, the sidecar's limit")
     ap.add_argument("--check", action="store_true",
@@ -34,7 +34,7 @@ def main():
     args = ap.parse_args()
     projections, source, out_path = args.projections, args.source, args.out
     limit = args.limit
-    num_ctx, think, extra = (NUM_CTX, THINK, RUNNER_OPTIONS) if args.as_sidecar else (args.num_ctx, None, None)
+    num_ctx, think, extra = (args.num_ctx, None, None) if args.num_ctx else (NUM_CTX, THINK, RUNNER_OPTIONS)
 
     records = {r["sha256"]: r for r in (json.loads(line) for line in open(projections))}
     rows = [json.loads(line) for line in open(source)]

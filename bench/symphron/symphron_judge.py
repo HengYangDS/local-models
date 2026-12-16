@@ -167,12 +167,12 @@ ATTACH = "<!-- attach -->"
 
 def split_quote(text):
     """(own words, quoted passage) of a message; the passage is empty when the message quotes nothing."""
-    lines = (text or "").split("\n")
+    lines = (text or "").lstrip().split("\n")
     if lines[0].strip() != ATTACH:
         return text or "", ""
     quoted, own = [], []
     for line in lines[1:]:
-        if line.lstrip().startswith(">") and not own:
+        if line.lstrip().startswith(">") and not any(o.strip() for o in own):
             quoted.append(line.lstrip()[1:].removeprefix(" "))
         else:
             own.append(line)
@@ -246,19 +246,24 @@ def _api(url, path, timeout=STATUS_TIMEOUT):
         return json.loads(resp.read())
 
 
+def load_request(url, model):
+    """(endpoint, body) that loads the model with the options the judged calls send."""
+    body = json.dumps({"model": model, "keep_alive": KEEP_ALIVE, "think": THINK,
+                       "options": {"num_ctx": NUM_CTX, **RUNNER_OPTIONS}})
+    return url.rsplit("/api/", 1)[0] + "/api/generate", body
+
+
 def start_load(url, model):
     """Load the model in a process of its own, with the context and keep-alive the calls use, so the
     load is not abandoned when this sidecar exits; its output goes nowhere, so the hook's pipes close."""
-    base = url.rsplit("/api/", 1)[0]
-    body = json.dumps({"model": model, "keep_alive": KEEP_ALIVE, "think": THINK,
-                       "options": {"num_ctx": NUM_CTX, **RUNNER_OPTIONS}})
+    endpoint, body = load_request(url, model)
     code = (
         "import sys, urllib.request; urllib.request.urlopen(urllib.request.Request(sys.argv[1], "
         "data=sys.argv[2].encode(), headers={'Content-Type': 'application/json'}), "
         "timeout=float(sys.argv[3])).read()"
     )
     subprocess.Popen(
-        [sys.executable, "-I", "-c", code, base + "/api/generate", body, str(LOAD_TIMEOUT)],
+        [sys.executable, "-I", "-c", code, endpoint, body, str(LOAD_TIMEOUT)],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
@@ -352,20 +357,21 @@ def decide(payload, ask):
             "abstain_reason": "relayed text; not the person's own words",
         }
     text = message.get("text") or ""
-    if not split_quote(text)[0]:
+    own = split_quote(text)[0]  # a quoted passage is the agent's text, never the person's answer
+    if not own.strip():
         return {
             "kind": "ambiguous", "target": None, "reading": None, "language": "unknown",
             "confidence": 0.0, "evidence_span": "",
-            "abstain_reason": "only a quoted passage; no words of the person's own",
+            "abstain_reason": "no words of the person's own",
         }
-    answers = rendered_answers(text)
+    answers = rendered_answers(own)
     if answers:
         # One message can answer several questions; each answer is a decision, and the caller fans
         # them out into one item each.
         return {
             "kind": "decision", "answers": answers, "target": None, "reading": None,
-            "language": language_of(text), "confidence": 1.0,
-            "evidence_span": text.strip()[:120], "abstain_reason": None,
+            "language": language_of(own), "confidence": 1.0,
+            "evidence_span": own.strip()[:120], "abstain_reason": None,
         }
     last = payload.get("record", {}).get("last_restated")
     agreement = payload.get("conventions", {}).get("agreement") or DEFAULT_AGREEMENT
@@ -562,7 +568,14 @@ def selftest():
     assert seen[0]["message"] == "怎么解决", seen
     assert seen[0]["context"] == {"quoted_passage": "改用 open --command 的路线"}, seen
     out = decide({"message": {"text": "<!-- attach -->\n> 只有引用"}, "record": record}, ask=too_slow)
-    assert out["kind"] == "ambiguous" and "quoted" in out["abstain_reason"], out
+    assert out["kind"] == "ambiguous" and "person's own" in out["abstain_reason"], out
+    # A rendered form answer inside the quote is the agent's text: it must not become the person's decision.
+    form = "<!-- attach -->\n> 1. [B] DR-0029 可以按草稿落地吗？ → **可以，按草稿落** _(确认了建议)_\n\n按照建议"
+    out = decide({"message": {"text": form}, "record": record}, ask=too_slow)
+    assert "answers" not in out and "deadline" in out["abstain_reason"], out
+    assert split_quote("<!-- attach -->\n> p1\n\n> p2\n\n我的话") == ("我的话", "p1\np2"), "two quoted blocks"
+    assert split_quote("\n<!-- attach -->\n> q\n\n话") == ("话", "q"), "blank line before the marker"
+    assert split_quote("没有标记\n> 引用") == ("没有标记\n> 引用", ""), "no marker: text unchanged"
 
     print("selftest ok")
 
