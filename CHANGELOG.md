@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - `local-models`, a command with three verbs: `doctor` compares the catalog with this host, `verify` recomputes a weights package's sizes and hashes, and `eval` lists every evaluation or runs one in its runtime's interpreter, refusing heavy ones outside a host ticket.
 - `catalog/`, the one declaration of capabilities, models, runtimes, consumers and weight records.
 - One reference page per capability under `docs/reference/capabilities/`, and the evidence rules in `docs/governance/evidence.md`.
+- The proof's two code gates, `static` (Ruff) and `behavior` (the suite with coverage), declared in `.ethos/profile.toml`.
 
 ### Changed
 

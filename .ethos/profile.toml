@@ -4,3 +4,36 @@ profile_id = "local-models"
 material_paths = [
   "**",
 ]
+
+# The two code axes ETHOS requires of a repository with Python source. The providers run the
+# repository's own carriers under `.config/checks/`: Ruff for static analysis, and pytest with
+# coverage for the suite. The measurement scripts are tooling (`.gitattributes`), so the behavior
+# gate leaves them out of coverage and the static gate still reads them.
+[proof]
+code_correctness_gates = [
+  "static",
+  "behavior",
+]
+
+[proof.code_correctness_map]
+behavior = "behavior"
+static-analysis = "static"
+
+[[proof.gates]]
+id = "static"
+kind = "lint"
+providers = ["ethos.adapters.gates.code_quality:static_report"]
+asset_classes = ["python-code"]
+dimensions = ["static-analysis"]
+evidence_class = "proof"
+trust_bearing = true
+
+[[proof.gates]]
+id = "behavior"
+kind = "test"
+providers = ["ethos.adapters.gates.python_quality:behavior_report"]
+asset_classes = ["python-code", "tests"]
+dimensions = ["behavior", "coverage"]
+evidence_class = "proof"
+trust_bearing = true
+timeout_seconds = 600
