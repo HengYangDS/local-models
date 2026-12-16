@@ -49,9 +49,14 @@ CONTEXT_LIMIT = 4000
 # gap timed out (4 of the first 5 live calls). The owner chose 30 minutes on 2026-12-15, trading
 # about 22 GiB resident (measured 2026-12-15 18:31: llama-server RSS 21.9 GiB, mostly the mapped
 # model file; Ollama's /api/ps size 20.4 GiB) during and after work for
-# proposals that arrive. Only the sidecar passes it; batch runs keep Ollama's default.
+# proposals that arrive. Only the sidecar passes it; a batch run sends none and so leaves the loaded
+# runner's duration as it found it (Ollama's default applies only to a runner it loads itself).
 # Known limit (Ollama log, 2026-12-15 17:39): keep_alive applies only once a load completes;
 # a cold call that times out closes the connection and Ollama aborts the load.
+# Known limit (Ollama 0.40.22 server/sched.go:551-552, useLoadedRunner): every request that carries
+# keep_alive overwrites the shared runner's idle duration, so the last caller wins. Hindsight's calls
+# on the same runner carry 15m, 5m or 60s (io.vectorize.hindsight.api.plist, *_EXTRA_BODY), and
+# after one of them the 30 minutes set here no longer hold. Changing that is Hindsight's config.
 KEEP_ALIVE = "30m"
 # Because a cold call cannot wait for its own load, the sidecar first asks Ollama what is loaded (it
 # answers in milliseconds). When the model is not loaded and no other model is either, it starts the
