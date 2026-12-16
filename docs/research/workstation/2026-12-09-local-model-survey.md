@@ -35,11 +35,11 @@ Standing (Artificial Analysis index v5.0.2, xhigh): 25 points. Open models of th
 
 Sources:
 
-- https://huggingface.co/Qwen/Qwen4-35B-A3B
-- https://unsloth.ai/docs/models/qwen4
-- https://ollama.com/library/qwen4
-- https://runailocal.dev/models/qwen4-35b-a3b/
-- https://venturebeat.com/technology/qwen4-35b-a3b-stuns-a-small-fast-cheap-apache-2-0-open-weights-model-that-can-run-locally-on-standard-laptops
+- <https://huggingface.co/Qwen/Qwen4-35B-A3B>
+- <https://unsloth.ai/docs/models/qwen4>
+- <https://ollama.com/library/qwen4>
+- <https://runailocal.dev/models/qwen4-35b-a3b/>
+- <https://venturebeat.com/technology/qwen4-35b-a3b-stuns-a-small-fast-cheap-apache-2-0-open-weights-model-that-can-run-locally-on-standard-laptops>
 
 ## First choice in each category
 
@@ -60,12 +60,12 @@ Sources:
 
 More sources:
 
-- https://getaight.ai/blog/best-embedding-models
-- https://www.laura-martel.com/blog/embeddinggemma-2-multimodal-embeddings
-- https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8
-- https://github.com/vcarl/benchmark-local-llms/blob/main/local-video-generation-apple-silicon.md
-- https://transcribe.so/blog/nemotron-transcribe-vs-qwen3-asr-2026
-- https://github.com/hanxiao/mls
+- <https://getaight.ai/blog/best-embedding-models>
+- <https://www.laura-martel.com/blog/embeddinggemma-2-multimodal-embeddings>
+- <https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8>
+- <https://github.com/vcarl/benchmark-local-llms/blob/main/local-video-generation-apple-silicon.md>
+- <https://transcribe.so/blog/nemotron-transcribe-vs-qwen3-asr-2026>
+- <https://github.com/hanxiao/mls>
 
 ## How to choose a runtime
 

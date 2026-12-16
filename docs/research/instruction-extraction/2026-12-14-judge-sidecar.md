@@ -165,7 +165,7 @@ Under this rule most abstentions are safe: a short message that cannot be judged
 
 ## First run (12-14 05:43–05:47, one ticket of 70 seconds)
 
-- Sample: the first 10 messages of ethos-product, with an empty record (no item to correct). Result: 8 got a kind (6 new instructions, 1 question, 1 new instruction), 2 abstained (a 2-character message of the 「嗯」 ("mm") sort, and a long relayed message that took 16.5 seconds).
+- Sample: the first 10 messages of `ethos-product`, with an empty record (no item to correct). Result: 8 got a kind (6 new instructions, 1 question, 1 new instruction), 2 abstained (a 2-character message of the 「嗯」 ("mm") sort, and a long relayed message that took 16.5 seconds).
 - Latency: 1.8–16.5 seconds, median about 7 seconds; short messages took around 2 seconds, long relayed messages 7–17 seconds.
 - Found and fixed: messages with `source=relayed` were read as new instructions. The sidecar now gates on `origin_class`: `relayed` always abstains with the reason stated, and the self-check gained this case.
 - Otherwise: with an empty record a correction cannot be judged at all, so an accuracy evaluation must carry the record state. All reading drafts were within 110 characters, and none invented an id.
@@ -264,7 +264,7 @@ Of the 164 kept by the record, 155 were recognized (0.945) and 92 had exactly th
 
 The errors concentrate in three places; the first two are input mismatches, not kind errors:
 
-1. **task judged as question, 16 messages**: 「有没有更上位的设计」「什么时候发 beta.13?」「openspec 和 git 相关的东西，写在哪里了？你这不全吧」 ("is there a higher-level design", "when will beta.13 ship?", "where is the openspec and git material written? this isn't complete, is it") are questions by the letter, but the record recorded the requirement in them at level T. The prompt does contain the rule "a question carrying a requirement is recorded at the requirement's level"; in practice it was not followed.
+1. **task judged as question, 16 messages**: 「有没有更上位的设计」「什么时候发 beta.13?」「openspec 和 git 相关的东西，写在哪里了？你这不全吧」 ("is there a higher-level design", "when will beta.13 ship?", "where is the OpenSpec and git material written? this isn't complete, is it") are questions by the letter, but the record recorded the requirement in them at level T. The prompt does contain the rule "a question carrying a requirement is recorded at the requirement's level"; in practice it was not followed.
 2. **decision judged as task, 12 messages; and of the 41 whose body quotation did not match, 21 judged as decisions**: one-off actions and content-free confirmations such as 「提交这批改动」「做前三条」「按照你的建议吧」「晨报发我看看」 ("commit this batch of changes", "do the first three", "go with your suggestion", "send me the morning report to look at"). These 41 were derived from "the body quotation does not match the message", which does not mean the record does not cover them: batch 4 checked 31 and found that 17 were real items. So whether these 21 are misrecords needs checking one by one; only the phenomenon is recorded here. The guessed cause is that the item was already written down when the agent proposed it, the judge cannot see it, and so it takes the message for a new decision.
 3. The common root of both: this batch passed the record as empty (`record.items` was an empty list), while the label asks "which item did this message feed", and the judge cannot see what that item is called or its level. So 0.561 measures "the level of that item as far as it can be guessed from the message alone", not how the judge does on real input.
 
@@ -274,10 +274,10 @@ Conclusion: the kind vocabulary is now aligned with the record, and this step is
 
 The projection was parsed straight from the two record bodies: each item gives its id, level, state and the first 50 characters of its "Words" line, with the item this message fed removed (otherwise it would hand the judge the answer). The two kinds of projection each ran in their own ticket:
 
-| Projection          | Items (ethos-product / supply-chain) | Longest prompt   | `num_ctx` | Judged | Per-message latency | llama-server peak |
-| ------------------- | ------------------------------------ | ---------------- | --------- | ------ | ------------------- | ----------------- |
-| All items           | 292 / 256                            | 31481 characters | 40960     | 18     | 15–33 s             | 30.7 GiB          |
-| Only `active` items | 166 / 64                             | 18100 characters | 20480     | 19     | 11–21 s             | 29.2 GiB          |
+| Projection          | Items (`ethos-product` / `supply-chain`) | Longest prompt   | `num_ctx` | Judged | Per-message latency | llama-server peak |
+| ------------------- | ---------------------------------------- | ---------------- | --------- | ------ | ------------------- | ----------------- |
+| All items           | 292 / 256                                | 31481 characters | 40960     | 18     | 15–33 s             | 30.7 GiB          |
+| Only `active` items | 166 / 64                                 | 18100 characters | 20480     | 19     | 11–21 s             | 29.2 GiB          |
 
 Both tickets pushed host memory pressure to 2 about 5 minutes after admission, where it stayed for two minutes, and stopped at the current row as agreed beforehand with the keeper. At the same time another session's `qwen3.8:27b` (18.8 GiB resident) was on the host, so not all of the pressure came from this work, but this work hit the line every time.
 
@@ -299,8 +299,8 @@ The change follows batch 6's conclusion. Instead of putting the whole record int
 | All             | 164  | 92 (0.561)      | 92 (0.561)                   |
 | Independent set | 101  | 53 (0.525)      | 57 (0.564)                   |
 | Batch 2         | 63   | 39 (0.619)      | 35 (0.556)                   |
-| ethos-product   | 75   | 40 (0.533)      | —                            |
-| supply-chain    | 89   | 52 (0.584)      | —                            |
+| `ethos-product` | 75   | 40 (0.533)      | —                            |
+| `supply-chain`  | 89   | 52 (0.584)      | —                            |
 
 Compared message by message with batch 5 on the same 164: both right 73, right this time only 9, right in batch 5 only 11, both wrong 53, a net loss of 2, within noise. The judge's choices barely moved either: 114 of the 164 got the same kind. 12 pointed at a specific item, and not one of them had the right level. The errors are the same two: task judged as question 15 (16 without the record), decision judged as task 10 (12 without the record).
 
@@ -308,11 +308,11 @@ Conclusion: giving the judge the 12 most relevant items of the record made no me
 
 Resource readings (the three the keeper asked for, read together with the previous two tickets):
 
-| Ticket | num_ctx | Prompt per message | Process RSS peak | Pressure 2            |
-| ------ | ------- | ------------------ | ---------------- | --------------------- |
-| 58437  | 40960   | 31481 characters   | 30.7 GiB         | within 5 minutes      |
-| 90817  | 20480   | 18100 characters   | 29.2 GiB         | after about 5 minutes |
-| 25337  | 8192    | 1267 characters    | 38.8 GiB         | 1 throughout          |
+| Ticket | num_ctx | Prompt per message | Process RSS peak | Pressure 2       |
+| ------ | ------- | ------------------ | ---------------- | ---------------- |
+| 58437  | 40960   | 31481 characters   | 30.7 GiB         | within 5 minutes |
+| 90817  | 20480   | 18100 characters   | 29.2 GiB         | about 5 minutes  |
+| 25337  | 8192    | 1267 characters    | 38.8 GiB         | 1 throughout     |
 
 "Process RSS peak" is the resident physical memory of the one llama-server process: `ps -o rss= -p <pid>`, sampled every 5 seconds, the maximum taken and converted to GiB. It is not the used figure of `vm.swapusage`, nor the "memory used" of Activity Monitor, and the measures cannot be derived from one another. The samples of nine runs are in `build/evidence/symphron-samples/rss-peak-*.txt`.
 
@@ -345,7 +345,7 @@ The change follows batch 7's conclusion and is written against the error pattern
 
 The interim reading after the first 50 was 6 more right and 1 fewer, which looked useful; once judging finished it did not hold. By rows, 88/156 (0.564) against batch 7's 0.561. Paired over 146 distinct messages: both right 70, right this time only 13, right in batch 7 only 12, both wrong 51, net +1, McNemar with continuity correction χ²=0.00, p=0.50.
 
-By direction: of the 13 newly right, 6 are "recorded as task, a question by the letter" rejudged as task, from rule 1; of the 12 newly wrong, decision→task 3, decision→constraint 2, constraint→correction 2, question→task 2, mostly rule 2 pushing some decisions elsewhere. By record, one rose and one fell: ethos-product 0.627 (batch 7: 0.533), supply-chain 0.517 (batch 7: 0.584), cancelling each other out.
+By direction: of the 13 newly right, 6 are "recorded as task, a question by the letter" rejudged as task, from rule 1; of the 12 newly wrong, decision→task 3, decision→constraint 2, constraint→correction 2, question→task 2, mostly rule 2 pushing some decisions elsewhere. By record, one rose and one fell: `ethos-product` 0.627 (batch 7: 0.533), `supply-chain` 0.517 (batch 7: 0.584), cancelling each other out.
 
 By the rule set before the run (withdraw if the gain is under 5 points), the two hard rules were withdrawn, the prompt was restored, and `--selftest` passed. Zero net change shows that 0.56 is not a matter of wording but is how the model judges these two boundaries; further rewording has low returns.
 
@@ -357,8 +357,8 @@ The way of running changed too. In the first three rounds each admission judged 
 
 - Sample: `eval-225.jsonl`, 225 distinct messages, all with the previous agent message; 186 kept by the record and 39 not kept. Composition: the original independent set of 120, batch 2's 66 (its 85 rows after deduplication), and 39 newly drawn (sorted by record and `sha256`, the first 39 taken, all with the previous agent message found).
 - Judging: no record passed, `num_ctx 12288`; model call failures 0; ticket `90454`, admitted 22:52:15, released 23:09:45.
-- Level agreement: 105/186 = 0.565 (95% interval 0.494–0.636, normal approximation). By set: independent set 0.525, batch 2 0.704, newly drawn 0.590; by record: ethos-product 0.557, supply-chain 0.575. This agrees with the 0.561–0.564 of the previous three runs: it is a stable level, not sampling fluctuation.
-- The three contract items: false confirmation 0 (passed). Harmful misrecord, counted as "not kept by the record → goal/constraint", is 5; read one by one, all 5 carry a requirement (such as 「我再强调一次：一定要把 openspec 和 git 的能力吃满」 ("let me stress it once more: make full use of what openspec and git can do")), and none restates any existing item verbatim. If accepted they would be duplicate proposals, not chit-chat recorded as a standing instruction. The record's `unrelated` means "did not become a new item", not "carries no requirement", so this metric, measured with the record's labels, cannot capture the kind of error the contract guards against; to measure it, the labels have to tell restatement from chit-chat.
+- Level agreement: 105/186 = 0.565 (95% interval 0.494–0.636, normal approximation). By set: independent set 0.525, batch 2 0.704, newly drawn 0.590; by record: `ethos-product` 0.557, `supply-chain` 0.575. This agrees with the 0.561–0.564 of the previous three runs: it is a stable level, not sampling fluctuation.
+- The three contract items: false confirmation 0 (passed). Harmful misrecord, counted as "not kept by the record → goal/constraint", is 5; read one by one, all 5 carry a requirement (such as 「我再强调一次：一定要把 openspec 和 git 的能力吃满」 ("let me stress it once more: make full use of what OpenSpec and git can do")), and none restates any existing item verbatim. If accepted they would be duplicate proposals, not chit-chat recorded as a standing instruction. The record's `unrelated` means "did not become a new item", not "carries no requirement", so this metric, measured with the record's labels, cannot capture the kind of error the contract guards against; to measure it, the labels have to tell restatement from chit-chat.
 - Self-contained recall: by proxy (kept label and ≥12 non-whitespace characters) 64/122 = 0.525, far from ≥90%; even over all kept labels it is only 0.565. **This version of the sidecar does not meet the offline thresholds in the contract (harmful misrecord 0, self-contained recall ≥90%).**
 - Main confusions: task→question 15/48, decision→task 12/88, constraint→decision 5/36, in the same direction as batch 8: the boundary between one-off actions and questions is how the model judges, not a matter of wording.
 - Latency: p50 4.1 s, p90 8.0 s, longest 15.5 s. The 22 over 8 seconds (9.8%) would become abstentions under the sidecar's 8-second cutoff, so the actual abstention rate inside the hook is about 14%; the 12 over 10 seconds would break through the hook's 10-second budget if no cutoff were set.
