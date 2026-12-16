@@ -103,7 +103,7 @@ src/local_models/
 tests/                          one test module per core module and per capability
 docs/
   reference/capabilities/<capability>.md   the current conclusion for one capability
-  reference/catalog.md, reference/cli.md   generated from the catalog and the CLI's own help
+  reference/consumers.md        projects that may need a model but run none yet
   research/<capability>/<yyyy-mm-dd>-<topic>.md   dated measurements and surveys
   research/workstation/<yyyy-mm-dd>-retrospective.md   the daily retrospectives
   guides/                       how to run on this host: host admission, shared runtimes, measuring
@@ -114,7 +114,9 @@ docs/
 ```
 
 The capability names are kebab-case on disk and snake_case as Python packages, the one
-transformation a language requires.
+transformation a language requires. No page restates the catalog or the command: `catalog/` is read
+as it is, and `local-models eval` with no names lists every evaluation, where it runs and whether it
+needs a ticket.
 
 ### D3. The catalog is the single source of current state
 

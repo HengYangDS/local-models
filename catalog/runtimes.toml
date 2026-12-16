@@ -19,7 +19,8 @@ package = "mlx-audio"
 [mlx-vlm]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/mlx-vlm/bin/python"
-version = "0.8.4"
+# Upgraded from 0.8.4 on 2026-12-17; the OCR numbers in research were measured on 0.8.4.
+version = "0.8.5"
 package = "mlx-vlm"
 
 [hindsight-embed]
