@@ -53,6 +53,10 @@
 
 Hindsight：生成 `qwen3.8:27b-q4_K_M`（11-24 起由 API 的 launchd 配置覆盖 profile 里的 `qwen3.8:27b-mlx`，见 notes 仓库 `supply-chain.md`）、embedding `multilingual-e5-small`、重排 `mmarco-mMiniLMv2-L12-H384-v1`。semble 0.7.4：`minishlab/blink-code-16M-int8`，MCP server 启动即预加载。filmkit：构建链钉 Qwen3-ASR-0.6B。表里被钉住的模型，升级要动对应消费者，不在这张表里改。
 
+## 其他在用的调用方
+
+opencode 2.5.1（Homebrew，`opencode serve --service`）：`~/.config/opencode/opencode.json` 的 `model` 与 `small_model` 都是 `ollama/qwen3.8:27b-mlx`，12-16 之前这里没有登记它；Ollama 日志里 mlx 变体 12-14 起被装上 8 次，12-16 有 4 次（15:42、19:06、20:43、21:37），20:4x 两份 qwen3.8 曾同时常驻（mlx 18 GB、q4_K_M 15 GB）。mlx 变体的调用方很可能是它，依据是 20:4x 与 21:5x 两次用 `lsof` 看，连着 11434 的除 Ollama 自己外只有它，没有逐条请求的归属证据。
+
 ## 检索层现在怎么用
 
 三条 12-14 规划里要收口的说法，结论如下；依据见 `records/2026-12-12-选型与陷阱.md`。
