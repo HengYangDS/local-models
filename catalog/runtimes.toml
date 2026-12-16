@@ -1,0 +1,69 @@
+# How each model is reached on this host. A server is called over HTTP; an interpreter runs an
+# adapter under src/local_models/adapters/; a command is run as it ships. `doctor` checks that each
+# one exists and, where a version is declared, that it is that version.
+
+[ollama]
+kind = "server"
+location = "http://127.0.0.1:11434"
+version = "0.40.22"
+# Loaded models are shared: every caller's keep_alive and options reach the same runner.
+shared = true
+
+[mlx-audio]
+kind = "interpreter"
+location = "~/Library/Application Support/uv/tools/mlx-audio/bin/python"
+version = "0.6.11"
+package = "mlx-audio"
+
+[mlx-vlm]
+kind = "interpreter"
+location = "~/Library/Application Support/uv/tools/mlx-vlm/bin/python"
+version = "0.8.4"
+package = "mlx-vlm"
+
+[hindsight-embed]
+# The interpreter on this host that has both mlx and mlx_lm, which the reranker loads.
+kind = "interpreter"
+location = "~/Library/Application Support/uv/tools/hindsight-embed/bin/python"
+version = "1.3.2"
+package = "hindsight-embed"
+
+[glmocr]
+kind = "interpreter"
+location = "~/Library/Application Support/uv/tools/glmocr/bin/python"
+version = "0.1.5"
+package = "glmocr"
+
+[laya-apple]
+kind = "command"
+location = "~/Library/Application Support/uv/tools/laya-apple/bin/laya-apple"
+
+[semble]
+kind = "interpreter"
+location = "~/Library/Application Support/uv/tools/semble/bin/python"
+version = "0.9.1"
+package = "semble"
+
+[mmembed]
+# A venv built for the multimodal embedding run, with mlx-vlm and mlx-audio.
+kind = "interpreter"
+location = "build/evidence/mmembed/.venv/bin/python"
+version = "0.8.4"
+package = "mlx-vlm"
+
+[ace-step]
+kind = "interpreter"
+location = "build/evidence/music/ACE-Step-1.5/.venv/bin/python"
+version = "1.5.0"
+package = "ace-step"
+
+[ltx-2-mlx]
+kind = "interpreter"
+location = "build/evidence/video/ltx-2-mlx/.venv/bin/python"
+version = "0.18.0"
+package = "ltx-pipelines-mlx"
+
+[mflux]
+# Run through uvx with mflux 0.24.0, which resolves into uv's own cache.
+kind = "command"
+location = "/opt/homebrew/bin/uvx"

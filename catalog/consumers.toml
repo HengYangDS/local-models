@@ -1,0 +1,49 @@
+# Who runs a local model on this host today. A pin is where the consumer names its model: `doctor`
+# reads it and checks it against the capability's chosen and alternative models. A setting is a
+# value a consumer sends to a shared runtime: `doctor` reports callers that send different values.
+# Projects that may need a model but do not run one yet are in docs/reference/consumers.md.
+
+[hindsight]
+uses = ["text-generation", "text-embedding", "reranking"]
+pins = [
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_LLM_MODEL", capability = "text-generation" },
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_CONSOLIDATION_LLM_MODEL", capability = "text-generation" },
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_MODEL", capability = "text-generation" },
+]
+settings = [
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_LLM_EXTRA_BODY.keep_alive", runtime = "ollama", setting = "keep_alive" },
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_CONSOLIDATION_LLM_EXTRA_BODY.keep_alive", runtime = "ollama", setting = "keep_alive" },
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_EXTRA_BODY.keep_alive", runtime = "ollama", setting = "keep_alive" },
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_REFLECT_LLM_EXTRA_BODY.keep_alive", runtime = "ollama", setting = "keep_alive" },
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_RETAIN_LLM_EXTRA_BODY.keep_alive", runtime = "ollama", setting = "keep_alive" },
+  { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_LLM_EXTRA_BODY.options.draft_num_predict", runtime = "ollama", setting = "draft_num_predict" },
+]
+
+[symphron]
+uses = ["instruction-extraction"]
+pins = [
+  { file = "src/local_models/capabilities/instruction_extraction/judge.py", key = "DEFAULT_MODEL", capability = "instruction-extraction" },
+]
+settings = [
+  { file = "src/local_models/capabilities/instruction_extraction/judge.py", key = "KEEP_ALIVE", runtime = "ollama", setting = "keep_alive" },
+  { file = "src/local_models/capabilities/instruction_extraction/judge.py", key = "RUNNER_OPTIONS.draft_num_predict", runtime = "ollama", setting = "draft_num_predict" },
+]
+
+[opencode]
+uses = ["text-generation"]
+pins = [
+  { file = "~/.config/opencode/opencode.json", key = "model", capability = "text-generation", strip = "ollama/" },
+  { file = "~/.config/opencode/opencode.json", key = "small_model", capability = "text-generation", strip = "ollama/" },
+]
+
+[filmkit]
+uses = ["speech-recognition", "speech-alignment", "speech-synthesis"]
+
+[semble]
+uses = ["code-retrieval"]
+pins = [
+  { file = "~/Library/Application Support/uv/tools/semble/lib/python3.14/site-packages/semble/utils.py", key = "DEFAULT_MODEL_NAME", capability = "code-retrieval" },
+]
+
+[rethinking-work]
+uses = ["text-generation", "speech-synthesis", "image-generation"]

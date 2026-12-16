@@ -3,3 +3,4 @@
 minversion = "9.2"
 testpaths = ["tests"]
 pythonpath = ["src"]
+filterwarnings = ["error"]

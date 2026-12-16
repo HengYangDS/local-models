@@ -15,6 +15,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from local_models.core.evidence import read_jsonl
+
 CONFIG = Path.home() / ".config/symphron/config.toml"
 HEAD = re.compile(r"^### ([A-Z]+-\d+) · ([a-z]+) · ([a-z]+)\s*$", re.M)
 WORDS = re.compile(r"^- [Ww]ords[:：]\s*(.*)$", re.M)
@@ -56,14 +58,19 @@ def tokens(text):
 
 
 def bm25_ranker(items_by_record):
-    """A BM25 ranker over every item in force, so scores are comparable across one record's items."""
-    corpus = [item for items in items_by_record.values() for item in items if item["state"] == "active"]
+    """A BM25 ranker over every item in force, so scores compare across one record's items."""
+    corpus = [
+        item for items in items_by_record.values() for item in items if item["state"] == "active"
+    ]
     counts = {id(item): collections.Counter(tokens(item["words"])) for item in corpus}
     document_frequency = collections.Counter()
     for item in corpus:
         document_frequency.update(set(counts[id(item)]))
     total = len(corpus) or 1
-    idf = {term: math.log(1 + (total - seen + 0.5) / (seen + 0.5)) for term, seen in document_frequency.items()}
+    idf = {
+        term: math.log(1 + (total - seen + 0.5) / (seen + 0.5))
+        for term, seen in document_frequency.items()
+    }
     lengths = [sum(counts[id(item)].values()) for item in corpus] or [1]
     average = sum(lengths) / len(lengths) or 1
 
@@ -72,7 +79,9 @@ def bm25_ranker(items_by_record):
         document = counts[id(item)]
         length = sum(document.values()) or 1
         return sum(
-            idf.get(term, 0.0) * (document[term] * (k1 + 1)) / (document[term] + k1 * (1 - b + b * length / average))
+            idf.get(term, 0.0)
+            * (document[term] * (k1 + 1))
+            / (document[term] + k1 * (1 - b + b * length / average))
             for term, weight in query.items()
             if weight and term in document
         )
@@ -80,10 +89,11 @@ def bm25_ranker(items_by_record):
     return score
 
 
-def main():
-    src, out = sys.argv[1], sys.argv[2]
-    top = int(sys.argv[sys.argv.index("--retrieve") + 1]) if "--retrieve" in sys.argv else 0
-    rows = [json.loads(line) for line in open(src)]
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    src, out = argv[0], argv[1]
+    top = int(argv[argv.index("--retrieve") + 1]) if "--retrieve" in argv else 0
+    rows = read_jsonl(src)
     cache = {}
     for row in rows:
         name = row["record"]
@@ -99,19 +109,25 @@ def main():
         excluded = row.get("label_item") or row.get("item")
         # Only items in force: done and replaced items no longer shape what a new message means, and
         # they doubled the prompt (ethos-product 31k -> 18k characters).
-        items = [item for item in cache[name] if item["id"] != excluded and item["state"] == "active"]
+        items = [
+            item for item in cache[name] if item["id"] != excluded and item["state"] == "active"
+        ]
         if top:
-            ranked = sorted(((score(row["text"], item), item) for item in items), key=lambda pair: -pair[0])
+            ranked = sorted(
+                ((score(row["text"], item), item) for item in items), key=lambda pair: -pair[0]
+            )
             items = [item for value, item in ranked[:top] if value > 0]
         record = {"sha256": row["sha256"], "record": name, "excluded": excluded, "items": items}
         projected.append(record)
         kept.append((row["text"], [item["id"] for item in items]))
         chars += len(json.dumps(items, ensure_ascii=False))
 
-    if "--check" in sys.argv:
+    if "--check" in argv:
         seen = {(p["record"], len(p["items"])) for p in projected}
-        print(f"check: {len(projected)} rows, {len(seen)} record/size pairs {sorted(seen)}, "
-              f"mean {chars // len(projected)} chars of items per row")
+        print(
+            f"check: {len(projected)} rows, {len(seen)} record/size pairs {sorted(seen)}, "
+            f"mean {chars // len(projected)} chars of items per row"
+        )
         for text, ids in kept[:3]:
             print(f"  {text[:40]!r} -> {ids}")
         missing = [p["sha256"][:8] for p in projected if not p["items"]]
@@ -126,4 +142,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -5,8 +5,9 @@ written to any record.
 Usage: proposals.py eval-levels.jsonl judged.jsonl proposals.md [--limit N] [--title TEXT]
 """
 
-import json
 import sys
+
+from local_models.core.evidence import read_jsonl
 
 LEVEL_NOTE = {
     "goal": "目标：要达成的结果",
@@ -38,11 +39,12 @@ def card(source, judged_row):
     return "\n".join(lines)
 
 
-def main():
-    rows = {r["sha256"]: r for r in (json.loads(line) for line in open(sys.argv[1]))}
-    judged = [json.loads(line) for line in open(sys.argv[2])]
-    out_path = sys.argv[3]
-    limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 0
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    rows = {r["sha256"]: r for r in read_jsonl(argv[0])}
+    judged = read_jsonl(argv[1])
+    out_path = argv[2]
+    limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 0
 
     # A message the ledger exported twice keeps one card: same text, same judgement.
     seen, distinct = set(), []
@@ -56,7 +58,9 @@ def main():
     keep = [j for j in distinct if j["kind"] in CARD_KINDS]
     unsure = [j for j in distinct if j["kind"] == "ambiguous"]
     drop = [j for j in distinct if j["kind"] == "unrelated"]
-    keep.sort(key=lambda j: (rows[j["sample"]["sha256"]]["record"], rows[j["sample"]["sha256"]]["time"]))
+    keep.sort(
+        key=lambda j: (rows[j["sample"]["sha256"]]["record"], rows[j["sample"]["sha256"]]["time"])
+    )
     if limit:
         keep = keep[:limit]
 
@@ -71,11 +75,11 @@ def main():
             f"### {number}. {source['time'][:16].replace('T', ' ')}\n\n" + card(source, judged_row)
         )
 
-    title = sys.argv[sys.argv.index("--title") + 1] if "--title" in sys.argv else "读法提案（全量）"
+    title = argv[argv.index("--title") + 1] if "--title" in argv else "读法提案（全量）"
     header = [
         f"# {title}",
         "",
-        f"判读结果：`{sys.argv[2]}`；消息取自 `{sys.argv[1]}`。",
+        f"判读结果：`{argv[1]}`；消息取自 `{argv[0]}`。",
         f"{len(distinct)} 条不同消息：{len(keep)} 条给出提案，{len(unsure)} 条判不了，"
         f"{len(drop)} 条判为不记。",
         "每张卡对应一条消息，接受、改、拒都由人定；这份文件不写任何记录。",
@@ -100,4 +104,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

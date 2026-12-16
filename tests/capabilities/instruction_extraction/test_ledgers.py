@@ -1,0 +1,136 @@
+"""The modules that read symphron's files; none of them calls a model."""
+
+import json
+
+import pytest
+
+from local_models.capabilities.instruction_extraction import (
+    eval_set,
+    project_items,
+    render_cards,
+    symphron_samples,
+)
+
+
+def test_samples_export_dedups_and_marks_control_replies(home, tmp_path, capsys):
+    out = tmp_path / "samples"
+    symphron_samples.main(["--home", str(home), "--out", str(out)])
+    rows = [json.loads(line) for line in (out / "demo.jsonl").read_text().splitlines()]
+    assert len(rows) == 4 and rows[3]["origin_class"] == "control_reply"
+    assert rows[0]["kind"] is None
+    assert "demo: 4 messages (1 control replies)" in capsys.readouterr().out
+    symphron_samples.main(["--selftest"])
+    with pytest.raises(SystemExit, match="no words ledger"):
+        symphron_samples.main(["--home", str(tmp_path), "--out", str(out)])
+
+
+def test_eval_set_labels_messages_from_record_quotes(home, transcripts, tmp_path, capsys):
+    labeled = tmp_path / "labeled.jsonl"
+    labeled.write_text(
+        json.dumps({"sha256": "a1", "text": "x", "label_level": "constraint"})
+        + "\n"
+        + json.dumps({"sha256": "a1", "text": "x", "label_level": "constraint"})
+        + "\n\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "eval.jsonl"
+    eval_set.main(
+        [
+            "--labeled",
+            str(labeled),
+            "--out",
+            str(out),
+            "--home",
+            str(home),
+            "--transcripts",
+            str(transcripts),
+            "--shapes",
+            "plain,quote",
+        ]
+    )
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [r["sha256"] for r in rows] == ["a1", "a2"]
+    added = rows[1]
+    assert added["label_level"] == "task" and added["item"] == "T-2" and added["shape"] == "quote"
+    assert added["context"]["previous_agent_message"] == "[问] 现在提交？"
+    assert "1 new" in capsys.readouterr().out
+    eval_set.main(["--check"])
+    with pytest.raises(SystemExit):
+        eval_set.main(["--out", str(out)])
+
+
+def test_eval_set_boundary_refuses_empty_and_unknown(capsys):
+    with pytest.raises(SystemExit, match="no rows"):
+        eval_set.boundary([], 1)
+    with pytest.raises(SystemExit, match="no words of its own"):
+        eval_set.boundary([{"sha256": "abcdefgh", "text": "<!-- attach -->\n> q\n\n "}], 0)
+    with pytest.raises(SystemExit, match="level 'x'"):
+        eval_set.boundary([{"sha256": "abcdefgh", "text": "y", "label_level": "x"}], 0)
+
+
+def test_eval_set_size_limit_and_missing_context(home, tmp_path):
+    labeled = tmp_path / "labeled.jsonl"
+    labeled.write_text("", encoding="utf-8")
+    out = tmp_path / "eval.jsonl"
+    eval_set.main(
+        [
+            "--labeled",
+            str(labeled),
+            "--out",
+            str(out),
+            "--home",
+            str(home),
+            "--transcripts",
+            str(tmp_path / "none"),
+            "--size",
+            "1",
+        ]
+    )
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert len(rows) == 1 and rows[0]["context"] is None
+
+
+def test_project_items_full_and_retrieved(home, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(project_items, "CONFIG", home / "config.toml")
+    source = tmp_path / "rows.jsonl"
+    source.write_text(
+        json.dumps({"sha256": "a1", "record": "demo", "text": "接口改坏了吗", "item": "C-1"})
+        + "\n"
+        + json.dumps({"sha256": "a2", "record": "demo", "text": "提交改动"})
+        + "\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "projections.jsonl"
+    project_items.main([str(source), str(out)])
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [i["id"] for i in rows[0]["items"]] == ["T-2"]
+    assert [i["id"] for i in rows[1]["items"]] == ["C-1", "T-2"]
+    assert rows[1]["items"][0]["words"] == "「别把接口改坏，先问我」"
+    project_items.main([str(source), str(out), "--retrieve", "1"])
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [i["id"] for i in rows[1]["items"]] == ["T-2"]
+    project_items.main([str(source), str(out), "--check"])
+    assert "check: 2 rows" in capsys.readouterr().out
+    lonely = tmp_path / "lonely.jsonl"
+    lonely.write_text(json.dumps({"sha256": "zz", "record": "demo", "text": "无关"}) + "\n")
+    with pytest.raises(SystemExit, match="rows without items"):
+        project_items.main([str(lonely), str(out), "--retrieve", "1", "--check"])
+    other = tmp_path / "other.jsonl"
+    other.write_text(json.dumps({"sha256": "a9", "record": "nope", "text": "x"}) + "\n")
+    with pytest.raises(SystemExit, match="no body declared"):
+        project_items.main([str(other), str(out)])
+
+
+def test_render_cards_splits_proposals(home, tmp_path, capsys):
+    out = tmp_path / "cards.md"
+    html = tmp_path / "cards.html"
+    render_cards.main(["--home", str(home), "--out", str(out), "--html", str(html)])
+    text = out.read_text(encoding="utf-8")
+    assert "卡片 2 张，判不了 1 条，不记（unrelated）1 条。" in text
+    assert "- 指向：C-1" in text and "deadline reached" in text
+    page = html.read_text(encoding="utf-8")
+    assert "__CARDS__" not in page and '"m1|"' in page
+    render_cards.main(["--home", str(home), "--out", str(out)])
+    assert "cards 2, abstained 1, unrelated 1" in capsys.readouterr().out
+    assert render_cards.local_time(None) == ""
+    assert render_cards.entries(tmp_path / "absent.jsonl") == []

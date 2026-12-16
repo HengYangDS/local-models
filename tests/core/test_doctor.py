@@ -1,0 +1,123 @@
+import io
+import json
+import subprocess
+import sys
+
+from local_models.core import catalog, doctor, pins
+
+
+class Response(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+
+def make(tmp_path, runtimes, consumers="", models=None):
+    (tmp_path / "weights").mkdir()
+    (tmp_path / "runtimes.toml").write_text(runtimes, encoding="utf-8")
+    (tmp_path / "models.toml").write_text(
+        models
+        or '[q]\nid = "q:1"\nruntime = "ollama"\nsource = "s"\n'
+        '[r]\nid = "r:1"\nruntime = "ollama"\nsource = "s"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "capabilities.toml").write_text(
+        '[text-generation]\neffect = "e"\nstatus = "chosen"\nchosen = ["q"]\n', encoding="utf-8"
+    )
+    (tmp_path / "consumers.toml").write_text(consumers, encoding="utf-8")
+    return catalog.load(tmp_path)
+
+
+SERVER = '[ollama]\nkind = "server"\nlocation = "http://h"\nversion = "0.40.22"\nshared = true\n'
+
+
+def opener(version):
+    def open_(url, timeout):
+        if version is None:
+            raise OSError("refused")
+        return Response(json.dumps({"version": version}).encode())
+
+    return open_
+
+
+def test_server_version_and_reachability(tmp_path):
+    c = make(tmp_path, SERVER)
+    assert doctor.runtimes(c, opener("0.40.22")) == []
+    assert "declared 0.40.22, found 0.41.0" in doctor.runtimes(c, opener("0.41.0"))[0]
+    assert "not reachable" in doctor.runtimes(c, opener(None))[0]
+
+
+def test_interpreter_presence_and_package_version(tmp_path):
+    runtimes = SERVER + (
+        f'[py]\nkind = "interpreter"\nlocation = "{sys.executable}"\n'
+        'version = "0.0.1"\npackage = "pytest"\n'
+        '[gone]\nkind = "command"\nlocation = "/no/such/tool"\n'
+        f'[plain]\nkind = "command"\nlocation = "{sys.executable}"\n'
+    )
+    c = make(tmp_path, runtimes)
+    found = doctor.runtimes(c, opener("0.40.22"))
+    assert any(line.startswith("runtimes.gone: /no/such/tool does not exist") for line in found)
+    assert not any(line.startswith("runtimes.plain") for line in found)
+    real = doctor._package_version(sys.executable, "pytest")
+    assert real and f"runtimes.py: declared 0.0.1, found {real}" in found
+
+
+def test_package_version_of_a_missing_package():
+    assert doctor._package_version(sys.executable, "no-such-package-x") == ""
+
+
+def test_consumer_pins_and_conflicting_settings(tmp_path):
+    consumers = (
+        '[a]\nuses = ["text-generation"]\n'
+        'pins = [{ file = "fa", key = "model", capability = "text-generation",'
+        ' strip = "ollama/" }]\n'
+        'settings = [{ file = "fa", key = "keep", runtime = "ollama", setting = "keep_alive" }]\n'
+        "[b]\nuses = []\n"
+        'pins = [{ file = "fb", key = "model", capability = "text-generation" }]\n'
+        'settings = [{ file = "fb", key = "keep", runtime = "ollama", setting = "keep_alive" }]\n'
+        "[c]\nuses = []\n"
+        'pins = [{ file = "fc", key = "model", capability = "text-generation" }]\n'
+    )
+    c = make(tmp_path, SERVER, consumers)
+    values = {
+        ("fa", "model"): "ollama/q:1",
+        ("fa", "keep"): "15m",
+        ("fb", "model"): "r:1",
+        ("fb", "keep"): "30m",
+    }
+
+    def read(file, key):
+        if (file, key) not in values:
+            raise pins.Unreadable(f"{file}: missing")
+        return values[(file, key)]
+
+    found = doctor.consumers(c, read)
+    assert any("consumers.b" in line and "pins 'r:1'" in line for line in found)
+    assert any("consumers.c" in line and "missing" in line for line in found)
+    assert any("different keep_alive: a='15m', b='30m'" in line for line in found)
+
+
+def test_one_consumer_sending_two_values_is_a_conflict(tmp_path):
+    consumers = (
+        "[a]\nuses = []\nsettings = [\n"
+        '  { file = "f", key = "one", runtime = "ollama", setting = "keep_alive" },\n'
+        '  { file = "f", key = "two", runtime = "ollama", setting = "keep_alive" },\n]\n'
+    )
+    c = make(tmp_path, SERVER, consumers)
+    found = doctor.consumers(c, lambda file, key: {"one": "5m", "two": "60s"}[key])
+    assert found == ["runtimes.ollama: callers send different keep_alive: a='5m', a='60s'"]
+    assert not any("consumers.a" in line for line in found)
+
+
+def test_weight_records(tmp_path):
+    c = make(tmp_path, SERVER)
+    record = tmp_path / "weights" / "pkg.tsv"
+    record.write_text(f"pkg/w\t1\t{'0' * 64}\n", encoding="utf-8")
+    c = catalog.load(tmp_path)
+    assert doctor.weight_records(c, tmp_path) == ["weights.pkg: missing pkg/w"]
+
+
+def test_subprocess_is_the_default_runner():
+    assert doctor._package_version.__defaults__[0] is subprocess.run
