@@ -106,12 +106,16 @@ docs/
   reference/consumers.md        projects that may need a model but run none yet
   research/<capability>/<yyyy-mm-dd>-<topic>.md   dated measurements and surveys
   research/workstation/<yyyy-mm-dd>-retrospective.md   the daily retrospectives
-  guides/                       how to run on this host: host admission, shared runtimes, measuring
-  architecture/                 the layering and the shared-runtime model
-  decisions/                    dr-NNNN records
+  guides/                       running on this host (constraints, tickets, methods), weights
+  decisions/                    dr-NNNN records; DR-0001 records this layout
   plans/                        dated plans
   governance/                   evidence rules
 ```
+
+`docs/architecture/` is not created: the layering is this design and DR-0001, and a page there
+joins when the shared-runtime model needs more than the running guide says. A capability that has
+only a catalog entry (untested or omitted) has no reference page; its reason in the catalog is the
+whole record.
 
 The capability names are kebab-case on disk and snake_case as Python packages, the one
 transformation a language requires. No page restates the catalog or the command: `catalog/` is read

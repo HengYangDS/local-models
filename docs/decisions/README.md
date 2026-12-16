@@ -1,0 +1,13 @@
+---
+subject: docs:decisions
+role: index
+state: canonical
+relations: {}
+---
+
+# Decisions
+
+Decisions about this repository itself, one record each. Choices of model are not decisions here:
+they are declared in `catalog/` and explained on the [capability pages](../reference/capabilities/README.md).
+
+- [DR-0001: The capability is the repository's one organizing axis](dr-0001-capability-layout.md)

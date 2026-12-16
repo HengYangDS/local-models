@@ -37,19 +37,19 @@
 
 ## 4. Catalog
 
-- [ ] 4.1 Write `catalog/` from `docs/coverage.md`, `docs/consumers.md` and `docs/models.md`, with the
+- [x] 4.1 Write `catalog/` from `docs/coverage.md`, `docs/consumers.md` and `docs/models.md`, with the
       weight records as `catalog/weights/<package>.tsv`; done when `local-models doctor` runs on this
       host and every difference it reports is explained in the capability's reference page.
-- [ ] 4.2 Run `local-models verify` on the six recorded packages; done when all six pass.
+- [x] 4.2 Run `local-models verify` on the six recorded packages; done when all six pass.
 
 ## 5. Documentation
 
-- [ ] 5.1 Write `docs/reference/capabilities/<capability>.md` for each capability, in English, from
+- [x] 5.1 Write `docs/reference/capabilities/<capability>.md` for each capability, in English, from
       the current conclusion pages; done when each cites catalog keys and evidence paths only.
-- [ ] 5.2 Move the dated records, initiatives, plans and retrospectives to `research/`, `plans/`,
+- [x] 5.2 Move the dated records, initiatives, plans and retrospectives to `research/`, `plans/`,
       `decisions/` and `governance/`, translated, with ASCII names and front matter; done when
       `ethos status` reports no `authored_name` or `front_matter` gap.
-- [ ] 5.3 Rewrite `README.md`, `AGENTS.md`, `docs/README.md` and the guides in English for the new
+- [x] 5.3 Rewrite `README.md`, `AGENTS.md`, `docs/README.md` and the guides in English for the new
       layout; done when `prettier --check --prose-wrap preserve` passes and no link is broken.
 
 ## 6. Verification

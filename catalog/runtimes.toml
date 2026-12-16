@@ -13,7 +13,8 @@ shared = true
 [mlx-audio]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/mlx-audio/bin/python"
-version = "0.6.11"
+# Upgraded from 0.6.11 on 2026-12-17; the speech numbers in research were measured on earlier releases.
+version = "0.6.12"
 package = "mlx-audio"
 
 [mlx-vlm]

@@ -1,15 +1,27 @@
-# 文档怎么读
+---
+subject: docs:root
+role: index
+state: canonical
+relations: {}
+---
 
-这个仓库回答一个问题：**每个任务用哪个本地模型、证据够不够、由谁在跑。** 文档按用途分七处，各有唯一的职责：
+# Documentation
 
-| 位置                 | 是什么                                                                                          | 什么时候读                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `coverage.md`        | 当前状态的唯一结论页：14 类已覆盖、6 组装了没测、9 类没有、三个检索组件钉在哪、其他在用的调用方 | 要决定用哪个模型，或要确认某个能力是否可信           |
-| `consumers.md`       | 15 个纳管项目各要什么、哪些不该接模型                                                           | 某个项目要接模型，或要判断一个需求是不是「能力缺口」 |
-| `running.md`         | 每个能力怎么启动、五条硬约束、测量方法、本机没有的、许可                                        | 第一次跑，或换一台机器                               |
-| `models.md`          | 自管权重的逐文件 sha256 与核对命令                                                              | 升级、重下、怀疑权重坏了                             |
-| `records/`           | 带日期的测量与调研原文。**历史记录，不以现状为准**                                              | 查一个数字是怎么来的、当时的限定是什么               |
-| `initiatives/`       | 在飞的两件：symphron 判断层（主驱动）、OCR 管线（封存，不加功能）                               | 接手这两件之前                                       |
-| `planning/` `retro/` | 项目级规划、每日本地复盘                                                                        | 定方向、查某天做了什么决定                           |
+This repository answers one question for this host: **which local model does each job, how good
+is the evidence, and who runs it.** The declared facts (capabilities, models, runtimes,
+consumers, weight records) are in `catalog/`; these pages explain them and keep the record of how
+they were reached. Documents are organised by their role, and below that by capability.
 
-改文档的顺序：事实先落到 `coverage.md` 或 `models.md`；带日期的细节追加到 `records/`；不要在两处写同一个当前状态。`docs/` 面向读者用中文，按信、达、雅写；改完跑 `prettier --check --prose-wrap preserve docs`。
+| Where                                                       | What it holds                                                                               | Read it when                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [reference/capabilities/](reference/capabilities/README.md) | One page per capability: the model to use, the numbers behind it, how to run it, the limits | You choose a model or need to know whether a capability holds up |
+| [reference/consumers.md](reference/consumers.md)            | The governed projects and what each needs from a local model                                | A project wants a model, or a need looks like a capability gap   |
+| [guides/](guides/README.md)                                 | Running on this host and keeping the weights verified                                       | Before the first run, or on another machine                      |
+| [governance/evidence.md](governance/evidence.md)            | What a number must rest on                                                                  | Before you measure or report                                     |
+| [decisions/](decisions/README.md)                           | Decisions about the repository itself                                                       | You want to know why it is laid out this way                     |
+| [research/](research/README.md)                             | Dated measurements and surveys, by capability, and the daily retrospectives                 | You need how a number was obtained and what qualified it         |
+| [plans/](plans/README.md)                                   | Dated plans                                                                                 | You pick up the OCR pipeline or the overall roadmap              |
+
+Current state lives in one place: the catalog and the reference pages. Research pages and
+retrospectives are dated records; they are not updated when the state changes, so read them for
+how a conclusion was reached, not for what holds today.

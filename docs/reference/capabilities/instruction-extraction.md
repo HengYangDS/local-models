@@ -1,0 +1,48 @@
+---
+subject: local-models:reference:capability:instruction-extraction
+role: reference
+state: canonical
+relations:
+  derives_from: ../../../catalog/capabilities.toml
+  informed_by:
+    - ../../research/instruction-extraction/2026-12-14-judge-sidecar.md
+    - ../../research/instruction-extraction/2026-12-14-proposal-contract-and-replays.md
+---
+
+# Instruction extraction
+
+Judge whether a person's message is a lasting instruction, a decision, a task or none, and draft its reading. Status in the catalog: `chosen`; chosen `qwen3-8-27b`; alternatives `qwen4-35b-a3b`. The catalog entry is `[instruction-extraction]` in [capabilities.toml](../../../catalog/capabilities.toml), and each model's source, revision and licence is its entry in [models.toml](../../../catalog/models.toml).
+
+## Conclusion
+
+The sidecar `src/local_models/capabilities/instruction_extraction/judge.py` judges whether a
+person's message is a lasting instruction, a decision, a task or none, and drafts its
+reading; symphron runs it by file path with the system's Python and uses its answer as a
+proposal a person accepts or rejects. Since 2026-12-16 it uses `qwen3-8-27b`, the model
+Hindsight keeps loaded, so both share one runner.
+
+## Measured on this host
+
+- 225 labelled messages with `qwen3-8-27b`: level agreement 0.516 (0.565 with
+  `qwen4-35b-a3b`), no false confirmation, no harmful misrecord, 99.6% within the 8-second
+  deadline.
+- 100 real messages the owner had reviewed, replayed: 45 of the 46 accepted cards came out,
+  40 at the same level, all within 8 seconds.
+- Evidence: `build/evidence/symphron-samples/`, `build/evidence/symphron-live-trial-qwen38/`.
+
+## Run it
+
+`local-models eval instruction-extraction` lists the steps: `samples`, `eval-set`,
+`project`, `judge` (ticket), `score`, `proposals`, `cards`, `live-replay` (ticket).
+
+## Limits and unproved
+
+Real use has been replayed on 100 messages only; acceptance on the first 100 real
+proposals is not done. Every caller of the shared Ollama runner sets `keep_alive`, and the
+last request wins; the values differ today (`local-models doctor` reports them), and
+settling them is the owner's decision.
+
+## Research
+
+- [2026-12-14-judge-sidecar](../../research/instruction-extraction/2026-12-14-judge-sidecar.md)
+- [2026-12-14-proposal-contract-and-replays](../../research/instruction-extraction/2026-12-14-proposal-contract-and-replays.md)
