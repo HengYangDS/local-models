@@ -51,6 +51,8 @@ import resource
 import sys
 import time
 
+import asr_zh  # the clip lists, normaliser and edit counter
+import asr_zh_numbers  # the numeral fold
 import numpy as np
 from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_audio, load_model
@@ -65,9 +67,6 @@ ESC = evidence("audio") + "/env/ESC-50-master"
 CASIA = evidence("audio") + "/emotion-zh/casia/CASIA"
 CROWD = evidence("asr-zh") + "/noise/demand"
 OUT = evidence("asr-zh") + "/noise"
-
-import asr_zh  # noqa: E402  the clip lists, normaliser and edit counter
-import asr_zh_numbers  # noqa: E402  the numeral fold
 
 # Classes a microphone actually picks up, so "street" is not one birdsong clip on repeat.
 STREET_CLASSES = [

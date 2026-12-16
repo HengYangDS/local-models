@@ -18,7 +18,7 @@ import glob
 import json
 import sys
 
-import asr_zh  # noqa: E402
+import asr_zh
 
 from local_models.core.paths import evidence
 
