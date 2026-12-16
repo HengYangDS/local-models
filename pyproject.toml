@@ -6,7 +6,6 @@ build-backend = "hatchling.build"
 name = "local-models"
 dynamic = ["version"]
 description = "Which local model does each job on this workstation, how good the evidence is, who depends on it, and how to run it here."
-license = "MIT"
 requires-python = ">=3.14,<3.15"
 dependencies = []
 
