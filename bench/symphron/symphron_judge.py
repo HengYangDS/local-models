@@ -108,7 +108,10 @@ restates the item in the person's own language and keeps its conditions. A quest
 a requirement (\"changelog 正文中不写版本就好了吧？\") is kept at the level of that requirement. If a
 context is given, it is the agent's last turn before the message: use it to resolve what a short
 reply refers to (\"按照你建议的方式\", \"1 升到 1.2.3\") and write the reading from what was chosen.
-Without context, a reply that only points at a proposal or an option is ambiguous. A message that
+Without context, a reply that only points at a proposal or an option is ambiguous. When the
+context quotes a proposal or a card, approving it, picking one of its options or telling the agent
+to go ahead is a decision, and the reading says what was chosen; an approval of a quoted proposal
+is not a nudge. A message that
 begins with a nudge but also names a target, a deliverable or a report request is kept."""
 
 
