@@ -30,11 +30,14 @@ DEFAULT_URL = "http://127.0.0.1:11434/api/chat"
 # Ollama reloads a runner when a request's options differ from the loaded one, whatever the reason:
 # 25.9 s for a request that omitted draft_num_predict against 1.9 s for one that matched (measured
 # 2026-12-16 11:02, same prompt, runner already loaded). Hindsight's own calls send
-# draft_num_predict 4 at num_ctx 32768, so the warm-up and the judged calls send exactly that.
+# draft_num_predict 4 (its launchd extra body) and num_batch 512 (hard-coded in hindsight_api's
+# Ollama provider) at num_ctx 32768; without num_batch the runner started with -b 1024 and the two
+# callers reloaded it in turn (Ollama log, 2026-12-16 13:45 and 13:49, "runner options changed").
+# So the warm-up and the judged calls send exactly that set.
 # The context is far wider than this sidecar needs (the longest prompt here, with a previous agent
 # message clipped to 4000 characters, is about 6k tokens); it is set to match, not for the length.
 NUM_CTX = 32768
-DRAFT = {"draft_num_predict": 4}
+RUNNER_OPTIONS = {"draft_num_predict": 4, "num_batch": 512}
 THINK = False
 # The symphron delivery hook allows 15 seconds and keeps 5 for finishing the turn, so this sidecar
 # gets about 10; 8 leaves room for process start and the answer's write-back. A call that has not
@@ -224,7 +227,7 @@ def start_load(url, model):
     load is not abandoned when this sidecar exits; its output goes nowhere, so the hook's pipes close."""
     base = url.rsplit("/api/", 1)[0]
     body = json.dumps({"model": model, "keep_alive": KEEP_ALIVE, "think": THINK,
-                       "options": {"num_ctx": NUM_CTX, **DRAFT}})
+                       "options": {"num_ctx": NUM_CTX, **RUNNER_OPTIONS}})
     code = (
         "import sys, urllib.request; urllib.request.urlopen(urllib.request.Request(sys.argv[1], "
         "data=sys.argv[2].encode(), headers={'Content-Type': 'application/json'}), "
@@ -509,7 +512,7 @@ def selftest():
     assert out["kind"] == "ambiguous" and "loading it" in out["abstain_reason"], out
 
     # The warm-up and the judged calls must send the same options, or Ollama reloads the runner
-    # between them; that is the whole reason NUM_CTX and DRAFT match Hindsight's own calls.
+    # between them; that is the whole reason NUM_CTX and RUNNER_OPTIONS match Hindsight's own calls.
     sent = []
     real_popen = subprocess.Popen
     subprocess.Popen = lambda argv, **kw: sent.append(json.loads(argv[5]))
@@ -518,7 +521,7 @@ def selftest():
     finally:
         subprocess.Popen = real_popen
     assert sent == [{"model": "m", "keep_alive": KEEP_ALIVE, "think": THINK,
-                     "options": {"num_ctx": NUM_CTX, **DRAFT}}], sent
+                     "options": {"num_ctx": NUM_CTX, **RUNNER_OPTIONS}}], sent
 
     print("selftest ok")
 
@@ -545,7 +548,7 @@ def main():
     def ask(system, user):
         ready(args.url, args.model)
         return ask_ollama(system, user, args.url, args.model, timeout=args.timeout, keep_alive=KEEP_ALIVE,
-                          think=THINK, extra=DRAFT)
+                          think=THINK, extra=RUNNER_OPTIONS)
 
     result = decide(payload, ask=ask)
     print(json.dumps(result, ensure_ascii=False))
