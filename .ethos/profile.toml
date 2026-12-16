@@ -1,0 +1,6 @@
+profile_id = "local-models"
+
+[openspec]
+material_paths = [
+  "**",
+]
