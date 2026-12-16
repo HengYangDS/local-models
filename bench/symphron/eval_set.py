@@ -131,9 +131,9 @@ def shape_of(text):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--labeled", required=True, help="existing labeled rows to keep")
+    parser.add_argument("--labeled", help="existing labeled rows to keep")
     parser.add_argument("--size", type=int, default=225, help="distinct messages wanted")
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out")
     parser.add_argument("--shapes", default="plain", help="plain, quote, or plain,quote")
     parser.add_argument("--home", default=str(Path("~/.config/symphron").expanduser()))
     parser.add_argument("--transcripts", default=str(Path("~/.claude/projects").expanduser()))
@@ -148,6 +148,9 @@ def main():
         assert ws(split_quote("<!-- attach -->\n> a card, two lines\n> second line\n\n升")[0]) == "升"
         print("ok")
         return
+
+    if not args.labeled or not args.out:
+        parser.error("--labeled and --out are required unless --check")
 
     shapes = set(args.shapes.split(","))
     home = Path(args.home)
