@@ -99,3 +99,11 @@ def test_module_entry_point(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["local-models", "verify", "x"])
     monkeypatch.setattr(catalog, "load", lambda: catalog.Catalog({}, {}, {}, {}, {}))
     assert cli.main() == 2
+
+
+def test_eval_without_names_lists_what_can_be_run(fake_capability):
+    code, text = run(["eval"])
+    assert code == 0 and "demo" in text and "in process" in text and "this python" in text
+    assert "ticket" in text and "light" in text
+    code, text = run(["eval", "demo"])
+    assert code == 0 and len(text.splitlines()) == 3

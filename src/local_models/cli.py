@@ -7,6 +7,7 @@ import shlex
 import subprocess
 import sys
 import urllib.request
+from types import ModuleType
 
 from local_models import capabilities
 from local_models.core import catalog, doctor, evaluations, paths, weights
@@ -35,7 +36,7 @@ def _verify(args, out) -> int:
     return 1 if found else 0
 
 
-def capability_modules() -> dict[str, object]:
+def capability_modules() -> dict[str, ModuleType]:
     """Every capability package that declares evaluations, by its catalog name."""
     found = {}
     for info in pkgutil.iter_modules(capabilities.__path__):
@@ -65,6 +66,21 @@ def _eval(args, out, run=subprocess.run) -> int:
     return run([*command, *args.rest], check=False).returncode
 
 
+def _list(capability: str | None, out) -> int:
+    """Each declared evaluation: where it runs, and whether it needs a host ticket."""
+    names = [capability] if capability else sorted(capability_modules())
+    for name in names:
+        for evaluation, entry in evaluations_of(name).items():
+            where = (
+                entry.runtime or "this python"
+                if isinstance(entry, evaluations.Script)
+                else "in process"
+            )
+            ticket = "ticket" if entry.heavy else "light"
+            print(f"{name:22} {evaluation:16} {where:16} {ticket}", file=out)
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="local-models", description=__doc__)
     verbs = p.add_subparsers(dest="verb", required=True)
@@ -73,8 +89,8 @@ def parser() -> argparse.ArgumentParser:
     v = verbs.add_parser("verify", help="recompute one weights package's sizes and hashes")
     v.add_argument("package")
     e = verbs.add_parser("eval", help="run one evaluation of one capability")
-    e.add_argument("capability", choices=sorted(capability_modules()))
-    e.add_argument("evaluation")
+    e.add_argument("capability", nargs="?", choices=sorted(capability_modules()))
+    e.add_argument("evaluation", nargs="?", help="omit it, or both, to list what can be run")
     e.add_argument("rest", nargs=argparse.REMAINDER, help="the evaluation's own options")
     return p
 
@@ -83,6 +99,8 @@ def main(argv=None, out=None) -> int:
     out = out or sys.stdout
     args = parser().parse_args(argv)
     try:
+        if args.verb == "eval" and not args.evaluation:
+            return _list(args.capability, out)
         if args.verb == "eval":
             declared = evaluations_of(args.capability)
             if args.evaluation not in declared:
