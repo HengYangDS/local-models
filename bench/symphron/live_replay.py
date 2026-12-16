@@ -28,6 +28,9 @@ src = os.environ.get("SYMPHRON_SRC")
 if src:
     sys.path.insert(0, src)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # the sidecar, a sibling, under -I
+from symphron_judge import DEFAULT_MODEL, DEFAULT_URL, NotReady, ready  # noqa: E402
+
 # imported after SYMPHRON_SRC is on the path, so a worktree's code can be replayed
 from symphron.delivery import judge  # noqa: E402
 from symphron.extraction import Message  # noqa: E402
@@ -46,6 +49,25 @@ JUDGE_TABLE = (
     '\n[judge]\ncommand = "{python}"\n'
     'args = ["{sidecar}", "--timeout", "{timeout}"]\ntimeout_seconds = {timeout}\n'
 )
+
+
+# The sidecar abstains while its model is not loaded, by design, and the night job unloads that
+# model whenever its slice yields to a waiting ticket, this replay's own included (2026-12-16 13:48:
+# the first three messages abstained 3 s before the warm-up finished). A replay measures the
+# judgment, so before each message it waits for the model and records how long it waited.
+LOAD_WAIT = 180
+
+
+def wait_loaded():
+    start = time.monotonic()
+    while True:
+        try:
+            ready(DEFAULT_URL, DEFAULT_MODEL)
+            return round(time.monotonic() - start, 2)
+        except NotReady as why:
+            if time.monotonic() - start > LOAD_WAIT:
+                raise SystemExit(f"model not loaded after {LOAD_WAIT} s: {why}") from None
+        time.sleep(3)
 
 
 def entries(path):
@@ -217,6 +239,7 @@ def main():
         message = message_of(entry)
         ledger = home / "records" / record["name"] / "proposals.jsonl"
         before = len(entries(ledger))
+        waited = wait_loaded()
         begin = time.monotonic()
         judge.propose(
             home,
@@ -245,6 +268,7 @@ def main():
                         "kind": answer.get("kind"),
                         "abstain_reason": answer.get("abstain_reason"),
                         "seconds": took,
+                        "waited_for_model": waited,
                     },
                     ensure_ascii=False,
                 )
