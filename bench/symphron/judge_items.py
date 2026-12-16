@@ -11,10 +11,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling imports under -I
-from symphron_judge import ask_ollama, decide
+from symphron_judge import DEFAULT_MODEL, ask_ollama, decide
 
 URL = "http://127.0.0.1:11434/api/chat"
-MODEL = "qwen4:35b-a3b-q4_K_M"
 
 
 def main():
@@ -24,7 +23,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--num-ctx", type=int, default=20480)
-    ap.add_argument("--model", default=MODEL, help="another model on the same Ollama, e.g. qwen3.8:27b-q4_K_M")
+    ap.add_argument("--model", default=DEFAULT_MODEL, help="another model on the same Ollama, e.g. qwen4:35b-a3b-q4_K_M")
     ap.add_argument("--no-think", action="store_true", help="send think=false, as Hindsight's own calls do")
     ap.add_argument("--draft-num-predict", type=int,
                     help="match Hindsight's own calls; a different value makes Ollama reload the runner")
