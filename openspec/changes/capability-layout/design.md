@@ -236,7 +236,8 @@ Ruff runs at line length 100 with `E,F,B,I,UP`, matching the proof's static gate
 and for `core/paths.py` and `core/fixtures.py`, so the formatter keeps syntax that older runtimes
 parse (at py314 it rewrites `except (A, B):` to the 3.14-only `except A, B:`). Coverage starts with
 a floor of 80 percent over product code; the scripts are omitted from it, as the gate omits
-tooling.
+tooling. `.ethos/profile.toml` declares the proof's two code gates, `static` and `behavior`, with
+ETHOS's own providers, which read these three carriers; the proof has no other code gate.
 
 ## Risks / Trade-offs
 
