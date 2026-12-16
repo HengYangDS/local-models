@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "local-models"
+dynamic = ["version"]
+description = "Which local model does each job on this workstation, how good the evidence is, who depends on it, and how to run it here."
+license = "MIT"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[project.scripts]
+local-models = "local_models.cli:main"
+
+# ETHOS's proof reads a JUnit report, an events log and a coverage report; pytest and its two plugins
+# write them. Tooling only: the package itself depends on the standard library alone.
+[dependency-groups]
+dev = ["pytest>=9.2", "pytest-cov>=7.1", "pytest-reportlog>=1.0.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/local_models"]
+
+# The version is written once, in VERSION.
+[tool.hatch.version]
+path = "VERSION"
+pattern = "^(?P<version>\\S+)$"
