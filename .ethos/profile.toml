@@ -22,7 +22,7 @@ static-analysis = "static"
 [[proof.gates]]
 id = "static"
 kind = "lint"
-providers = ["ethos.adapters.gates.code_quality:static_report"]
+providers = ["provider.code-static"]
 asset_classes = ["python-code"]
 dimensions = ["static-analysis"]
 evidence_class = "proof"
@@ -31,7 +31,7 @@ trust_bearing = true
 [[proof.gates]]
 id = "behavior"
 kind = "test"
-providers = ["ethos.adapters.gates.python_quality:behavior_report"]
+providers = ["provider.python-behavior"]
 asset_classes = ["python-code", "tests"]
 dimensions = ["behavior", "coverage"]
 evidence_class = "proof"
