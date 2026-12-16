@@ -20,12 +20,22 @@ import sys
 import urllib.error
 import urllib.request
 
-DEFAULT_MODEL = "qwen4:35b-a3b-q4_K_M"
+# qwen3.8 is the model Hindsight keeps loaded (its launchd config sets it for generation, self
+# review and consolidation), so the sidecar shares that runner instead of competing with it. On the
+# 225 labelled samples it kept every gate the owner set for the switch (2026-12-16): false
+# acceptance 0, harmful misrecord 0 by the split labels, 99.6% of calls inside the 8 s budget
+# (p50 2.94 s, p90 6.44 s, one over); level agreement 0.516 against qwen4's 0.565.
+DEFAULT_MODEL = "qwen3.8:27b-q4_K_M"
 DEFAULT_URL = "http://127.0.0.1:11434/api/chat"
-# Ollama otherwise allocates the model's default context (262144 for qwen4:35b-a3b, 44.6 GiB resident
-# on 2026-12-14); the longest prompt here, with a previous agent message clipped to 4000 characters, is
-# about 6k tokens.
-NUM_CTX = 8192
+# Ollama reloads a runner when a request's options differ from the loaded one, whatever the reason:
+# 25.9 s for a request that omitted draft_num_predict against 1.9 s for one that matched (measured
+# 2026-12-16 11:02, same prompt, runner already loaded). Hindsight's own calls send
+# draft_num_predict 4 at num_ctx 32768, so the warm-up and the judged calls send exactly that.
+# The context is far wider than this sidecar needs (the longest prompt here, with a previous agent
+# message clipped to 4000 characters, is about 6k tokens); it is set to match, not for the length.
+NUM_CTX = 32768
+DRAFT = {"draft_num_predict": 4}
+THINK = False
 # The symphron delivery hook allows 15 seconds and keeps 5 for finishing the turn, so this sidecar
 # gets about 10; 8 leaves room for process start and the answer's write-back. A call that has not
 # answered by then returns an abstain instead of holding the hook open.
@@ -213,7 +223,8 @@ def start_load(url, model):
     """Load the model in a process of its own, with the context and keep-alive the calls use, so the
     load is not abandoned when this sidecar exits; its output goes nowhere, so the hook's pipes close."""
     base = url.rsplit("/api/", 1)[0]
-    body = json.dumps({"model": model, "keep_alive": KEEP_ALIVE, "options": {"num_ctx": NUM_CTX}})
+    body = json.dumps({"model": model, "keep_alive": KEEP_ALIVE, "think": THINK,
+                       "options": {"num_ctx": NUM_CTX, **DRAFT}})
     code = (
         "import sys, urllib.request; urllib.request.urlopen(urllib.request.Request(sys.argv[1], "
         "data=sys.argv[2].encode(), headers={'Content-Type': 'application/json'}), "
@@ -497,6 +508,18 @@ def selftest():
     out = decide({"message": {"text": "加一条"}, "record": record}, ask=not_ready)
     assert out["kind"] == "ambiguous" and "loading it" in out["abstain_reason"], out
 
+    # The warm-up and the judged calls must send the same options, or Ollama reloads the runner
+    # between them; that is the whole reason NUM_CTX and DRAFT match Hindsight's own calls.
+    sent = []
+    real_popen = subprocess.Popen
+    subprocess.Popen = lambda argv, **kw: sent.append(json.loads(argv[5]))
+    try:
+        start_load("http://x/api/chat", "m")
+    finally:
+        subprocess.Popen = real_popen
+    assert sent == [{"model": "m", "keep_alive": KEEP_ALIVE, "think": THINK,
+                     "options": {"num_ctx": NUM_CTX, **DRAFT}}], sent
+
     print("selftest ok")
 
 
@@ -521,7 +544,8 @@ def main():
         return
     def ask(system, user):
         ready(args.url, args.model)
-        return ask_ollama(system, user, args.url, args.model, timeout=args.timeout, keep_alive=KEEP_ALIVE)
+        return ask_ollama(system, user, args.url, args.model, timeout=args.timeout, keep_alive=KEEP_ALIVE,
+                          think=THINK, extra=DRAFT)
 
     result = decide(payload, ask=ask)
     print(json.dumps(result, ensure_ascii=False))
