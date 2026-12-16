@@ -7,6 +7,13 @@ RUNTIMES = """
 kind = "server"
 location = "http://127.0.0.1:11434"
 shared = true
+[uvx]
+kind = "interpreter"
+location = "/opt/homebrew/bin/uvx"
+args = ["--from", "p", "python"]
+[venv]
+kind = "interpreter"
+location = "build/py"
 """
 MODELS = """
 [qwen]
@@ -55,6 +62,9 @@ def test_a_consistent_catalog_loads(tmp_path):
     assert c.consumers["hindsight"].pins == (catalog.Pin("~/x.plist", "MODEL", "text-generation"),)
     assert c.consumers["hindsight"].settings[0].setting == "keep_alive"
     assert c.runtimes["ollama"].shared
+    uvx = c.runtimes["uvx"]
+    assert uvx.python() == ["/opt/homebrew/bin/uvx", "--from", "p", "python"]
+    assert c.runtimes["venv"].path() == catalog.REPO / "build" / "py"
     with pytest.raises(catalog.Invalid, match="no capability"):
         c.capability("missing")
 

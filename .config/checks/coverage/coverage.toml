@@ -4,6 +4,9 @@
 branch = true
 source = ["src/local_models"]
 data_file = "build/runtime/work/coverage/.coverage"
+# Measurement scripts run in their runtimes' own interpreters; the suite checks them statically, and
+# ETHOS exempts them from behavior coverage as tooling (.gitattributes).
+omit = ["src/local_models/capabilities/*/scripts/*"]
 
 [tool.coverage.report]
 fail_under = 80

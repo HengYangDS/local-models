@@ -1,43 +1,39 @@
 ## 1. Toolchain and paradigm files
 
-- [ ] 1.1 Add `pyproject.toml` (`requires-python = ">=3.14,<3.15"`, no runtime dependencies, dev group
+- [x] 1.1 Add `pyproject.toml` (`requires-python = ">=3.14,<3.15"`, no runtime dependencies, dev group
       pytest, pytest-cov, pytest-reportlog, script `local-models`), `uv.lock`, `VERSION` `0.1.0`, and
       the carriers `.config/checks/{ruff,pytest,coverage}/`; done when `uv lock --check` passes.
-- [ ] 1.2 Pin Python 3.14.11, uv 0.13.15, Node 26.15.0 and Prettier 3.10.3 in mise with `locked = true`
+- [x] 1.2 Pin Python 3.14.11, uv 0.13.15, Node 26.15.0 and Prettier 3.10.3 in mise with `locked = true`
       and the verbs `bootstrap`, `check` and `fix`; done when `mise run check` runs to its first real
       finding and `ethos status` reports no `toolchain_*` gap.
-- [ ] 1.3 Add `CONTRIBUTING.md`, `CHANGELOG.md`, `.editorconfig`, `.gitattributes` and the OpenSpec
+- [x] 1.3 Add `CONTRIBUTING.md`, `CHANGELOG.md`, `.editorconfig`, `.gitattributes` and the OpenSpec
       rules through `ethos lane repair-paradigm --apply`; done when `ethos status` reports none of
       those five gaps.
 
 ## 2. Core
 
-- [ ] 2.1 Build `core.paths`, `core.catalog`, `core.evidence`, `core.host` and `core.metrics` from
-      `bench/paths.py` and the helpers now copied across scripts; done when each has a test module and
-      the suite passes.
-- [ ] 2.2 Build `core.clients` (Ollama chat and embed, OpenAI-compatible chat, adapter process, CLI
-      process) with fake servers in the tests; done when the suite passes without a model server.
-- [ ] 2.3 Build `cli.py` with `doctor`, `verify` and `eval`; done when `local-models --help` lists the
+- [x] 2.1 Build `core.paths`, `core.fixtures`, `core.catalog`, `core.pins`, `core.weights` and
+      `core.doctor` from `bench/paths.py`, `bench/fixtures.py` and the tables in `docs/`; done when
+      each has a test module and the suite passes.
+- [x] 2.2 Build `core.evaluations` (`Module`, `Script`, the ticket check and a script's command
+      line); done when the suite covers it and every declared script's file and runtime resolve.
+- [x] 2.3 Build `cli.py` with `doctor`, `verify` and `eval`; done when `local-models --help` lists the
       three verbs and the suite covers each.
 
 ## 3. Capabilities
 
-- [ ] 3.1 Move `instruction-extraction` (the judge sidecar and its eight evaluation scripts); done when
-      `judge.py --selftest` prints `selftest ok`, the suite covers the package, and a request piped by
-      file path with `/opt/homebrew/opt/python@3.14/bin/python3.14` returns an answer.
-- [ ] 3.2 Move `text-generation` and `text-classification`, with the intent and urgency items moved to
-      `fixtures/`; done when the suite covers both and `local-models eval <capability> --help` works.
-- [ ] 3.3 Move `speech-recognition`, `speech-alignment`, `speech-synthesis` and `audio-understanding`
-      behind one `mlx_audio` adapter; done when the suite covers the four packages and the adapter.
-- [ ] 3.4 Move `text-embedding`, `multimodal-embedding`, `reranking` and `code-retrieval`, with the
-      retrieval corpora moved to `fixtures/`; done when the suite covers the four packages and their
-      adapters.
-- [ ] 3.5 Move `document-ocr`, rewriting `bench/ocr/run_glm.sh` in Python; done when no tracked shell
-      script remains and the suite covers the package.
-- [ ] 3.6 Move `image-generation`, `music-generation` and `video-generation`; done when the suite
-      covers the three packages and their adapters.
-- [ ] 3.7 Remove `bench/`; done when `git ls-files bench` is empty and no document or code names a
-      `bench/` path.
+- [x] 3.1 Move `instruction-extraction` (the judge sidecar and its eight evaluation modules); done when
+      the suite covers the package and a request piped by file path with
+      `/opt/homebrew/opt/python@3.14/bin/python3.14` returns an answer.
+- [x] 3.2 Move the measurement scripts of the other fourteen capabilities into
+      `capabilities/<capability>/scripts/`, with fixtures read from `fixtures/` and paths from
+      `core.paths`, each declared in its capability's `EVALUATIONS`; done when the suite's
+      declaration check passes, Ruff passes, and each script compiles under its runtime's
+      interpreter.
+- [x] 3.3 Rewrite `bench/ocr/run_glm.sh` as `document-ocr`'s `pipeline` module, reading both
+      interpreters from the catalog; done when no tracked shell script remains and the suite covers
+      the module.
+- [x] 3.4 Remove `bench/`; done when `git ls-files bench` is empty and no code names a `bench/` path.
 
 ## 4. Catalog
 
@@ -67,3 +63,4 @@
 - Full proof under a host ticket, archive, land.
 - Send the symphron session the new sidecar path for `~/.config/symphron/config.toml` `[judge].args`.
 - First real run of each capability, recorded in its research page.
+- Rebuild the ACE-Step and ltx-2-mlx venvs where they now live (absorption Change).

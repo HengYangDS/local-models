@@ -35,7 +35,7 @@ from local_models.capabilities.instruction_extraction.judge import (
     load_request,
     ready,
 )
-from local_models.core.evidence import read_jsonl
+from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
 
 
 class Symphron:
@@ -231,10 +231,12 @@ def main(argv=None):
     home = day / "home"
     rows = persons(options.home, today)
     if options.same_as:
-        wanted = {json.loads(line)["message_id"] for line in options.same_as.open() if line.strip()}
+        wanted = {row["message_id"] for row in read_jsonl(options.same_as)}
         rows = [pair for pair in rows if pair[1]["message_id"] in wanted]
-        if len(rows) != len(wanted):
-            raise SystemExit(f"--same-as names {len(wanted)} messages, {len(rows)} found")
+        # A ledger may hold one message twice, so distinct ids are compared, not rows.
+        found = {pair[1]["message_id"] for pair in rows}
+        if found != wanted:
+            raise SystemExit(f"--same-as names {len(wanted)} messages, {len(found)} found")
     else:
         rows = rows[: options.limit]
     if not rows:

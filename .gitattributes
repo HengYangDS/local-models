@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Measurement scripts, kept as they produced their evidence (design D5).
+src/local_models/capabilities/*/scripts/** ethos-role=tooling

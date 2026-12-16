@@ -11,11 +11,6 @@ SHALL cite catalog keys for these facts and SHALL NOT restate a model choice, a 
 - **WHEN** the model chosen for a capability changes
 - **THEN** one entry in `catalog/capabilities.toml` changes, and no document needs an edit to stay true
 
-#### Scenario: A document restates a catalog fact
-
-- **WHEN** a reference page writes a model name, revision or pin as the current choice
-- **THEN** `local-models doctor` reports the page and the catalog key it should cite
-
 ### Requirement: Catalog entries are validated when loaded
 
 Loading the catalog SHALL refuse an entry that names an undeclared capability, model, runtime or

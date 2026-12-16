@@ -60,12 +60,12 @@ def test_interpreter_presence_and_package_version(tmp_path):
     found = doctor.runtimes(c, opener("0.40.22"))
     assert any(line.startswith("runtimes.gone: /no/such/tool does not exist") for line in found)
     assert not any(line.startswith("runtimes.plain") for line in found)
-    real = doctor._package_version(sys.executable, "pytest")
+    real = doctor._package_version([sys.executable], "pytest")
     assert real and f"runtimes.py: declared 0.0.1, found {real}" in found
 
 
 def test_package_version_of_a_missing_package():
-    assert doctor._package_version(sys.executable, "no-such-package-x") == ""
+    assert doctor._package_version([sys.executable], "no-such-package-x") == ""
 
 
 def test_consumer_pins_and_conflicting_settings(tmp_path):

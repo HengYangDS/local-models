@@ -24,22 +24,26 @@ facts it rests on were read on 2026-12-16 and 2026-12-17:
 
 - One axis. A reader who knows the capability finds its conclusion, its research, its code and its
   catalog entry by that one name.
-- Deep modules. The core offers a few functions with simple signatures. Evaluation code asks for "an
-  embedding from model X" or "a chat answer" and does not know whether the model is served by Ollama,
-  by an MLX server or by a child process.
-- Every authored Python file in the package is exercised by the suite, without loading a model.
+- Deep modules. The core offers a few functions with simple signatures, and the command is the one
+  way to run anything: it knows which interpreter each evaluation needs, so no script or document
+  has to say it.
+- Every product module is exercised by the suite, and every measurement script is checked by it,
+  without loading a model.
 - English throughout, for docs, code, comments and output. Chinese stays only where it is data: corpora,
   prompts and labels whose language is under test, and the owner's verbatim words quoted in dated
   research.
 
 **Non-Goals:**
 
-- No re-run of any evaluation and no new numbers. Moved scripts are proved by their tests and their
-  `--help`, not by a model run. Re-running a number is the next Change that needs it.
+- No re-run of any evaluation and no new numbers. Moved scripts are proved by the suite's static
+  check and by compiling each with its runtime's interpreter, not by a model run. Re-running a number
+  is the next Change that needs it.
 - No move of weights or evidence under `build/`. The absorption Change renames
   `build/evidence/*/weights` to `build/runtime/models/` with its own checks.
 - No absorption of `local-ai-evals` and no change to `agentic-workstation-notes`.
 - No new runtime dependency in the package. It stays standard library only, like symphron.
+- No rewrite of measurement logic. A script changes only where it must to move: its paths, its
+  fixtures, its comments, its formatting and its lint.
 
 ## Decisions
 
@@ -90,11 +94,11 @@ catalog/                        declared facts, TOML, one file per kind
   runtimes.toml                 runtime -> how it is reached: interpreter path or server URL
   consumers.toml                consumer -> capabilities used, where the pin lives, who may unload
   weights/<package>.tsv         per-file size and sha256 of the weights this repository downloads
-fixtures/<capability>/          evaluation inputs that are data, not code
+fixtures/<name>.json            shared evaluation corpora, by name, read by several capabilities
 src/local_models/
-  core/                         paths, catalog, evidence, host, metrics, clients
-  capabilities/<capability>/    one package per capability: its evaluations and helpers
-  adapters/<runtime>.py         the only files that import a model library (see D5)
+  core/                         paths, fixtures, catalog, pins, doctor, weights, host, evaluations
+  capabilities/<capability>/    one package per capability; __init__ declares its evaluations
+    scripts/                    measurement scripts, each run in its runtime's interpreter (D5)
   cli.py                        local-models doctor | verify | eval
 tests/                          one test module per core module and per capability
 docs/
@@ -125,58 +129,58 @@ two sources of one fact.
 
 ### D4. A small core behind few functions
 
-`core` exposes:
+`core` holds only what has a caller in this Change:
 
-- `paths`: `REPO`, `BUILD`, `evidence(name)`, `models(name)`, `tool_cache(name)`, and the environment
-  overrides, as `bench/paths.py` does now.
-- `catalog`: `load()` returning validated, frozen records, and `capability(name)`.
-- `evidence`: `writer(capability, run)` that refuses to write an empty truth set, a zero denominator
-  or a NaN, and stamps start and end events. This makes the repository's existing evidence rule a
-  function instead of a convention.
-- `host`: the two memory readings of host admission rule 9 and `peak_rss(pid)`.
-- `metrics`: edit distance and CER, recall@k, MRR and NDCG, and percentiles, now copied across
-  scripts.
-- `clients`: `ollama.chat`, `ollama.embed`, `openai_compatible.chat` and `runtime.call(name, argv)`.
-  The last starts a command in a runtime's own interpreter, given by `catalog/runtimes.toml`, and
-  reads JSON lines back.
+- `paths`: `REPO`, `BUILD`, `EVIDENCE`, `LOOSE`, `evidence(name)`, `tool_cache(name)` and
+  `scripts(capability)`, as `bench/paths.py` did; `evidence` and `tool_cache` return strings, as the
+  scripts use them.
+- `fixtures`: `load(name)` for the JSON inputs under `fixtures/`.
+- `catalog`: `load()` returning validated, frozen records; a runtime knows the command that starts
+  its Python.
+- `pins`: read the value at a consumer's declared file and key (plist, JSON, TOML, Python).
+- `doctor` and `weights`: the read-only comparisons behind `doctor` and `verify`.
+- `evaluations`: the two kinds of evaluation a capability declares (an in-process `Module` and a
+  `Script`), whether this process runs inside a host ticket, and the command line of a script.
 
-### D5. Model libraries are reached through adapters across a process boundary
+`paths` and `fixtures` are also imported by measurement scripts running in older interpreters, so
+those two stay parseable by Python 3.11 (see D5). An evidence writer, metric helpers and model
+clients were drafted and then left out: no evaluation in this Change calls them (D5).
 
-The package runs on 3.14 and its suite loads no model, while the model libraries live in interpreters
-from 3.11 to 3.14 that this repository does not own. Code that imports such a library must run in
-that library's interpreter. If evaluation code did that directly, every package module it imports
-would have to parse on 3.11, and the 3.14 range would hold only on paper.
+### D5. Measurement scripts stay as they ran, and run in their runtime's interpreter
 
-So the code has two layers with one boundary between them:
+The package runs on 3.14 and its suite loads no model. 21 of the measurement scripts import a model
+library directly (`mlx_audio`, `mlx_vlm`, `mflux`, `laya_apple`, `acestep`, `semble`, `torch`), and
+those libraries live in interpreters from 3.11 to 3.14 that this repository does not own.
 
-- Capability code (`capabilities/<capability>/`) runs on 3.14. It loads fixtures, asks for model
-  output through `core.clients`, scores with `core.metrics` and writes through `core.evidence`. It
-  never imports a model library. The suite covers it with fake clients.
-- Adapters (`adapters/<runtime>.py`) are the only files that import a model library. Each is a
-  self-contained script, run by file path in its runtime's interpreter, that reads JSON-line requests
-  on standard input and writes JSON-line results. It imports only the standard library and its
-  runtime, and is formatted for Python 3.11 so that every runtime parses it. `core.clients.adapter`
-  starts it with the interpreter that `catalog/runtimes.toml` names and keeps it alive for the run, so
-  a model loads once.
+Each script is also the record of how its numbers were produced: the evidence under `build/` came
+from that code. Rewriting a script without running it again would leave numbers whose producing code
+no longer exists, and running all of them again is GPU work for days, not part of a layout change.
 
-One adapter serves every capability that uses its runtime: `mlx_audio` covers recognition,
-alignment, synthesis and audio understanding. Runtime names therefore appear in two places only, the
-runtimes catalog and the adapters directory; capability code names a model and an operation.
+So the code has two kinds, told apart by place:
 
-Where a runtime already has a stable command or HTTP interface, the client uses it and no adapter is
-written: Ollama's API, `mlx_vlm.server`'s OpenAI-compatible endpoint, `laya-apple predict`, the
-`ltx-2-mlx` command and `glmocr parse`.
+- Product code: `core`, the command, each capability's `__init__.py`, the judge sidecar a consumer
+  runs, and the evaluation logic that calls no model. The suite exercises all of it.
+- Measurement scripts: each capability's `scripts/`. A script keeps its logic; this Change changes
+  only its paths, its imports of fixtures, its comments and its lint. `.gitattributes` marks
+  `src/local_models/capabilities/*/scripts/**` as `ethos-role=tooling`, ETHOS's own way to exempt
+  tooling from behavior coverage while keeping static analysis; ETHOS marks its `tools/**` the same
+  way. A script imports only the standard library, its runtime's library, its sibling scripts and
+  `local_models.core.paths` and `local_models.core.fixtures`, which therefore stay 3.11-parseable;
+  `.config/checks/ruff/ruff.toml` formats all of these at py311.
 
-The suite covers each adapter by running it under the test interpreter with a stub of its runtime
-library first on `sys.path`. That proves the request handling and the shape of the answers, not the
-library; the library is proved by the first real run.
+`local-models eval <capability> <evaluation>` runs a script with the interpreter that
+`catalog/runtimes.toml` names for it, so which Python runs what is declared once instead of in each
+script's docstring.
 
-Alternatives considered. Lazy imports inside functions keep a module importable, but the module then
-runs in the runtime's interpreter and drags the package's syntax floor down to 3.11. Declaring the
-model-calling scripts as `tooling` exempts them from behavior coverage, but they would still have to
-copy the scoring and evidence helpers, because they cannot import the package on an older Python.
-Adding the libraries as package dependencies would pull torch and MLX into the suite and bind the
-package to one runtime's Python.
+Where an extension joins: when a capability is measured again, its script can move behind a process
+boundary (an adapter in the runtime's interpreter exchanging JSON lines with 3.14 capability code
+that scores and writes evidence), drop the helpers it copies, and gain tests. That is built per
+capability when it is re-run, not here.
+
+Alternatives considered. Rewriting every script behind such adapters now changes 5,000 lines that
+nobody can run in this Change, and the suite would only prove the stubs. Lazy imports inside package
+modules would put 3.11 constraints on the whole package. Adding the libraries as package dependencies
+would pull torch and MLX into the suite and bind the package to one runtime's Python.
 
 ### D6. One command, three verbs
 
@@ -186,8 +190,9 @@ package to one runtime's Python.
   anything differs.
 - `local-models verify <package>`: recomputes the per-file sizes and hashes of one weights package
   against `catalog/weights/<package>.tsv`. This replaces the shell block in `docs/models.md`.
-- `local-models eval <capability> [<evaluation>] [options]`: runs one evaluation. Heavy evaluations
-  refuse to start unless `ETHOS_HOST_TICKET` is set, so the command cannot bypass host admission.
+- `local-models eval <capability> <evaluation> [options]`: runs one evaluation, in process or as a
+  script in its runtime's interpreter. A heavy evaluation refuses to start outside a host ticket
+  (ETHOS sets `ETHOS_HOST_ADMISSION` in a ticket's child), so the command cannot bypass admission.
 
 The current per-script arguments remain, as each evaluation's options.
 
@@ -201,10 +206,11 @@ the old file is not kept as a forwarding copy.
 
 ### D8. Language
 
-Docs, code, comments, CLI output and commit messages are English. Data in Chinese moves from code to
-`fixtures/` as UTF-8 JSON, so the code holds none. Chinese stays in fixtures, in prompts and labels
-whose language is the measured property, in the sidecar's agreement phrases that symphron sends, and
-in quotations of the owner's words inside dated research. Translating the docs keeps every fact,
+Docs, code, comments, CLI output and commit messages are English. The shared corpora move from
+`bench/fixtures.py` to `fixtures/` as UTF-8 JSON. Chinese stays where it is data: in fixtures, in a
+script's own prompts, inputs and labels whose language is the measured property (they are part of
+the record, D5), in the sidecar's prompt and the agreement phrases symphron sends, in commands quoted
+as they were run, and in quotations of the owner's words inside dated research. Translating the docs keeps every fact,
 qualification, date and evidence path; a reviewer who has not seen the Chinese compares the two.
 
 ### D9. Toolchain
@@ -220,23 +226,31 @@ uv 0.13.15, Node 26.15.0 and Prettier 3.10.3 (npm), with `locked = true`. Verbs:
   `mise lock`
 
 Ruff runs at line length 100 with `E,F,B,I,UP`, matching the proof's static gate, from
-`.config/checks/ruff/ruff.toml`; that file sets `per-file-target-version` to py311 for `adapters/`, so
-the formatter keeps syntax that older runtimes parse (at py314 it rewrites `except (A, B):` to the
-3.14-only `except A, B:`). Coverage starts with a floor of 80 percent.
+`.config/checks/ruff/ruff.toml`; that file sets `per-file-target-version` to py311 for the scripts
+and for `core/paths.py` and `core/fixtures.py`, so the formatter keeps syntax that older runtimes
+parse (at py314 it rewrites `except (A, B):` to the 3.14-only `except A, B:`). Coverage starts with
+a floor of 80 percent over product code; the scripts are omitted from it, as the gate omits
+tooling.
 
 ## Risks / Trade-offs
 
-- [Rewriting 7,760 lines without running a model can break an evaluation in a way no stub sees] →
-  Each capability keeps one smoke option that runs a single case with a real model. That run is
-  heavy, takes a ticket, and is not part of this Change's proof; the first real run of each
+- [A moved script can break in a way no static check sees, such as a path it builds at run time] →
+  The suite checks each script's file, runtime, Python 3.11 syntax and package imports, and each
+  script is compiled with its runtime's interpreter once before landing. The first real run of each
   capability after landing is its acceptance, recorded in its research page.
+- [Scripts keep duplicated helpers and no tests] → Accepted for this Change, because changing them
+  without running them would leave numbers whose producing code no longer exists. D5 names where the
+  shared evidence writer and clients join when a capability is measured again.
 - [The sidecar path change leaves symphron abstaining until its config changes] → The symphron
   session gets the change the moment this lands. The cost is proposals missed in that window, not
   wrong ones.
 - [Translation loses a qualification] → The independent review compares each translated page with
   its source.
-- [The ACE-Step and ltx-2-mlx venvs have broken entry points] → Workers call `python -m`, which does
-  not depend on a shebang. Rebuilding those venvs belongs to the absorption Change.
+- [The ACE-Step and ltx-2-mlx venvs were built under `~/qwen4-bench` and moved] → Their console
+  scripts' shebangs name the old path, and ltx-2-mlx's editable install no longer resolves, so
+  `video-generation gen` cannot start its command until that venv is rebuilt. The command runs each
+  interpreter directly, which works for ACE-Step. Rebuilding both venvs belongs to the absorption
+  Change.
 - [One Change touches every file] → It lands as one Change, but commits go by layer (toolchain, core,
   each capability, docs), each passing `mise run check`, so a review can read them in order.
 

@@ -18,13 +18,14 @@ paradigm repair in one Change moves each file once.
 - A root `catalog/` holds the declared facts: capabilities, models, runtimes, consumers and the
   per-file identity of the weights this repository downloads. It replaces the current-state tables of
   `docs/coverage.md`, `docs/consumers.md` and `docs/models.md`.
-- A package `src/local_models/` replaces `bench/`: a small core (paths, catalog, evidence, host
-  readings, metrics, fixtures, model clients), one directory per capability, and one command,
-  `local-models`, with three verbs: `doctor`, `verify` and `eval`.
+- A package `src/local_models/` replaces `bench/`: a small core (paths, fixtures, catalog, pins,
+  host checks, evaluations), one directory per capability holding its declared evaluations and its
+  measurement scripts as they ran, and one command, `local-models`, with three verbs: `doctor`,
+  `verify` and `eval`.
 - **BREAKING** The judge sidecar moves from `bench/symphron/symphron_judge.py` to its capability,
   `src/local_models/capabilities/instruction_extraction/judge.py`. symphron's configuration names the
   new path when this Change lands.
-- Evaluation inputs that are data, such as the Chinese corpora, move out of code into `fixtures/`.
+- The shared evaluation corpora in `bench/fixtures.py` move out of code into `fixtures/`.
 - Documentation moves to ETHOS's seven role homes, with research grouped by capability, and is
   written in English. Dated records keep their dates and facts.
 - Paradigm repair: `CONTRIBUTING.md`, `VERSION`, `CHANGELOG.md`, `.editorconfig`, `.gitattributes`,
@@ -38,7 +39,8 @@ paradigm repair in one Change moves each file once.
 
 - `catalog`: the declared facts and the rules every entry satisfies.
 - `host-check`: the read-only `doctor` and `verify` verbs that compare this host with the catalog.
-- `evaluation-evidence`: what an evaluation must assert before it writes evidence.
+- `evaluations`: how a capability declares its evaluations, where each runs, and the host-admission
+  guard.
 - `judge-sidecar`: the command contract symphron calls for one judgement.
 
 ### Modified Capabilities
@@ -54,5 +56,5 @@ None; the repository has no specifications yet.
   returns its own abstention, which is its designed failure.
 - `agentic-workstation-notes`: its `local-models.md` and `models.md` will link here after the
   absorption Change; this Change does not touch them.
-- Python: the package and its suite run on 3.14. Evaluations that import a model runtime's own
-  library run in that runtime's interpreter, which may be older; see the design.
+- Python: the package and its suite run on 3.14. Measurement scripts that import a model runtime's
+  own library run in that runtime's interpreter, which may be older; see the design.

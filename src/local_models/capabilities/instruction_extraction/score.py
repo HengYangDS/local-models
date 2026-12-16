@@ -20,10 +20,11 @@ Usage: score.py labeled.jsonl judged.jsonl [--by level|items|safety] [--split FI
 """
 
 import argparse
-import json
 import statistics
 import sys
 from collections import Counter
+
+from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
 
 LEVELS = ("goal", "constraint", "decision", "task", "question")
 STANDING = ("goal", "constraint")
@@ -117,11 +118,6 @@ def failed_call(row):
     return (row.get("abstain_reason") or "").startswith("model call failed")
 
 
-def load(path):
-    with open(path) as handle:
-        return [json.loads(line) for line in handle if line.strip()]
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("labeled", help="the rows the judge read: sha256, label_level, record, set")
@@ -133,11 +129,11 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    rows = {r["sha256"]: r for r in load(args.labeled)}
-    judged = load(args.judged)
+    rows = {r["sha256"]: r for r in read_jsonl(args.labeled)}
+    judged = read_jsonl(args.judged)
 
     if args.by == "safety":
-        split = {r["sha256"]: r for r in load(args.split)} if args.split else None
+        split = {r["sha256"]: r for r in read_jsonl(args.split)} if args.split else None
         safety(rows, judged, split)
         return
 

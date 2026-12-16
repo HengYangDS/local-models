@@ -3,11 +3,13 @@
 import argparse
 import importlib
 import pkgutil
+import shlex
+import subprocess
 import sys
 import urllib.request
 
 from local_models import capabilities
-from local_models.core import catalog, doctor, host, weights
+from local_models.core import catalog, doctor, evaluations, paths, weights
 
 
 def _doctor(args, out) -> int:
@@ -33,8 +35,8 @@ def _verify(args, out) -> int:
     return 1 if found else 0
 
 
-def evaluations() -> dict[str, object]:
-    """Every capability package that offers evaluations, by its catalog name."""
+def capability_modules() -> dict[str, object]:
+    """Every capability package that declares evaluations, by its catalog name."""
     found = {}
     for info in pkgutil.iter_modules(capabilities.__path__):
         module = importlib.import_module(f"{capabilities.__name__}.{info.name}")
@@ -43,18 +45,24 @@ def evaluations() -> dict[str, object]:
     return found
 
 
-def _eval(args, out) -> int:
-    module = evaluations()[args.capability]
-    entry = module.EVALUATIONS[args.evaluation]
-    if getattr(entry, "HEAVY", False) and not host.in_ticket():
+def evaluations_of(capability: str) -> dict:
+    return capability_modules()[capability].EVALUATIONS
+
+
+def _eval(args, out, run=subprocess.run) -> int:
+    entry = evaluations_of(args.capability)[args.evaluation]
+    if entry.heavy and not evaluations.in_ticket():
+        command = shlex.join(["local-models", "eval", args.capability, args.evaluation, *args.rest])
         print(
-            f"{args.capability} {args.evaluation} keeps the GPU busy and runs only inside a host "
-            "ticket: ethos host run --wait 14400 --root <repository> -- local-models eval "
-            f"{args.capability} {args.evaluation} ...",
+            f"{args.capability} {args.evaluation} is heavy and runs only inside a host ticket:\n"
+            f"  ethos host run --wait 14400 --root {paths.REPO} -- {command}",
             file=out,
         )
         return 3
-    return entry.main(args.rest)
+    if isinstance(entry, evaluations.Module):
+        return entry.module.main(args.rest) or 0
+    command = evaluations.command(entry, args.capability, catalog.load())
+    return run([*command, *args.rest], check=False).returncode
 
 
 def parser() -> argparse.ArgumentParser:
@@ -65,8 +73,7 @@ def parser() -> argparse.ArgumentParser:
     v = verbs.add_parser("verify", help="recompute one weights package's sizes and hashes")
     v.add_argument("package")
     e = verbs.add_parser("eval", help="run one evaluation of one capability")
-    table = evaluations()
-    e.add_argument("capability", choices=sorted(table))
+    e.add_argument("capability", choices=sorted(capability_modules()))
     e.add_argument("evaluation")
     e.add_argument("rest", nargs=argparse.REMAINDER, help="the evaluation's own options")
     return p
@@ -77,9 +84,9 @@ def main(argv=None, out=None) -> int:
     args = parser().parse_args(argv)
     try:
         if args.verb == "eval":
-            module = evaluations()[args.capability]
-            if args.evaluation not in module.EVALUATIONS:
-                known = ", ".join(sorted(module.EVALUATIONS))
+            declared = evaluations_of(args.capability)
+            if args.evaluation not in declared:
+                known = ", ".join(sorted(declared))
                 print(
                     f"{args.capability} has no evaluation {args.evaluation!r}; known: {known}",
                     file=out,

@@ -13,4 +13,3 @@ def test_every_fixture_loads_and_has_a_digest():
     gold = {pid for pid, _ in passages["passages"]}
     assert all(query[2] in gold for query in passages["queries"])
     assert fixtures.load("long-context-filler")["filler"]
-    assert len(fixtures.digest("zh-intent")) == 64

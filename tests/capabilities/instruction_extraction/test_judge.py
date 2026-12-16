@@ -7,8 +7,6 @@ the module's `_api`, `start_load` and `memory_check` and restores them afterward
 import json
 
 from local_models.capabilities.instruction_extraction import judge
-
-START_LOAD = judge.start_load
 from local_models.capabilities.instruction_extraction.judge import (
     CONTEXT_LIMIT,
     KEEP_ALIVE,
@@ -21,6 +19,8 @@ from local_models.capabilities.instruction_extraction.judge import (
     ready,
     split_quote,
 )
+
+START_LOAD = judge.start_load
 
 
 def test_sidecar_behaviour(monkeypatch):

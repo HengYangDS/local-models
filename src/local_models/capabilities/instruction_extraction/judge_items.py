@@ -18,7 +18,7 @@ from local_models.capabilities.instruction_extraction.judge import (
     ask_ollama,
     decide,
 )
-from local_models.core.evidence import read_jsonl
+from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
 
 URL = "http://127.0.0.1:11434/api/chat"
 
