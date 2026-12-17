@@ -27,7 +27,8 @@ local-models eval [<capability> [<evaluation> [its options]]]
 ```
 
 - `doctor` compares the catalog with this host: runtimes and their versions, the models each
-  consumer pins, the settings callers send to a shared runtime, and the weight records.
+  consumer pins, the files consumers run from this repository, and the settings callers send to a
+  shared runtime; `doctor --deep` also recomputes the weight records.
 - `verify` recomputes the size and SHA-256 of every recorded file of a weights package.
 - `eval` with no names lists every evaluation, where it runs and whether it needs a host
   ticket; with names it runs one. Heavy evaluations refuse to start outside a ticket and print

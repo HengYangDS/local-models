@@ -68,6 +68,23 @@ def test_package_version_of_a_missing_package():
     assert doctor._package_version([sys.executable], "no-such-package-x") == ""
 
 
+def test_metadata_without_its_module_is_absent():
+    # A broken editable install keeps its metadata; the module must also be found.
+    assert doctor._package_version([sys.executable], "pytest", "pytest")
+    assert doctor._package_version([sys.executable], "pytest", "no_such_module_x") == ""
+
+
+def test_an_interpreter_that_hangs_or_cannot_start_is_absent():
+    def hangs(*_, **__):
+        raise subprocess.TimeoutExpired("python", 30)
+
+    def cannot_start(*_, **__):
+        raise PermissionError("not executable")
+
+    assert doctor._package_version(["/py"], "p", run=hangs) == ""
+    assert doctor._package_version(["/py"], "p", run=cannot_start) == ""
+
+
 def test_consumer_pins_and_conflicting_settings(tmp_path):
     consumers = (
         '[a]\nuses = ["text-generation"]\n'
@@ -120,4 +137,26 @@ def test_weight_records(tmp_path):
 
 
 def test_subprocess_is_the_default_runner():
-    assert doctor._package_version.__defaults__[0] is subprocess.run
+    assert doctor._package_version.__defaults__[-1] is subprocess.run
+
+
+def test_a_consumer_run_names_an_existing_copy_of_the_script(tmp_path):
+    script = "src/pkg/judge.py"
+    real = tmp_path / "checkout" / script
+    real.parent.mkdir(parents=True)
+    real.write_text("", encoding="utf-8")
+    consumers = (
+        f'[s]\nuses = []\nruns = [{{ file = "cfg", key = "judge.args", script = "{script}" }}]\n'
+    )
+    c = make(tmp_path, SERVER, consumers)
+
+    def args(value):
+        return lambda file, key: value
+
+    assert doctor.consumers(c, args([str(real)])) == []
+    gone = str(tmp_path / "old" / script)
+    assert doctor.consumers(c, args([gone])) == [
+        f"consumers.s (cfg judge.args): {gone} does not exist"
+    ]
+    moved = ["/repo/bench/symphron/symphron_judge.py"]
+    assert "not this repository's src/pkg/judge.py" in doctor.consumers(c, args(moved))[0]

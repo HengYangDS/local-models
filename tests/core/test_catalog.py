@@ -106,6 +106,13 @@ def test_a_consistent_catalog_loads(tmp_path):
             "declared runtime",
         ),
         ("models.toml", "[qwen\n", "models.toml"),
+        (
+            "consumers.toml",
+            '[c]\nuses = []\nruns = [{ file = "f", key = "k" }]\n',
+            "run 'k' names no script",
+        ),
+        ("runtimes.toml", "stray = 1\n", "runtimes.toml: 'stray' is not a table"),
+        ("capabilities.toml", 'stray = "x"\n', "capabilities.toml: 'stray' is not a table"),
     ],
 )
 def test_inconsistencies_are_named(tmp_path, name, text, message):

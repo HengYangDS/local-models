@@ -6,6 +6,7 @@ of this package beyond the paths and the fixtures, which those interpreters can 
 """
 
 import ast
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -64,15 +65,39 @@ def test_every_script_is_declared_or_imported_by_one():
 def test_each_script_parses_as_python_311_and_imports_only_paths_and_fixtures(path):
     tree = ast.parse(path.read_text(encoding="utf-8"), feature_version=(3, 11))
     for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("local_models"):
+                    assert alias.name in ALLOWED - {"local_models.core"}, (path.name, alias.name)
         if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("local_models"):
             assert node.module in ALLOWED, f"{path.name} imports {node.module}"
             if node.module == "local_models.core":
                 assert {alias.name for alias in node.names} <= {"paths", "fixtures"}
 
 
-@pytest.mark.parametrize(
-    "name", ["__init__.py", "core/__init__.py", "core/paths.py", "core/fixtures.py"]
-)
+IMPORTED_BY_SCRIPTS = ["__init__.py", "core/__init__.py", "core/paths.py", "core/fixtures.py"]
+
+
+@pytest.mark.parametrize("name", IMPORTED_BY_SCRIPTS)
 def test_what_scripts_import_parses_as_python_311(name):
     source = (Path(paths.CAPABILITIES).parent / name).read_text(encoding="utf-8")
     ast.parse(source, feature_version=(3, 11))
+
+
+def test_the_oldest_runtime_compiles_every_script():
+    """`feature_version` misses grammar that only a newer release accepts, such as 3.12 f-strings.
+
+    The oldest declared interpreter compiles them, when it is present on this host.
+    """
+    oldest = catalog.load().runtimes["ltx-2-mlx"].path()  # Python 3.11, the oldest runtime
+    if not oldest.exists():
+        pytest.skip(f"{oldest} is not on this host")
+    package = Path(paths.CAPABILITIES).parent
+    files = [*map(str, SCRIPTS), *(str(package / name) for name in IMPORTED_BY_SCRIPTS)]
+    source = (
+        "import sys\nfor f in sys.argv[1:]: compile(open(f, encoding='utf-8').read(), f, 'exec')"
+    )
+    done = subprocess.run(
+        [str(oldest), "-I", "-c", source, *files], capture_output=True, text=True, timeout=60
+    )
+    assert done.returncode == 0, done.stderr

@@ -1,4 +1,5 @@
 import io
+import shlex
 import sys
 import types
 
@@ -63,7 +64,17 @@ def test_eval_runs_light_and_guards_heavy(monkeypatch, fake_capability):
     assert run(["eval", "demo", "light", "--limit", "3"])[0] == 2
     monkeypatch.setattr(evaluations, "in_ticket", lambda: False)
     code, text = run(["eval", "demo", "heavy", "--x"])
-    assert code == 3 and "ethos host run --wait 14400" in text and "eval demo heavy --x" in text
+    assert code == cli.NEEDS_TICKET == 75 and "ethos host run --wait 14400" in text
+    queued = shlex.split(text.splitlines()[1])
+    assert queued[queued.index("--") + 1 :] == [
+        sys.executable,
+        "-m",
+        "local_models.cli",
+        "eval",
+        "demo",
+        "heavy",
+        "--x",
+    ]
     monkeypatch.setattr(evaluations, "in_ticket", lambda: True)
     assert run(["eval", "demo", "heavy"])[0] == 0
     code, text = run(["eval", "demo", "nope"])

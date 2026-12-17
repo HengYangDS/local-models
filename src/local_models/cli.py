@@ -50,16 +50,23 @@ def evaluations_of(capability: str) -> dict:
     return capability_modules()[capability].EVALUATIONS
 
 
+# A refusal to start outside a ticket; an evaluation's own failures keep their small statuses.
+NEEDS_TICKET = 75  # EX_TEMPFAIL: nothing ran, and the same command succeeds once admitted
+
+
 def _eval(args, out, run=subprocess.run) -> int:
     entry = evaluations_of(args.capability)[args.evaluation]
     if entry.heavy and not evaluations.in_ticket():
-        command = shlex.join(["local-models", "eval", args.capability, args.evaluation, *args.rest])
+        # This interpreter, not the `local-models` script: the script is only on PATH inside the
+        # repository's environment, and a ticket's child does not run there.
+        command = [sys.executable, "-m", "local_models.cli", "eval", args.capability]
+        queue = ["ethos", "host", "run", "--wait", "14400", "--root", str(paths.REPO), "--"]
         print(
             f"{args.capability} {args.evaluation} is heavy and runs only inside a host ticket:\n"
-            f"  ethos host run --wait 14400 --root {paths.REPO} -- {command}",
+            f"  {shlex.join([*queue, *command, args.evaluation, *args.rest])}",
             file=out,
         )
-        return 3
+        return NEEDS_TICKET
     if isinstance(entry, evaluations.Module):
         return entry.module.main(args.rest) or 0
     command = evaluations.command(entry, args.capability, catalog.load())

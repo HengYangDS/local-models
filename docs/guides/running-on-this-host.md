@@ -25,12 +25,13 @@ With no names the command lists every evaluation, the interpreter it runs in (a 
 runtime, this Python, or in process) and whether it needs a ticket. A script runs in its
 runtime's interpreter with `-I`; its options and output are described in the script's own
 docstring, and its output goes under `build/evidence/`. An evaluation marked `ticket` refuses to
-start outside a host ticket and prints the command that queues it (exit 3).
+start outside a host ticket and prints the command that queues it (exit 75).
 
 Direct use, without an evaluation:
 
-- Text, tools, long context: `ollama run qwen4:35b-a3b-q4_K_M`; for the longest contexts,
-  llama.cpp's `llama-server`.
+- Text, tools, long context: `ollama run` with the `id` of the model that
+  `[text-generation]` chooses in `catalog/capabilities.toml`; for the longest contexts, llama.cpp's
+  `llama-server`.
 - Images: Ollama chat with `images`. Native video: `llama-server --video-fps 1 --media-path <dir>`.
 - Speech recognition, alignment, synthesis and audio understanding: the mlx-audio interpreter.
 - Layout parsing with coordinates: `local-models eval document-ocr pipeline`, which starts
@@ -47,8 +48,10 @@ Direct use, without an evaluation:
    2,048 frames from total memory (34 GB for one song) and LTX's VAE budget defaults to half of
    unified memory (64 GB). The evaluations set `ACESTEP_MLX_VAE_CHUNK=512` and
    `LTX2_VAE_DECODE_BUDGET_GB=16` themselves; set them when running either tool directly.
-3. **GPU work takes a host ticket.** The command is
-   `ethos host run --wait 14400 --root <this repository> -- local-models eval ...`. The
+3. **GPU work takes a host ticket.** Run the heavy evaluation once without one: it refuses and
+   prints the exact `ethos host run --wait 14400 --root <this repository> -- ...` command, with
+   the repository's Python in place of `local-models`, which is on `PATH` only inside the
+   repository's environment. The
    `queue-ticket.py` helper in `~/projects/agentic-workstation-notes/libexec/` wraps it with the
    memory readings and the queue times; it needs `ETHOS_ACTOR` set and `ethos` on `PATH`, which
    the repository's mise environment puts there (`mise exec -- ...`). Read the queue file
@@ -57,7 +60,8 @@ Direct use, without an evaluation:
    session that keeps the host admission record. How many tickets a session may hold and which
    steps may share one are the host admission rules, not this page.
 4. **A shared resident model is shared settings.** One Ollama runner serves several callers
-   (since 2026-12-16 the judge sidecar and Hindsight share `qwen3.8:27b-q4_K_M`). Look at all
+   (since 2026-12-16 the judge sidecar and Hindsight share one resident model; their pins are in
+   `catalog/consumers.toml`). Look at all
    callers together:
    - Keep-alive: every request with `keep_alive` resets the runner's keep time, and the last
      caller wins (Ollama 0.40.22, `server/sched.go` lines 551 to 552).

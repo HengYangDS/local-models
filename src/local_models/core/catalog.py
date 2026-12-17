@@ -21,7 +21,7 @@ class Runtime:
     """How a model is reached: a running server, an interpreter holding its library, or a command.
 
     `version` is checked by `doctor`: the server's reported version, or for an interpreter the
-    installed version of `package`.
+    installed version of `package`, counted only when `module`, the import the scripts use, loads.
     """
 
     name: str
@@ -29,6 +29,7 @@ class Runtime:
     location: str  # URL for a server; otherwise a path, "~"-expanded, relative to the repository
     version: str = ""
     package: str = ""
+    module: str = ""
     shared: bool = False
     # For an interpreter started through another program, such as uvx: the arguments after it.
     args: tuple[str, ...] = ()
@@ -57,7 +58,8 @@ class Model:
 
 @dataclass(frozen=True)
 class Capability:
-    """A job a model does. `alternatives` are measured models a consumer may pin instead."""
+    """A job a model does. `alternatives` are other models a consumer may pin; the page says which
+    of them are measured."""
 
     name: str
     effect: str
@@ -72,7 +74,8 @@ class Pin:
     """Where a consumer names a value: a file and a dotted key inside it.
 
     A model pin names the capability it serves; a setting pin names the shared runtime and the
-    setting. `strip` removes a prefix the consumer adds, such as "ollama/".
+    setting; a run names `script`, the repository file the consumer starts by path. `strip`
+    removes a prefix the consumer adds, such as "ollama/".
     """
 
     file: str
@@ -80,6 +83,7 @@ class Pin:
     capability: str = ""
     runtime: str = ""
     setting: str = ""
+    script: str = ""
     strip: str = ""
 
 
@@ -89,6 +93,7 @@ class Consumer:
     uses: tuple[str, ...]
     pins: tuple[Pin, ...] = ()
     settings: tuple[Pin, ...] = ()
+    runs: tuple[Pin, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -109,14 +114,19 @@ STATUSES = ("chosen", "untested", "omitted")
 RUNTIME_KINDS = ("server", "interpreter", "command")
 
 
-def _read(root: Path, name: str) -> dict:
+def _read(root: Path, name: str) -> dict[str, dict]:
+    """The file's top-level tables, one per entry; any other top-level value is refused."""
     path = root / name
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as error:
         raise Invalid(f"{name}: missing") from error
     except tomllib.TOMLDecodeError as error:
         raise Invalid(f"{name}: {error}") from error
+    for key, entry in data.items():
+        if not isinstance(entry, dict):
+            raise Invalid(f"{name}: {key!r} is not a table")
+    return data
 
 
 def _build(cls, file: str, key: str, entry: dict, **extra):
@@ -146,7 +156,7 @@ def load(root: Path = CATALOG) -> Catalog:
         try:
             pins = {
                 name: tuple(Pin(**pin) for pin in entry.pop(name, ()))
-                for name in ("pins", "settings")
+                for name in ("pins", "settings", "runs")
             }
         except TypeError as error:
             raise Invalid(f"consumers.toml: [{key}] {error}") from error
@@ -190,3 +200,6 @@ def _check(catalog: Catalog) -> None:
         for pin in consumer.settings:
             if pin.runtime not in catalog.runtimes or not pin.setting:
                 raise Invalid(f"{where} setting {pin.key!r} needs a declared runtime and a name")
+        for pin in consumer.runs:
+            if not pin.script:
+                raise Invalid(f"{where} run {pin.key!r} names no script")

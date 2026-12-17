@@ -38,8 +38,8 @@ values each declared caller sends, so that a caller that overrides the others is
 ### Requirement: Weight identity is verified file by file
 
 `local-models verify <package>` SHALL recompute the size and SHA-256 of every file recorded for that
-package and SHALL exit 1 naming each file that is missing, extra, or different. `doctor --deep` SHALL
-do the same for every recorded package.
+package and SHALL exit 1 naming each recorded file that is missing or different. A file present
+but not recorded is not reported. `doctor --deep` SHALL do the same for every recorded package.
 
 #### Scenario: A weight file changed on disk
 
