@@ -191,14 +191,18 @@ would pull torch and MLX into the suite and bind the package to one runtime's Py
 ### D6. One command, three verbs
 
 - `local-models doctor [--deep]`: read-only. It compares the host with the catalog: runtimes present
-  at their declared versions, models present, each consumer's pin equal to the chosen model, and the
-  shared-runtime settings each caller sends. `--deep` adds the weight hashes. Exit status 1 when
-  anything differs.
+  at their declared versions with the module their scripts import loadable, each consumer's pin
+  among the capability's chosen and alternative models, each file a consumer runs from this
+  repository by path, and the shared-runtime settings each caller sends. `--deep` adds the weight
+  hashes. Exit status 1 when anything differs.
 - `local-models verify <package>`: recomputes the per-file sizes and hashes of one weights package
   against `catalog/weights/<package>.tsv`. This replaces the shell block in `docs/models.md`.
 - `local-models eval <capability> <evaluation> [options]`: runs one evaluation, in process or as a
   script in its runtime's interpreter. A heavy evaluation refuses to start outside a host ticket
   (ETHOS sets `ETHOS_HOST_ADMISSION` in a ticket's child), so the command cannot bypass admission.
+  The refusal exits 75 (`EX_TEMPFAIL`), apart from any evaluation's own statuses, and prints the
+  queue command with this interpreter and `-m local_models.cli`, because the `local-models` script
+  is on `PATH` only inside the repository's environment.
 
 The current per-script arguments remain, as each evaluation's options.
 
@@ -208,7 +212,8 @@ The current per-script arguments remain, as each evaluation's options.
 JSON request on standard input and one JSON answer on standard output, runnable as a file with the
 standard library only. After this Change lands I send the symphron session the new path and the one
 line to change. Until it changes the line, symphron's judge abstains, which is its designed failure;
-the old file is not kept as a forwarding copy.
+the old file is not kept as a forwarding copy. `catalog/consumers.toml` declares symphron's
+`[judge].args` as a run, so `doctor` reports that window instead of a match.
 
 ### D8. Language
 
@@ -255,7 +260,8 @@ ETHOS's own providers, which read these three carriers; the proof has no other c
   its source.
 - [The ACE-Step and ltx-2-mlx venvs were built under `~/qwen4-bench` and moved] → Their console
   scripts' shebangs name the old path, and ltx-2-mlx's editable install no longer resolves, so
-  `video-generation gen` cannot start its command until that venv is rebuilt. The command runs each
+  `video-generation generate` cannot start its command until that venv is rebuilt; `doctor` reports
+  that runtime as absent until then. The command runs each
   interpreter directly, which works for ACE-Step. Rebuilding both venvs belongs to the absorption
   Change.
 - [One Change touches every file] → It lands as one Change, but commits go by layer (toolchain, core,
@@ -273,6 +279,23 @@ ETHOS's own providers, which read these three carriers; the proof has no other c
 6. Independent review, then the full proof under a ticket, then land and tell the symphron session.
 
 Rollback is the previous accepted head: this Change adds no state outside the repository.
+
+## Independent review (2026-12-17)
+
+A reviewer who had not seen the Change read the whole diff, and a second compared each translated
+page with its source. Each finding is answered in code or here:
+
+- Answered in code and docs: the queue command and the refusal status (D6), `doctor`'s module and
+  run checks (D6, D7), a hung interpreter, a non-table catalog entry, the `verify` spec's extra-file
+  promise, plain imports and a 3.11 compile in the script check, stale usage lines and links, a
+  hard-coded evidence path, guides that restated catalog values, and the reference pages whose
+  numbers or qualifiers drifted from their research pages. Where a number's evidence file was not
+  kept, the page now says it rests on the research page alone.
+- Answered here: `alternatives` are the models a consumer may pin without `doctor` reporting it;
+  not all are measured, and each reference page says which are. One field keeps this one meaning;
+  a separate "pinnable" list would repeat most of it.
+- Five translation slips were corrected; the reviewer found no number, date, version, path or owner
+  quote lost.
 
 ## Open Questions
 
