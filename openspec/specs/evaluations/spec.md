@@ -39,10 +39,46 @@ admission ticket, and SHALL say how to queue one.
 
 The repository's test suite SHALL exercise every product module and check every measurement script
 without loading a model or reaching a model server. A script is checked for its declaration, for
-syntax that its oldest runtime parses, and for importing nothing of this package beyond the paths
-and the fixtures.
+syntax that its oldest runtime parses, and for importing nothing of this package beyond the shared
+core modules.
 
 #### Scenario: The suite runs on a host without models
 
 - **WHEN** the suite runs with no model server running and no weights present
 - **THEN** it passes
+
+### Requirement: A script imports only the shared core modules
+
+A measurement script SHALL import nothing of this package beyond the shared core modules its
+interpreter can load: `local_models.core.paths`, `local_models.core.fixtures`,
+`local_models.core.host` and `local_models.core.catalog`. Each of those modules SHALL parse as
+Python 3.11 and compile in the oldest declared runtime.
+
+#### Scenario: A script imports a module outside the shared core
+
+- **WHEN** a measurement script imports a `local_models` module other than the four shared core
+  modules
+- **THEN** the suite fails naming the script and the module
+
+#### Scenario: The shared core compiles in the oldest runtime
+
+- **WHEN** the oldest declared runtime compiles the four shared core modules
+- **THEN** it accepts every one
+
+### Requirement: A derived report path never equals its input
+
+A measurement script that writes a sibling report derived from a file it read SHALL derive the
+name through `local_models.core.paths.derived`, and `derived` SHALL stop the run, naming the path
+and the pattern, when the replacement leaves the name unchanged.
+
+#### Scenario: The replacement leaves the path unchanged
+
+- **WHEN** `paths.derived` is given a source path whose name does not change under its pattern
+  and replacement
+- **THEN** it exits with a message naming the source and the pattern, and writes nothing
+
+#### Scenario: The replacement names a sibling report
+
+- **WHEN** a script derives `judge-1.json` from `gen-1.json` with the replacement `/gen-` to
+  `/judge-`
+- **THEN** `paths.derived` returns the sibling path `judge-1.json` in the same directory
