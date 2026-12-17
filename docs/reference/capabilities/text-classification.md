@@ -23,8 +23,9 @@ and both Laya checkpoints fail Chinese urgency (46.7% and 50.0%).
 ## Measured on this host
 
 The fixtures are `fixtures/zh-intent.json` and `fixtures/zh-urgency.json`. The Laya runs
-are in `build/evidence/loose/` (`eval-*.json`, `laya_zh_*.out`). The Qwen4 urgency run was
-repeated end to end on 2026-12-14 with the same 29 of 30.
+are in `build/evidence/loose/` (`eval-*.json`, `laya_zh_*.out`). The Qwen4 runs left no file on
+disk; their numbers rest on the 2026-12-09 research page. The urgency run was repeated end to
+end on 2026-12-14 with the same 29 of 30, as the retrospective of that day records.
 
 ## Run it
 

@@ -26,8 +26,8 @@ time. filmkit's longest recording is 166.8 seconds, below that.
 - Real speech (AISHELL-1, LibriSpeech) aligned in ten-sentence pieces: median 70 ms in
   Chinese with none over a second, median 55 ms in English with four sentences early by
   1.6 to 1.7 s at speaker changes.
-- White noise: unchanged down to 10 dB; from 5 dB one sentence at a time jumps, by up
-  to 1.28 s.
+- White noise: down to 10 dB English is unchanged and Chinese errors grow by 30 to 60 ms;
+  from 5 dB one sentence at a time jumps, by up to 1.28 s.
 - Evidence: `build/evidence/align/`.
 
 ## Run it
@@ -39,7 +39,8 @@ time. filmkit's longest recording is 166.8 seconds, below that.
 
 The cause of the collapse is not established (position-encoding overflow is ruled out).
 filmkit's own check does not test that times increase, so a collapsed result would pass it;
-a consumer that relies on the times needs that check.
+this was read from its code, not run against a long recording. A consumer that relies on the
+times needs that check. The measurements used mlx-audio releases before 0.6.12, which this host now has.
 
 ## Research
 

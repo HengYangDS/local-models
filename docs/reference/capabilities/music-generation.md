@@ -15,7 +15,9 @@ Compose a song with sung lyrics from a description. Status in the catalog: `chos
 ## Conclusion
 
 `ace-step-1-5` writes a 2.6 to 4 minute song with sung lyrics in 20 to 35 seconds
-(real-time factor about 0.14). Lyric error, median, 6.1% in Chinese and 4.3% in English.
+(real-time factor about 0.14). Lyric error, median, 6.1% in Chinese and 4.3% in English; this
+adds the song's singing errors to the recogniser's hearing errors, so the lyric accuracy is at
+least this good.
 No consumer uses it: the films are designed without music.
 
 ## Measured on this host

@@ -25,9 +25,9 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
 
 - Short Chinese answer, math, code and image reading all correct; 10 to 97 tokens a second
   after load, 38.3 s cold start; 20.3 GiB resident at an 8,192-token context.
-- Long context: a single needle found at six context sizes from 4.7K to 980K tokens; five
+- Long context: a single needle found at seven context sizes from 4.7K to 980K tokens; five
   positions and ten needles all found at 128K and at 1M. Evidence:
-  `build/evidence/loose/longctx*.out`, `build/evidence/loose/probe.out`, `probe1m.out`.
+  `build/evidence/loose/longctx*.out`, `build/evidence/loose/probe.out`, `build/evidence/loose/probe1m.out`.
 - A 1M-token prompt prefills in 16 to 19 minutes; resident memory rose from 21.8 GiB at 128K
   to 24.6 to 25.0 GiB at 1M.
 

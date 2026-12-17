@@ -23,9 +23,10 @@ Hindsight keeps loaded, so both share one runner.
 
 ## Measured on this host
 
-- 225 labelled messages with `qwen3-8-27b`: level agreement 0.516 (0.565 with
-  `qwen4-35b-a3b`), no false confirmation, no harmful misrecord, 99.6% within the 8-second
-  deadline.
+- 225 labelled messages (186 distinct) with `qwen3-8-27b`: level agreement 96/186 = 0.516
+  (105/186 = 0.565 with `qwen4-35b-a3b`), no false confirmation, and 99.6% within the 8-second
+  deadline. No harmful misrecord either, counted on the split labels, which cover the 39
+  messages the record kept as nothing new.
 - 100 real messages the owner had reviewed, replayed: 45 of the 46 accepted cards came out,
   40 at the same level, all within 8 seconds.
 - Evidence: `build/evidence/symphron-samples/`, `build/evidence/symphron-live-trial-qwen38/`.

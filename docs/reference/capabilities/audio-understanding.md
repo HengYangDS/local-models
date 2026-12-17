@@ -32,7 +32,8 @@ the options first and ask for one word. Evidence: `build/evidence/audio/`.
 
 ## Limits and unproved
 
-Its emotion choice follows the order of the options; one model only was measured.
+Its English emotion choice follows the order of the options; in Chinese it answers 「愤怒」
+("anger") almost every time. One model only was measured. The measurements used mlx-audio releases before 0.6.12, which this host now has.
 
 ## Research
 
