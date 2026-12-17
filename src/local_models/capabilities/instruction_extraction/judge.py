@@ -1,9 +1,10 @@
 """Judge one message for symphron: what it is, and a reading draft.
 
-Reads the interface on standard input and answers on standard output; see
-`docs/initiatives/symphron-判断层.md`. Agreement is matched deterministically against the
-caller's answer lists (symphron's `conventions.toml`), so a confirmation never depends on the
-model; the model is asked only for the kinds that need reading comprehension.
+Reads the interface on standard input and answers on standard output; see "Interface contract" in
+`docs/research/instruction-extraction/2026-12-14-proposal-contract-and-replays.md`. Agreement is
+matched deterministically against the caller's answer lists (symphron's `conventions.toml`), so a
+confirmation never depends on the model; the model is asked only for the kinds that need reading
+comprehension.
 
 Surveyed 2026-12-14: tool-survey "symphron message judge sidecar" found no installed skill or CLI
 for judging a message against a record; the installed symphron command only delivers and stores.

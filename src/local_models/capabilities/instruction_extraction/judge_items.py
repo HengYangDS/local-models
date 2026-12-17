@@ -1,6 +1,6 @@
 """Judge samples with the record projection in the input.
 
-Usage: judge_items.py projections.jsonl eval-levels.jsonl out.jsonl
+Usage: local-models eval instruction-extraction judge projections.jsonl eval-levels.jsonl out.jsonl
        [--limit N] [--num-ctx N] [--model NAME] [--stop-after-slow N] [--check]
 """
 

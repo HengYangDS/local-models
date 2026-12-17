@@ -16,7 +16,8 @@ Surveyed 2026-12-14 (tool-survey "判读结果打分脚本"): no installed skill
 scoring this project's judged rows; the metric definitions live in the initiative's design, so
 the script stays.
 
-Usage: score.py labeled.jsonl judged.jsonl [--by level|items|safety] [--split FILE]
+Usage: local-models eval instruction-extraction score labeled.jsonl judged.jsonl
+       [--by level|items|safety] [--split FILE]
 """
 
 import argparse

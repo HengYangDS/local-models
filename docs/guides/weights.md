@@ -23,8 +23,8 @@ The two records cover different directories, and each is the only record of its 
 - `catalog/weights/<package>.tsv`: one line per file, tab-separated: the path relative to
   `build/`, the size in bytes and the SHA-256.
 
-The six packages are `ltx-2.3-mlx-q8`, `gemma-3-12b-it-4bit` (LTX-2.3's text tower),
-`ltx-2.5-mlx-q8`, `acestep-1.5`, `flux2-klein-4b-q4` and `z-image-turbo-q4`.
+Each file under `catalog/weights/` is one package; its name is the package name that `verify`
+takes.
 
 ## Verify
 

@@ -12,14 +12,16 @@ AskUserQuestion prompts of the last assistant turn before it, clipped to 4000 ch
 clip the sidecar applies. A message whose transcript or previous turn is missing keeps `context`
 null and is counted, not dropped silently.
 
-The size is not arbitrary. The contract in `docs/initiatives/symphron-判断层.md` asks for at least
+The size is not arbitrary. The evaluation protocol in
+`docs/research/instruction-extraction/2026-12-14-proposal-contract-and-replays.md` asks for at least
 225 distinct messages: five points of difference at 80% power under the normal approximation.
 
 Surveyed 2026-12-14 (tool-survey "从记录正文构建带上下文的评测集"): no installed skill, library
 entry or CLI builds this sample; the pieces exist here (body grammar, ledger export, transcripts),
 so the tool stays.
 
-Usage: eval_set.py --labeled FILE --size 225 --out FILE [--home DIR] [--transcripts DIR]
+Usage: local-models eval instruction-extraction eval-set --labeled FILE --size 225 --out FILE
+       [--home DIR] [--transcripts DIR]
        [--shapes plain|quote|plain,quote]
 """
 

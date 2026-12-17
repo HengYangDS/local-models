@@ -36,6 +36,7 @@ from local_models.capabilities.instruction_extraction.judge import (
     ready,
 )
 from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
+from local_models.core import paths
 
 
 class Symphron:
@@ -55,9 +56,7 @@ symphron = None
 
 DEFAULT_HOME = Path.home() / ".config" / "symphron"
 DEFAULT_SIDECAR = Path(__file__).resolve().parent / "judge.py"
-DEFAULT_OUT = (
-    Path.home() / "projects" / "local-models" / "build" / "evidence" / "symphron-live-trial"
-)
+DEFAULT_OUT = Path(paths.evidence("symphron-live-trial"))
 TRANSCRIPTS = Path.home() / ".claude" / "projects"
 STAMP = "%Y-%m-%dT%H:%M:%S.%fZ"
 # assistant records kept before each message: enough to pass the reader's unshown and

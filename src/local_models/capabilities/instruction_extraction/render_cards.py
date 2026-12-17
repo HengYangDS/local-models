@@ -12,7 +12,7 @@ Surveyed 2026-12-15 (tool-survey "交互式审阅卡片 逐张打标 自动计�
 skill, library entry or CLI marks up cards with per-card timing; answer-me-with-html builds static
 explainer pages only, so the page is generated here.
 
-Usage: python3.14 render_cards.py --home DIR --out FILE [--html FILE]
+Usage: local-models eval instruction-extraction cards --home DIR --out FILE [--html FILE]
 """
 
 import argparse
