@@ -36,7 +36,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `speech-synthesis`: [TTS round trip with Qwen3 on mlx-audio (2026-12-09)](speech-synthesis/2026-12-09-tts-round-trip.md)
 - `text-classification`: [Typed-decision shortlist and the Laya decision pilots (2026-10-12, re-run 2026-11-08)](text-classification/2026-10-12-typed-decision-shortlist-and-laya-pilot.md)
 - `text-classification`: [System One decision models, intent routing and urgency (2026-12-09)](text-classification/2026-12-09-decision-models-and-intent.md)
-- `text-embedding`: [Text embedding shortlist and the `/v1/embeddings` pilot (2026-10-12)](text-embedding/2026-10-12-embedding-shortlist.md)
+- `text-embedding`: [Text embedding shortlist and the `/v1/embeddings` contract (2026-10-12)](text-embedding/2026-10-12-embedding-shortlist.md)
 - `text-embedding`: [Text embedding: Qwen3-Embedding and e5-small (2026-12-09)](text-embedding/2026-12-09-text-embedding.md)
 - `text-generation`: [Generation and visual-understanding shortlist: Qwen3.8-27B (2026-10-12)](text-generation/2026-10-12-generation-shortlist.md)
 - `text-generation`: [Qwen4-35B-A3B measurements and long context (2026-12-09)](text-generation/2026-12-09-qwen4-measurements.md)

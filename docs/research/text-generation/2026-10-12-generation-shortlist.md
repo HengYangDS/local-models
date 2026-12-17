@@ -29,8 +29,19 @@ it awaited real fixtures. The record was absorbed from `~/projects/local-ai-eval
   [typed-decision shortlist](../text-classification/2026-10-12-typed-decision-shortlist-and-laya-pilot.md))
   and for computer use (see the [Fara pilot](../computer-use/2026-10-12-fara-first-action.md)).
 
-No measurement was recorded for these roles in the absorbed repository, and there is no
-evidence directory for them there. The host's own measurements of `qwen4-35b-a3b` and of the
-two Qwen3.8-27B tags are on the 2026-12-09 pages; see the
-[reference page](../../reference/capabilities/text-generation.md) and the
+No measurement was recorded for these roles in the absorbed repository. Its evidence
+directories for Qwen are admission and failure records only:
+`20261012T0634-qwen-native-admission/` (admission), `20261012T0635-qwen-native-coding/`
+(native worker admission refused before a client was created),
+`20261012T0650-qwen-current-resource-admission/` (read-only admission, no generation),
+`20261012T0651-qwen-coding-caller/` (caller exited 2) and
+`20261012T0651-qwen-native-coding/` (held for want of an exact resident runner); none has a
+scored result.
+
+The host's own measurements of `qwen4-35b-a3b` are on the 2026-12-09 page; the two
+Qwen3.8-27B tags have no measurement for these four roles: both are pinned by consumers
+(Hindsight and opencode), and `qwen3.8:27b-q4_K_M` was measured on 2026-12-16 as the
+instruction-extraction sidecar's judge (see the
+[proposal contract and replays](../instruction-extraction/2026-12-14-proposal-contract-and-replays.md)).
+See the [reference page](../../reference/capabilities/text-generation.md) and the
 [visual-understanding reference page](../../reference/capabilities/visual-understanding.md).

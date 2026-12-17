@@ -6,10 +6,10 @@ relations:
   informs: ../../reference/capabilities/text-embedding.md
 ---
 
-# Text embedding shortlist and the `/v1/embeddings` pilot (2026-10-12)
+# Text embedding shortlist and the `/v1/embeddings` contract (2026-10-12)
 
-This page records the shortlist of the retrieval-embedding role and one small contract pilot of
-the installed Qwen embedding model, both dated 2026-10-12. It was absorbed from
+This page records the shortlist of the retrieval-embedding role as it stood on 2026-10-12 and
+the `/v1/embeddings` contract fixture of the absorbed evaluator. It was absorbed from
 `~/projects/local-ai-evals` on 2026-12-17; its evidence is under
 `build/evidence/local-ai-evals/`.
 
@@ -24,16 +24,19 @@ the installed Qwen embedding model, both dated 2026-10-12. It was absorbed from
 
 The role's effect was labelled-query recall and NDCG in an exact versioned vector space.
 
-## The `/v1/embeddings` pilot
+## The `/v1/embeddings` contract fixture
 
-Five serial `/v1/embeddings` requests encoded two bilingual queries and three owned documents
-through the installed Qwen embedding model. Query instructions followed the pinned Qwen model
-contract and the exact `Instruct: {instruction}\nQuery:{query}` template. The parent
-independently checked the raw 4096-dimensional vectors, their L2 norm, conservation of the
-reported usage against the sampled tokens, and the cosine ordering. All five requests shared
-one absolute timeout. No vector database or production collection was touched.
+The absorbed evaluator implemented a contract fixture for five serial `/v1/embeddings`
+requests over two bilingual queries and three owned documents. Query instructions follow the
+pinned Qwen model contract and the exact `Instruct: {instruction}\nQuery:{query}` template.
+The client checks the raw 4096-dimensional vectors, their L2 norm, conservation of the
+reported usage against the sampled tokens, and the cosine ordering; all five requests share
+one absolute timeout. The fixture is `local_ai_evals/retrieval.py` in the source repository,
+exercised by its tests against a mock server. No directory under
+`build/evidence/local-ai-evals/` records a run, so this is a contract control, not a
+measurement of the installed model, and no number rests on it.
 
-This pilot checked the request and response contract, not retrieval quality. The host's
+This contract checked the request and response shape, not retrieval quality. The host's
 quality measurements of `qwen3-embedding-8b`, `qwen3-embedding-0-6b` and `multilingual-e5-small`
 are on the 2026-12-09 page; see the
 [reference page](../../reference/capabilities/text-embedding.md).

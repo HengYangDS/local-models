@@ -47,7 +47,7 @@ environments were installed from a directory `~/qwen4-bench` that no longer exis
 - **D2 — Evidence is copied whole to `build/evidence/local-ai-evals/`.** The page cites
   `build/evidence/local-ai-evals/<run-id>/`, which the evidence rule requires to be a file under
   this repository's `build/evidence/`. Copying the whole tree rather than the cited runs keeps
-  every adjudication the record cites, including the 42 bundles the preserved record names.
+  every adjudication the record cites.
   Alternative: move the tree; rejected because the source repository must stay intact until the
   owner approves its deletion. The copy is untracked local evidence and is verified by count,
   size and a digest comparison after copying.
@@ -59,15 +59,17 @@ environments were installed from a directory `~/qwen4-bench` that no longer exis
   file a fixture JSON names. Alternative: keep the fixtures in the TTS and ASR capability
   packages; rejected because `fixtures/` is the declared shared corpus and two capabilities will
   use the speech sample.
-- **D4 — Only measured checkpoints enter `catalog/models.toml`.** Two original checkpoints were
-  measured through a declared runtime and are not declared yet, so they are added:
-  `qwen3-asr-1-7b-original` (`Qwen/Qwen3-ASR-1.7B`, revision `7278e1e7…`, runtime `mlx-audio`)
-  and `qwen3-tts-1-7b-customvoice` (`Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`, revision
-  `0c0e3051…`, runtime `mlx-audio`). Existing entries whose revision or licence the absorbed
-  record gives and the catalog lacks are completed (`nemotron-asr-streaming-0-6b`,
-  `fara-1-5-4b`, `laya-typed-decisions`, `laya-multilingual`). Candidates that were never installed or measured
-  (clef, jev, higgs-tts, gemma-audio, qwen-image, ui-venus, the original Nemotron/ACE/LTX
-  checkpoints, the four considered) stay in the research pages, because the catalog declares the
+- **D4 — Only measured checkpoints enter `catalog/models.toml`.** One original checkpoint was
+  measured through a declared runtime and is not declared yet, so it is added:
+  `qwen3-asr-1-7b-original` (`Qwen/Qwen3-ASR-1.7B`, revision `7278e1e7…`, runtime `mlx-audio`).
+  The other original checkpoint named by the absorbed record,
+  `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice` (revision `0c0e3051…`), was not measured — one load
+  attempt stopped on a resource guard — so it stays in its research page, not the catalog.
+  Existing entries whose revision or licence the absorbed record gives and the catalog lacks
+  are completed (`nemotron-asr-streaming-0-6b`, `fara-1-5-4b`, `laya-typed-decisions`,
+  `laya-multilingual`). Candidates that were never installed or measured (clef, jev,
+  higgs-tts, gemma-audio, qwen-image, ui-venus, the ACE-Step XL Turbo and LTX-2.5 original
+  candidates, the four considered) stay in the research pages, because the catalog declares the
   current state of this host and every model there must name a declared runtime. The ACE-Step
   candidate (`ACE-Step/acestep-v15-xl-turbo`) is a different checkpoint from the declared
   `ace-step-1-5` (`ACE-Music/Ace-Step1.5`); the page records both and does not merge them.
@@ -111,3 +113,42 @@ environments were installed from a directory `~/qwen4-bench` that no longer exis
   `catalog/runtimes.toml` stay as declared; `doctor` confirms.
 - [A copied evidence file is unreadable or differs from its source] → `cp -a` preserves modes
   and times; compare file counts, total bytes and a sorted digest list of both trees.
+
+## Independent review (2026-12-17)
+
+A reviewer who had not seen the Change read the whole diff and returned ten findings. Each is
+answered in the files or here:
+
+1. The multimodal-embedding page said neither candidate was measured. The absorbed evidence
+   holds the `20261012T1600-embeddinggemma2-original-pipeline/` record of the original
+   EmbeddingGemma 2 four-modality pipeline; the page now records that pilot and its limits,
+   and keeps the jina challenger unmeasured.
+2. The `computer-use` research page's `informs` pointed to a reference page that does not
+   exist. It now names `reference/capabilities/README.md`, as the workstation survey does,
+   and task 3.2 records that `computer-use` has no reference page.
+3. The text-classification reference page gave one LAYA-Apple version for both pilots; the
+   2026-10-12 pilot ran under 1.6.3 and the 2026-11-08 re-run under 1.7.0. Corrected.
+4. The catalog and D4 said two measured original checkpoints enter the catalog; the original
+   Qwen3-TTS checkpoint was not measured (one load stopped on a resource guard) and has no
+   consumer. Its `catalog/models.toml` entry is removed and the page, proposal, CHANGELOG and
+   D4 now name only `qwen3-asr-1-7b-original`; the D4 exclusion list no longer names the
+   original Nemotron, which the catalog declares and the pilot measured.
+5. The generation-shortlist page said there was no evidence directory and that the 2026-12-09
+   pages measured both Qwen3.8 tags. Five Qwen admission or failure directories exist with no
+   scored result; only `qwen4-35b-a3b` is measured on the 2026-12-09 page, and
+   `qwen3.8:27b-q4_K_M` was measured on 2026-12-16 as the instruction-extraction sidecar's
+   judge. Reworded.
+6. The text-embedding page described a dated `/v1/embeddings` pilot with no evidence
+   directory; it is the absorbed evaluator's contract fixture, exercised by its tests against
+   a mock server. The page and indexes now say so and report no number.
+7. D2 cited "the 42 bundles the preserved record names" with no source; the clause is removed.
+8. Task 3.1 placed ACE-Step under speech-synthesis although its page is under music-generation;
+   corrected. Evidence rule 3 now names the 2026-11-08 Laya run's `request.identity` as its
+   measured example.
+9. Evidence rule 1 said every absorbed record is marked `model_qualified: false`; 166 of the
+   176 `result.json` files carry the field, none is true, and ten lack it. Corrected.
+10. The capabilities index listed `computer-use` as installed but not measured and then called
+    the Fara pilot its one measurement; the paragraph now gives its `untested` status and says
+    the pilot records one first action, not a qualification.
+
+No finding remains open.
