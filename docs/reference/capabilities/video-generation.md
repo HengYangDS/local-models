@@ -15,21 +15,24 @@ Make a short video clip from a description or an image. Status in the catalog: `
 ## Conclusion
 
 `ltx-2-5-q8` and `ltx-2-3-q8` make clips with sound: 4 seconds at 768 by 512 in 80 to 110 s,
-8 seconds in about 102 s, 16 seconds in about 235 s at 31 GB peak. The two generations take
-the same time per step back to back. The same seed reproduces the same file. No consumer uses
-it: the films' pictures are drawn by code.
+8 seconds in about 102 s; one 16-second clip with LTX-2.5 took 235 s at 31 GB peak. The two
+generations take the same time per step back to back. With LTX-2.3 the same seed reproduced the
+same file three times; LTX-2.5 was not checked for this. No consumer uses it: the films'
+pictures are drawn by code.
 
 ## Measured on this host
 
 Image to video keeps the first frame (PSNR 38.5 and 41.1 dB). The two-stage pipeline takes
-413 s and needs `--low-ram`. A local vision judge said yes to 21 of 24 on-topic questions
-against 2 of 24 for the wrong clip. Evidence: `build/evidence/video/`.
+413 s and needs `--low-ram`. A local vision judge said yes to 21 of 24 on-topic questions for
+LTX-2.3, against 2 of 24 for the wrong clip; for LTX-2.5 it said yes to 16 of 24 (1 of 24 for
+the control), and looking at the frames overturned 7 of its "no" answers. Evidence:
+`build/evidence/video/`.
 
 ## Run it
 
 `local-models eval video-generation generate`, `judge` (ticket, ltx-2-mlx), `listen`
 (ticket, mlx-audio). The script sets `LTX2_VAE_DECODE_BUDGET_GB=16` and stops a clip when
-swap reaches 32 GiB.
+swap reaches 32 GiB or memory pressure reaches level 2.
 
 ## Limits and unproved
 

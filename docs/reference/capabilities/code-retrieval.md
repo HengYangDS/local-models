@@ -33,7 +33,8 @@ TypeScript chunks). Indexing 0.2 to 6 s, 1 to 4 ms per query, CPU only. Evidence
 
 The questions come from the first paragraph of each docstring, the same text that is
 indexed, which may overstate the scores. The MCP tool does not expose the reranking switch.
-`potion-code-16m` is not measured.
+`potion-code-16m` is not measured. The measurements used semble 0.7.4; the catalog now declares
+0.9.1, which was not measured.
 
 ## Research
 

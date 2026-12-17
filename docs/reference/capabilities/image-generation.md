@@ -14,8 +14,9 @@ Draw an image from a description. Status in the catalog: `chosen`; chosen `flux2
 
 ## Conclusion
 
-`flux2-klein-4b-q4` for speed (4.7 to 5.1 s an image at 1024 by 1024) and `z-image-turbo-q4`
-when the image must carry Chinese text (14.3 to 15.3 s); both Apache-2.0, through mflux.
+`flux2-klein-4b-q4` for speed (4.7 to 5.1 s an image at 1024 by 1024, after a first image of
+10.0 s that includes Metal compilation) and `z-image-turbo-q4` when the image must carry Chinese
+text (14.3 to 15.3 s, after a first image of 20.6 s); both Apache-2.0, through mflux.
 rethinking-work uses them for covers and illustrations.
 
 ## Measured on this host

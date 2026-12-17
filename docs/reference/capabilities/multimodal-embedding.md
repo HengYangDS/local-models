@@ -21,7 +21,8 @@ with English labels, 15.6% with Chinese). No consumer uses it.
 ## Measured on this host
 
 740M parameters, 2.16 GB peak in MLX. The 4-bit conversion is not the cause of the weak
-audio: the bf16 original scored the same within 2 points. Evidence:
+audio: the bf16 original scored within 3 points of it (Chinese recall@1 18.6% against 15.6%,
+English 20.8% against 21.8%). Evidence:
 `build/evidence/mmembed/`.
 
 ## Run it

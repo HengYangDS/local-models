@@ -15,14 +15,17 @@ Reorder a shortlist of candidates by relevance to a query. Status in the catalog
 ## Conclusion
 
 `jina-reranker-v3-5` lifts retrieval among near distractors from 35% to 65% at rank one and
-95% in the top five, at 21 to 25 ms per query. Its licence is CC-BY-NC-4.0: no commercial
+95% in the top five, at a median of 21 ms per query there; on the easier 20-passage set the
+median was 25 ms and the 95th percentile 509 ms. Its licence is CC-BY-NC-4.0: no commercial
 use; for that, use Qwen3-Reranker-0.6B or bge-reranker (Apache-2.0), neither measured here.
 Hindsight uses `mmarco-minilm-l12`, its own choice.
 
 ## Measured on this host
 
-20 questions over 202 passages (20 targets, 182 distractors), top 20 from the 0.6B embedding.
-Evidence: `build/evidence/loose/retr_hard.json`.
+20 questions over 202 passages, top 20 from the 0.6B embedding. The research page describes them
+as 20 targets and 180 near distractors; the evidence file holds 202.
+`build/evidence/loose/retr_hard.json` holds those candidates; the run's scores and timings were
+not kept on disk, so the numbers above rest on the 2026-12-09 research page alone.
 
 ## Run it
 

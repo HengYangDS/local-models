@@ -24,7 +24,8 @@ holds up.
 ## Measured on this host
 
 146 T2Reranking questions plus 20 near-synonym questions over 2,518 passages. Evidence:
-`build/evidence/embed-hard-112435.out`.
+`build/evidence/embed-hard-112435.out`; the encoding times behind "4.6 times" (766 s against
+168 s) are in the 2026-12-09 research page only.
 
 ## Run it
 

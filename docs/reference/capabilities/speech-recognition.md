@@ -21,9 +21,10 @@ on purpose. On 1,308 real Chinese recordings the 1.7B has a character error rate
 
 ## Measured on this host
 
-- Real noise at four signal-to-noise ratios: street recordings barely change the rate; a
-  real restaurant crowd at 0 dB gives 11.1% (1.7B) and 12.6% (0.6B), no worse than white
-  noise at 0 dB (12.7% and 14.8%).
+- Real noise at four signal-to-noise ratios, on 100 FLEURS sentences: down to 10 dB street
+  recordings add about one point to the clean rate (5.96% for the 1.7B, 6.79% for the 0.6B); at
+  0 dB they give 11.1% and 10.6%. A real restaurant crowd at 0 dB gives 11.1% and 12.6%, no worse
+  than white noise at 0 dB (12.7% and 14.8%).
 - Evidence: `build/evidence/asr-zh/` (results, logs, noise mixes).
 
 ## Run it
@@ -33,9 +34,9 @@ on purpose. On 1,308 real Chinese recordings the 1.7B has a character error rate
 
 ## Limits and unproved
 
-The corpus is read-aloud Wikipedia sentences (FLEURS, AISHELL), not dialogue, telephone or
-meetings; the noise is mixed by RMS without room reverberation. Live transcription is a
-separate capability, `streaming-speech-recognition`, untested because no consumer needs it.
+The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broadcast sentences
+(AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room reverberation. Live transcription is a
+separate capability, `streaming-speech-recognition`, untested because no consumer needs it. The measurements used mlx-audio releases before 0.6.12, which this host now has.
 
 ## Research
 

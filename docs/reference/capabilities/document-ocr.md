@@ -15,8 +15,8 @@ Read the text, and where needed the layout, of a page image. Status in the catal
 
 ## Conclusion
 
-`glm-ocr` transcribes pages: 100% on eight of nine photographed degradations, four
-characters lost at blur σ=2.5, 1.2 to 1.4 s a page. When headings and table structure are
+`glm-ocr` transcribes pages: 100% on the clean page and on seven of eight photographed
+degradations, four characters lost at blur σ=2.5, 1.2 to 1.4 s a page. When headings and table structure are
 needed, `qwen4-35b-a3b` reads the page into Markdown (4.5 to 11.3 s a page). For layout
 with coordinates, the GLM-OCR SDK pipeline adds a layout model on the CPU and returns each
 region with its box and class.
