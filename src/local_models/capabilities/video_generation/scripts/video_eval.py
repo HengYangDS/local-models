@@ -49,14 +49,15 @@ import threading
 import time
 import urllib.request
 
-from local_models.core.paths import evidence, scripts
+from local_models.core.paths import evidence, models, scripts
 
 ROOT = evidence("video")
+WEIGHTS = models("video")
 CLI = f"{ROOT}/ltx-2-mlx/.venv/bin/ltx-2-mlx"
 # pack -> (weights directory, text encoder directory or None for the pack's own)
 PACKS = {
-    "2.3": (f"{ROOT}/weights/ltx-2.3-mlx-q8", f"{ROOT}/weights/gemma-3-12b-it-4bit"),
-    "2.5": (f"{ROOT}/weights/ltx-2.5-mlx-q8", None),
+    "2.3": (f"{WEIGHTS}/ltx-2.3-mlx-q8", f"{WEIGHTS}/gemma-3-12b-it-4bit"),
+    "2.5": (f"{WEIGHTS}/ltx-2.5-mlx-q8", None),
 }
 OUT = f"{ROOT}/out"
 SEED = 42
@@ -325,7 +326,7 @@ def generate(
                 flush=True,
             )
             break
-    manifest = json.load(open(f"{ROOT}/weights/manifest.json"))
+    manifest = json.load(open(f"{WEIGHTS}/manifest.json"))
     report = {
         "code_commit": os.popen(f"git -C {ROOT}/ltx-2-mlx rev-parse HEAD").read().strip(),
         "generation": pack,

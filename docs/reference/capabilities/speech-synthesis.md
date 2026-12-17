@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/speech-synthesis/2026-10-12-original-tts-source-and-controls.md
     - ../../research/speech-synthesis/2026-12-09-tts-round-trip.md
 ---
 
@@ -23,6 +24,8 @@ form ("IP68" came back as 「I P 六十八」, the number in Chinese numerals).
 
 Load 4.3 s; 2.0 to 3.1 s per sentence. Samples in `build/evidence/tts/`. The peak memory of
 about 6.2 GB comes from the 2026-12-09 survey's summary table; no file under `tts/` holds it.
+The original `qwen3-tts-1-7b-customvoice` has its 13 source files verified; one load on
+2026-10-12 stopped on a resource guard before any waveform (`build/evidence/local-ai-evals/`).
 
 ## Run it
 
@@ -35,4 +38,5 @@ published capability, used by filmkit; no clone quality was scored here. The mea
 
 ## Research
 
+- [2026-10-12-original-tts-source-and-controls](../../research/speech-synthesis/2026-10-12-original-tts-source-and-controls.md)
 - [2026-12-09-tts-round-trip](../../research/speech-synthesis/2026-12-09-tts-round-trip.md)

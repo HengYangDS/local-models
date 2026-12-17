@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/document-ocr/2026-10-12-glm-ocr-original-reference.md
     - ../../research/document-ocr/2026-12-09-ocr.md
     - ../../plans/2026-12-13-ocr-pipeline-closeout.md
 ---
@@ -26,6 +27,9 @@ region with its box and class.
 The two models were run back to back in one ticket on the same pages
 (`build/evidence/ocr-glm-044832.out`, `ocr-degraded-044817.out`). The pipeline ran one page
 end to end in 12 seconds including server start (`build/evidence/ocr-e2e/`).
+The original GLM-OCR checkpoint, through Transformers and MPS on 2026-10-12, returned one
+literal PNG with zero character errors against 28 reference characters
+(`build/evidence/local-ai-evals/20261012T1025-glm-original-reference-resume/`).
 
 ## Run it
 
@@ -41,5 +45,6 @@ measurements used mlx-vlm 0.8.4; this host now has 0.8.5.
 
 ## Research
 
+- [2026-10-12-glm-ocr-original-reference](../../research/document-ocr/2026-10-12-glm-ocr-original-reference.md)
 - [2026-12-09-ocr](../../research/document-ocr/2026-12-09-ocr.md)
 - [2026-12-13-ocr-pipeline-closeout](../../plans/2026-12-13-ocr-pipeline-closeout.md)

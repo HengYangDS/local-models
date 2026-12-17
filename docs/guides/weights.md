@@ -10,9 +10,8 @@ relations:
 
 Most models on this host are stored by their runtime: Ollama's store and the Hugging Face cache,
 recorded in `~/projects/agentic-workstation-notes/models.md`. Six packages were downloaded by
-this repository itself, under `build/` (ignored by Git): the two image packages in
-`build/runtime/models/image/`, the video and music packages beside the environments that use
-them in `build/evidence/video/weights/` and `build/evidence/music/weights/`. Each is pinned to a
+this repository itself, under `build/runtime/models/` (ignored by Git): the two image packages
+in `image/`, and the video and music packages in `video/` and `music/`. Each is pinned to a
 revision and recorded file by file, so a changed or truncated file is found before it is used.
 The two records cover different directories, and each is the only record of its part.
 
@@ -37,7 +36,8 @@ that is missing or differs, then `<package>: matches` or `<package>: differs`; i
 anything differs. It reads only the files the record lists, so a file added to a package is not
 reported. On 2026-12-17 all six packages matched, in 72 seconds of reading at nice 15
 (`build/evidence/weights/verify-20261217-0535.log`). The weights were also verified in full on
-2026-12-12.
+2026-12-12. After the video and music packages moved to `build/runtime/models/` on 2026-12-17,
+the four moved packages matched again (`build/evidence/weights/verify-20261217-move.log`).
 
 ## Download or replace
 
@@ -56,7 +56,7 @@ reported. On 2026-12-17 all six packages matched, in 72 seconds of reading at ni
 - How each package compared with its upstream manifest at download time, recorded on
   2026-12-12: LTX-2.3, 7 large files matched the manifest's SHA-256 and 7 small files have no
   upstream hash; Gemma 3, 4 and 10; LTX-2.5, 15 and 12, with two download receipts
-  (`build/evidence/video/weights/ltx25-fetch-done.json`, `ltx25-dev-done.json`); the two
+  (`build/runtime/models/video/ltx25-fetch-done.json`, `ltx25-dev-done.json`); the two
   image packages, every file matched its download etag.
 - ACE-Step: the record holds the 26 files on disk. `.gitattributes` and `README.md` are in
   the upstream manifest but were not downloaded. Two files,

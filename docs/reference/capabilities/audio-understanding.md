@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/audio-understanding/2026-10-12-gemma-audio-candidate.md
     - ../../research/audio-understanding/2026-12-09-qwen2-audio.md
 ---
 
@@ -37,4 +38,5 @@ Its English emotion choice follows the order of the options; in Chinese it answe
 
 ## Research
 
+- [2026-10-12-gemma-audio-candidate](../../research/audio-understanding/2026-10-12-gemma-audio-candidate.md)
 - [2026-12-09-qwen2-audio](../../research/audio-understanding/2026-12-09-qwen2-audio.md)

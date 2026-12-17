@@ -6,6 +6,7 @@ relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
     - ../../research/visual-understanding/2026-12-09-video-understanding.md
+    - ../../research/text-generation/2026-10-12-generation-shortlist.md
 ---
 
 # Visual understanding
@@ -38,3 +39,4 @@ Two self-made clips are a probe, not a benchmark. Layout reading of documents is
 ## Research
 
 - [2026-12-09-video-understanding](../../research/visual-understanding/2026-12-09-video-understanding.md)
+- [2026-10-12-generation-shortlist](../../research/text-generation/2026-10-12-generation-shortlist.md)

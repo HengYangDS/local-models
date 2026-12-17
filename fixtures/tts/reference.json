@@ -1,0 +1,64 @@
+{
+  "artifact_limits": {
+    "clip_threshold": 32760,
+    "maximum_clipped_fraction": 0.001,
+    "maximum_duration_seconds": 20,
+    "minimum_duration_seconds": 1,
+    "minimum_rms": 160
+  },
+  "generation": {
+    "max_tokens": 256,
+    "repetition_penalty": 1.05,
+    "stream": false,
+    "temperature": 0.9,
+    "top_k": 50,
+    "top_p": 1.0,
+    "verbose": false
+  },
+  "listening_rubric": {
+    "acceptance": "Independent complete listening observations and separately accepted consumer journey are required; this pilot never promotes a default.",
+    "intelligibility": "Listen for literal words, numbers and sentence endings; no addition or omission.",
+    "naturalness": "Listen for fluent timing, prosody and timbre; technical signal checks are not listening acceptance.",
+    "style_control": "Compare calm and cheerful samples for each language with the same text and preset voice."
+  },
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "purpose": "bilingual-preset-voice-and-style-pilot-not-default-admission",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "sample_rate": 24000,
+  "samples": [
+    {
+      "id": "chinese-neutral",
+      "instruct": "用平静自然的语气说。",
+      "lang_code": "chinese",
+      "style": "neutral",
+      "text": "今天是周一，会议下午三点开始。请带上笔记本。",
+      "voice": "vivian"
+    },
+    {
+      "id": "chinese-cheerful",
+      "instruct": "用开心、充满期待的语气说。",
+      "lang_code": "chinese",
+      "style": "cheerful",
+      "text": "今天是周一，会议下午三点开始。请带上笔记本。",
+      "voice": "vivian"
+    },
+    {
+      "id": "english-neutral",
+      "instruct": "Speak in a calm, natural tone.",
+      "lang_code": "english",
+      "style": "neutral",
+      "text": "The meeting begins at three this afternoon. Please bring your notebook.",
+      "voice": "ryan"
+    },
+    {
+      "id": "english-cheerful",
+      "instruct": "Speak cheerfully, with warm anticipation.",
+      "lang_code": "english",
+      "style": "cheerful",
+      "text": "The meeting begins at three this afternoon. Please bring your notebook.",
+      "voice": "ryan"
+    }
+  ],
+  "seed": 7,
+  "version": 1
+}

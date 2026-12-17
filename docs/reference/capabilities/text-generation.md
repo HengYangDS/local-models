@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/text-generation/2026-10-12-generation-shortlist.md
     - ../../research/text-generation/2026-12-09-qwen4-measurements.md
     - ../../research/workstation/2026-12-09-local-model-survey.md
 ---
@@ -44,5 +45,6 @@ disk cache and with other models loaded; compare only runs made back to back in 
 
 ## Research
 
+- [2026-10-12-generation-shortlist](../../research/text-generation/2026-10-12-generation-shortlist.md)
 - [2026-12-09-qwen4-measurements](../../research/text-generation/2026-12-09-qwen4-measurements.md)
 - [2026-12-09-local-model-survey](../../research/workstation/2026-12-09-local-model-survey.md)

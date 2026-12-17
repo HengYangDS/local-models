@@ -45,11 +45,11 @@ import resource
 import sys
 import time
 
-from local_models.core.paths import evidence, scripts
+from local_models.core.paths import evidence, models, scripts
 
 ROOT = evidence("music")
 ACE = f"{ROOT}/ACE-Step-1.5"
-WEIGHTS = f"{ROOT}/weights"
+WEIGHTS = models("music")
 OUT = f"{ROOT}/out"
 EXAMPLES = f"{ACE}/examples/text2music"
 SEED = 42
