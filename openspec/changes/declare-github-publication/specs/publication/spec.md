@@ -1,6 +1,6 @@
 ## Purpose
 
-Where the repository is published, declared once.
+Where the repository is published: the publication peers that `ethos publish` pushes accepted history to, declared once in `.ethos/release.toml`.
 
 ## ADDED Requirements
 
