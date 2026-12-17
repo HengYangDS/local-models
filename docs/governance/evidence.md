@@ -58,8 +58,9 @@ configuration before it is written. Results alone have led to wrong explanations
 A record that says a fixture passed says only that the declared fixture passed. Installation,
 execution, qualification and a consumer's admission are separate states, and each is stated on
 its own; a passing control, a strict load or an evaluator's test suite does not stand for the
-next one. The pilots absorbed from `~/projects/local-ai-evals` marked every record
-`model_qualified: false` for this reason: a single literal PNG with zero character errors
+next one. The pilots absorbed from `~/projects/local-ai-evals` carry `model_qualified: false`
+on 166 of their 176 `result.json` records, and none marks a model qualified; the other ten
+carry no such field. A single literal PNG with zero character errors
 (`build/evidence/local-ai-evals/20261012T1025-glm-original-reference-resume/`) does not
 qualify OCR, and a saved-artifact control with valid signal does not show that the model made
 it.
@@ -81,4 +82,8 @@ declares are reconciled against the native runtime before they are accepted. The
 absorbed pilots required held exactly `model_digest`, `runtime`, `runtime_version`, `engine`,
 `engine_version`, `quantization`, `context`, `batch` and `fixture_hash`; retrieval added
 `vector_space` with its revision, tokenizer, query instruction, query template, document
-instruction, pooling, normalization and dimensions.
+instruction, pooling, normalization and dimensions. The 2026-11-08 Laya typed-forward run
+binds these values in `request.identity`: model digest `4fa56de7…`, runtime `laya-apple`
+1.7.0, engine `mlx` with its binary hash, quantization `float16`, context 1,024, batch 1 and
+the fixture hash
+(`build/evidence/local-ai-evals/20261108T1258-laya-forward-laya-typed/result.json`).

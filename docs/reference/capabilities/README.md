@@ -36,13 +36,14 @@ interpreter it runs in and whether it needs a host ticket.
 
 ## Untested and omitted
 
-The catalog also lists capabilities with a model installed but not measured
-(`streaming-speech-recognition`, `computer-use`) and those this host deliberately does without
-(code completion, translation, voice activity detection, source separation, sound effects,
-image editing, safety filtering, speculative drafting), each with its reason. They have no
-reference page: the reason in the catalog is the whole record, and the 2026-10-12
-[Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) is the one
-measurement recorded for `computer-use`. The 2026-12-12
+The catalog also lists capabilities whose status is `untested`: `streaming-speech-recognition`
+(a model is installed, no measurement yet) and `computer-use`, which no consumer needs. It
+also lists those this host deliberately does without (code completion, translation, voice
+activity detection, source separation, sound effects, image editing, safety filtering,
+speculative drafting), each with its reason. They have no reference page: the reason in the
+catalog is the whole record. For `computer-use`, the 2026-10-12
+[Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first
+action of `fara-1-5-4b` and does not qualify it. The 2026-12-12
 [coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the
 candidates that were considered for each.
 

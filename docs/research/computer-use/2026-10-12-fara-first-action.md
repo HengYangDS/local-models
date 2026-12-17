@@ -3,7 +3,7 @@ subject: local-models:research:computer-use:2026-10-12-fara-first-action
 role: research
 state: canonical
 relations:
-  informs: ../../reference/capabilities/computer-use.md
+  informs: ../../reference/capabilities/README.md
 ---
 
 # Fara 1.5 first action on a synthetic browser (2026-10-12)

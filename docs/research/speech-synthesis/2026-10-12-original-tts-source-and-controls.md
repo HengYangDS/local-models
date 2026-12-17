@@ -19,8 +19,7 @@ it on 2026-10-12. No waveform was produced. The record was absorbed from
   research and non-commercial licence. Its weights were never downloaded; that is a hold, not
   a rejection.
 - Challenger: `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`, revision
-  `0c0e3051f131929182e2c023b9537f8b1c68adfe`, Apache-2.0 (catalog key
-  `qwen3-tts-1-7b-customvoice`).
+  `0c0e3051f131929182e2c023b9537f8b1c68adfe`, Apache-2.0.
 
 ## Source and the one load
 

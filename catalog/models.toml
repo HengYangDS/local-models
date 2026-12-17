@@ -68,13 +68,6 @@ source = "hf:mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
 revision = "a6eb4f68e4b056f1215157bb696209bc82a6db48"
 licence = "Apache-2.0"
 
-[qwen3-tts-1-7b-customvoice]
-id = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
-runtime = "mlx-audio"
-source = "hf:Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
-revision = "0c0e3051f131929182e2c023b9537f8b1c68adfe"
-licence = "Apache-2.0"
-
 [qwen2-audio-7b]
 id = "mlx-community/Qwen2-Audio-7B-Instruct-4bit"
 runtime = "mlx-audio"

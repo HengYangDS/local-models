@@ -25,8 +25,8 @@ they were installed from under `~/qwen4-bench`, so `local-models doctor` reports
 - `docs/governance/evidence.md` gains the methods that the pilots applied and this repository
   did not yet state: a fixture pass is not a qualification, the parent recomputes the score from
   the raw output, and every run binds the inputs it rests on.
-- `catalog/models.toml` declares the two original checkpoints this repository measured but does
-  not yet name, and fills missing revisions from the absorbed record.
+- `catalog/models.toml` declares the original checkpoint this repository measured but does not
+  yet name, and fills missing revisions from the absorbed record.
 - `build/evidence/video/weights` and `build/evidence/music/weights` become
   `build/runtime/models/video` and `build/runtime/models/music`; the weight records, the path
   helper, the two measurement scripts and the weights guide follow.
