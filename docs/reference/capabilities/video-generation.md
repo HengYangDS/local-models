@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/video-generation/2026-10-12-ltx-original-candidate.md
     - ../../research/video-generation/2026-12-09-ltx.md
 ---
 
@@ -37,10 +38,11 @@ swap reaches 32 GiB or memory pressure reaches level 2.
 ## Limits and unproved
 
 The LTX-2 community licence requires a commercial licence above 10 million US dollars of
-annual revenue; its other terms were not read in full. The ltx-2-mlx environment was built
-under the previous checkout and must be rebuilt before the evaluation runs again. Picture
+annual revenue; its other terms were not read in full. The ltx-2-mlx environment was rebuilt
+at its current path on 2026-12-17; the evaluation was not re-run after the rebuild. Picture
 quality between the pipelines is not compared objectively.
 
 ## Research
 
+- [2026-10-12-ltx-original-candidate](../../research/video-generation/2026-10-12-ltx-original-candidate.md)
 - [2026-12-09-ltx](../../research/video-generation/2026-12-09-ltx.md)

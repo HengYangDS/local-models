@@ -39,8 +39,10 @@ interpreter it runs in and whether it needs a host ticket.
 The catalog also lists capabilities with a model installed but not measured
 (`streaming-speech-recognition`, `computer-use`) and those this host deliberately does without
 (code completion, translation, voice activity detection, source separation, sound effects,
-image editing, safety filtering, speculative drafting), each with its reason. They have no page:
-the reason in the catalog is the whole record. The 2026-12-12
+image editing, safety filtering, speculative drafting), each with its reason. They have no
+reference page: the reason in the catalog is the whole record, and the 2026-10-12
+[Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) is the one
+measurement recorded for `computer-use`. The 2026-12-12
 [coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the
 candidates that were considered for each.
 

@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/text-embedding/2026-10-12-embedding-shortlist.md
     - ../../research/text-embedding/2026-12-09-text-embedding.md
 ---
 
@@ -39,4 +40,5 @@ when the first one appears.
 
 ## Research
 
+- [2026-10-12-embedding-shortlist](../../research/text-embedding/2026-10-12-embedding-shortlist.md)
 - [2026-12-09-text-embedding](../../research/text-embedding/2026-12-09-text-embedding.md)

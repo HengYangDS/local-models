@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/reranking/2026-10-12-jina-native-reranker-pilots.md
     - ../../research/reranking/2026-12-09-reranking.md
 ---
 
@@ -27,10 +28,15 @@ as 20 targets and 180 near distractors; the evidence file holds 202.
 `build/evidence/loose/retr_hard.json` holds those candidates; the run's scores and timings were
 not kept on disk, so the numbers above rest on the 2026-12-09 research page alone.
 
+A 2026-10-12 native pilot of the same checkpoint passed a six-query authored corpus (mean
+NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queries
+(`build/evidence/local-ai-evals/`).
+
 ## Run it
 
 `local-models eval reranking recall` (ticket, hindsight-embed); `--hard` for the distractor set.
 
 ## Research
 
+- [2026-10-12-jina-native-reranker-pilots](../../research/reranking/2026-10-12-jina-native-reranker-pilots.md)
 - [2026-12-09-reranking](../../research/reranking/2026-12-09-reranking.md)

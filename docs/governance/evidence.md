@@ -52,3 +52,33 @@ one. These rules apply to every capability and to anything added later.
 A claim about how a third-party tool behaves is checked once against its own source or
 configuration before it is written. Results alone have led to wrong explanations here: the
 `at` field symphron records turned out to be the hook's start time, not the judging time.
+
+## A fixture pass is not a qualification
+
+A record that says a fixture passed says only that the declared fixture passed. Installation,
+execution, qualification and a consumer's admission are separate states, and each is stated on
+its own; a passing control, a strict load or an evaluator's test suite does not stand for the
+next one. The pilots absorbed from `~/projects/local-ai-evals` marked every record
+`model_qualified: false` for this reason: a single literal PNG with zero character errors
+(`build/evidence/local-ai-evals/20261012T1025-glm-original-reference-resume/`) does not
+qualify OCR, and a saved-artifact control with valid signal does not show that the model made
+it.
+
+## The parent recomputes the score
+
+A score is computed by the parent from the raw output against the ground truth, not taken
+from the model, a scorer or a summary the child reports. Word and character error are
+recomputed from the returned transcript (for example, 7 of 76 English reference words on the
+original Qwen3-ASR pilot), and reranking scores are computed only after the raw model rows
+are saved.
+
+## A run binds the inputs it rests on
+
+A measurement record names what it rests on: the hash of the source it ran, the model's
+revision or digest, the runtime and its version, the fixture hash, the rubric, the limits,
+the resource profile, the outcome with any failure, and the cleanup. Values the caller
+declares are reconciled against the native runtime before they are accepted. The identity the
+absorbed pilots required held exactly `model_digest`, `runtime`, `runtime_version`, `engine`,
+`engine_version`, `quantization`, `context`, `batch` and `fixture_hash`; retrieval added
+`vector_space` with its revision, tokenizer, query instruction, query template, document
+instruction, pooling, normalization and dimensions.

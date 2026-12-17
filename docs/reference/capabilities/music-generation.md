@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/music-generation/2026-10-12-ace-step-pipeline-decision.md
     - ../../research/music-generation/2026-12-09-ace-step.md
 ---
 
@@ -24,7 +25,9 @@ No consumer uses it: the films are designed without music.
 
 20 of the official examples, 10 Chinese and 10 English, every length as requested. Peak
 memory 16.8 to 19.0 GB a song in MLX. The output is not
-reproducible with the same seed. Evidence: `build/evidence/music/`.
+reproducible with the same seed. Evidence: `build/evidence/music/`. The absorbed record's
+`ACE-Step/acestep-v15-xl-turbo` candidate is a different checkpoint from `ace-step-1-5`; on
+2026-10-12 it was not downloaded (`build/evidence/local-ai-evals/`).
 
 ## Run it
 
@@ -35,9 +38,10 @@ mlx-audio), `rate` (pinyin comparison, no model). The script sets
 
 ## Limits and unproved
 
-The ace-step environment was built under the previous checkout and must be rebuilt where it
-now lives before `generate` can run again.
+The ace-step environment was rebuilt at its current path on 2026-12-17; `generate` was not
+re-run after the rebuild.
 
 ## Research
 
+- [2026-10-12-ace-step-pipeline-decision](../../research/music-generation/2026-10-12-ace-step-pipeline-decision.md)
 - [2026-12-09-ace-step](../../research/music-generation/2026-12-09-ace-step.md)

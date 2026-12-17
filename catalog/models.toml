@@ -24,18 +24,27 @@ licence = "Apache-2.0"
 id = "laya-typed-decisions"
 runtime = "laya-apple"
 source = "laya-apple:laya-typed-decisions"
+revision = "f9ab0b228f0fc0f14d873dbc99038f135c2da1b2"
 licence = "Apache-2.0"
 
 [laya-multilingual]
 id = "laya-multilingual"
 runtime = "laya-apple"
 source = "laya-apple:laya-multilingual"
+revision = "052592a15d198d9ad47da779604259b10b47b7aa"
 licence = "Apache-2.0"
 
 [qwen3-asr-1-7b]
 id = "mlx-community/Qwen3-ASR-1.7B-bf16"
 runtime = "mlx-audio"
 source = "hf:mlx-community/Qwen3-ASR-1.7B-bf16"
+licence = "Apache-2.0"
+
+[qwen3-asr-1-7b-original]
+id = "Qwen/Qwen3-ASR-1.7B"
+runtime = "mlx-audio"
+source = "hf:Qwen/Qwen3-ASR-1.7B"
+revision = "7278e1e70fe206f11671096ffdd38061171dd6e5"
 licence = "Apache-2.0"
 
 [qwen3-asr-0-6b]
@@ -59,6 +68,13 @@ source = "hf:mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
 revision = "a6eb4f68e4b056f1215157bb696209bc82a6db48"
 licence = "Apache-2.0"
 
+[qwen3-tts-1-7b-customvoice]
+id = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+runtime = "mlx-audio"
+source = "hf:Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+revision = "0c0e3051f131929182e2c023b9537f8b1c68adfe"
+licence = "Apache-2.0"
+
 [qwen2-audio-7b]
 id = "mlx-community/Qwen2-Audio-7B-Instruct-4bit"
 runtime = "mlx-audio"
@@ -70,6 +86,8 @@ licence = "Apache-2.0"
 id = "nvidia/nemotron-3.5-asr-streaming-0.6b"
 runtime = "mlx-audio"
 source = "hf:nvidia/nemotron-3.5-asr-streaming-0.6b"
+revision = "ea30d66debe3740a08b573244286791d423d6b3e"
+licence = "OpenMDW-1.1"
 
 [ace-step-1-5]
 id = "ACE-Music/Ace-Step1.5"
@@ -180,3 +198,5 @@ licence = "Gemma Terms of Use"
 id = "microsoft/Fara1.5-4B"
 runtime = "mlx-vlm"
 source = "hf:microsoft/Fara1.5-4B"
+revision = "776a33ae5b2ad503796a97ae20fdc66f61d2feea"
+licence = "MIT"

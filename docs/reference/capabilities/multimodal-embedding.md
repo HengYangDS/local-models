@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/multimodal-embedding/2026-10-12-embeddinggemma-2-and-jina-omni.md
     - ../../research/multimodal-embedding/2026-12-09-embeddinggemma-2.md
 ---
 
@@ -31,4 +32,5 @@ English 20.8% against 21.8%). Evidence:
 
 ## Research
 
+- [2026-10-12-embeddinggemma-2-and-jina-omni](../../research/multimodal-embedding/2026-10-12-embeddinggemma-2-and-jina-omni.md)
 - [2026-12-09-embeddinggemma-2](../../research/multimodal-embedding/2026-12-09-embeddinggemma-2.md)

@@ -5,6 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
+    - ../../research/text-classification/2026-10-12-typed-decision-shortlist-and-laya-pilot.md
     - ../../research/text-classification/2026-12-09-decision-models-and-intent.md
 ---
 
@@ -26,6 +27,8 @@ The fixtures are `fixtures/zh-intent.json` and `fixtures/zh-urgency.json`. The L
 are in `build/evidence/loose/` (`eval-*.json`, `laya_zh_*.out`). The Qwen4 runs left no file on
 disk; their numbers rest on the 2026-12-09 research page. The urgency run was repeated end to
 end on 2026-12-14 with the same 29 of 30, as the retrospective of that day records.
+Native forward pilots of both Laya checkpoints failed their labelled decision quality on
+2026-10-12 and again on 2026-11-08 under LAYA-Apple 1.7.0 (`build/evidence/local-ai-evals/`).
 
 ## Run it
 
@@ -39,4 +42,5 @@ all four need a ticket.
 
 ## Research
 
+- [2026-10-12-typed-decision-shortlist-and-laya-pilot](../../research/text-classification/2026-10-12-typed-decision-shortlist-and-laya-pilot.md)
 - [2026-12-09-decision-models-and-intent](../../research/text-classification/2026-12-09-decision-models-and-intent.md)

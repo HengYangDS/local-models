@@ -2,8 +2,8 @@
 
 Every path is derived from the repository root, which is found from this file, so the checkout can
 move without an edit. Measurement scripts import this module in their runtimes' own interpreters, so
-it stays standard library only and parseable by Python 3.11. `evidence`, `tool_cache` and `scripts`
-return strings, because the scripts join them into longer paths.
+it stays standard library only and parseable by Python 3.11. `evidence`, `models`, `tool_cache` and
+`scripts` return strings, because the scripts join them into longer paths.
 """
 
 import os
@@ -14,6 +14,7 @@ BUILD = REPO / "build"
 EVIDENCE = BUILD / "evidence"
 # Single inputs that several runs share, such as the OCR test page and the vision test image.
 LOOSE = EVIDENCE / "loose"
+MODELS = BUILD / "runtime" / "models"
 WORK = BUILD / "runtime" / "work"
 CATALOG = REPO / "catalog"
 FIXTURES = REPO / "fixtures"
@@ -23,6 +24,11 @@ CAPABILITIES = Path(__file__).resolve().parents[1] / "capabilities"
 def evidence(name: str) -> str:
     """The evidence directory of one evaluation."""
     return str(EVIDENCE / name)
+
+
+def models(name: str) -> str:
+    """The weights directory one downloaded package or family lives in."""
+    return str(MODELS / name)
 
 
 def tool_cache(name: str) -> str:
