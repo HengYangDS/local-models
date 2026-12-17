@@ -34,7 +34,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  #
 import csv
 import glob
 import json
-import os
 import re
 import resource
 import time

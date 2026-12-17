@@ -34,9 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import argparse
 import json
-import os
 import resource
-import sys
 import time
 import unicodedata
 

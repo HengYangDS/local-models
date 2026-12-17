@@ -4,7 +4,9 @@ Each case calls the sidecar's own functions with a stand-in for the model. The w
 the module's `_api`, `start_load` and `memory_check` and restores them afterwards.
 """
 
+import io
 import json
+import subprocess
 
 from local_models.capabilities.instruction_extraction import judge
 from local_models.capabilities.instruction_extraction.judge import (
@@ -232,3 +234,64 @@ def test_sidecar_behaviour(monkeypatch):
         "blank line before the marker"
     )
     assert split_quote("没有标记\n> 引用") == ("没有标记\n> 引用", ""), "no marker: text unchanged"
+
+
+def test_memory_check_reads_the_host_readers_verdict(monkeypatch):
+    def run(argv, **options):
+        assert argv[0] == judge.sys.executable and argv[-1] == "--memory-check"
+        return subprocess.CompletedProcess(argv, 0, "swap used 1 GiB\npressure level 1\n", "")
+
+    monkeypatch.setattr(judge.subprocess, "run", run)
+    assert judge.memory_check() == (True, "pressure level 1")
+    monkeypatch.setattr(
+        judge.subprocess,
+        "run",
+        lambda argv, **options: subprocess.CompletedProcess(argv, 1, "", "pressure level 2"),
+    )
+    assert judge.memory_check() == (False, "pressure level 2")
+    monkeypatch.setattr(
+        judge.subprocess,
+        "run",
+        lambda argv, **options: subprocess.CompletedProcess(argv, 0, "", ""),
+    )
+    assert judge.memory_check() == (True, "exit 0")
+
+    def hang(argv, **options):
+        raise subprocess.TimeoutExpired(argv, 2)
+
+    monkeypatch.setattr(judge.subprocess, "run", hang)
+    fits, readings = judge.memory_check()
+    assert not fits and "did not answer" in readings
+
+
+def test_main_dry_run_prints_the_prompt_and_calls_no_model(monkeypatch, capsys):
+    payload = {"message": {"text": "继续"}, "record": {"items": [], "last_restated": None}}
+    monkeypatch.setattr(judge.sys, "stdin", io.StringIO(json.dumps(payload)))
+    judge.main(["--dry-run"])
+    system, user = build_prompt(payload)
+    assert capsys.readouterr().out == system + "\n" + user + "\n"
+
+
+def test_main_reads_the_payload_and_prints_the_answer(monkeypatch, capsys):
+    payload = {
+        "message": {"text": "加一条约束"},
+        "record": {
+            "items": [{"id": "C-1", "level": "constraint", "state": "active"}],
+            "last_restated": None,
+        },
+    }
+    monkeypatch.setattr(judge.sys, "stdin", io.StringIO(json.dumps(payload)))
+    ordered = []
+    monkeypatch.setattr(judge, "ready", lambda url, model: ordered.append(("ready", url, model)))
+    monkeypatch.setattr(
+        judge,
+        "ask_ollama",
+        lambda system, user, url, model, **options: (
+            ordered.append(("ask", model))
+            or {"kind": "constraint", "reading": "加一条", "language": "zh", "confidence": 0.9}
+        ),
+    )
+    judge.main(["--model", "m", "--url", "http://x/api/chat"])
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["kind"] == "constraint" and answer["reading"] == "加一条"
+    assert ordered == [("ready", "http://x/api/chat", "m"), ("ask", "m")]

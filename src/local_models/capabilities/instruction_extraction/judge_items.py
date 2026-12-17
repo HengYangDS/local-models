@@ -68,7 +68,8 @@ def main(argv=None):
         if missing:
             raise SystemExit(f"check failed: rows without a projection {missing[:5]}")
         widest = max(
-            len(json.dumps(records[r["sha256"]]["items"], ensure_ascii=False)) for r in rows
+            (len(json.dumps(records[r["sha256"]]["items"], ensure_ascii=False)) for r in rows),
+            default=0,
         )
         if widest > 40000:
             raise SystemExit(

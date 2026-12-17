@@ -40,16 +40,15 @@ import argparse
 import base64
 import io
 import json
-import os
 import re
 import signal
 import subprocess
-import sys
 import threading
 import time
 import urllib.request
 
-from local_models.core.paths import evidence, models, scripts
+from local_models.core.host import SWAP_STOP_MIB, pressure_level, swap_used_mib
+from local_models.core.paths import derived, evidence, models, scripts
 
 ROOT = evidence("video")
 WEIGHTS = models("video")
@@ -61,7 +60,6 @@ PACKS = {
 }
 OUT = f"{ROOT}/out"
 SEED = 42
-SWAP_STOP_MIB = 32 * 1024  # the host's entry limit for heavy work
 OLLAMA = "http://127.0.0.1:11434"
 JUDGE = "qwen4:35b-a3b-q4_K_M"
 
@@ -133,21 +131,6 @@ RUNS = [{**p, "width": 768, "height": 512} for p in PROMPTS] + [
     {**PROMPTS[0], "name": "ocean-repeat", "width": 768, "height": 512},
     {**PROMPTS[0], "name": "ocean-hd", "width": 1280, "height": 704},
 ]
-
-
-def swap_used_mib() -> float | None:
-    found = re.search(r"used = ([0-9.]+)M", os.popen("/usr/sbin/sysctl -n vm.swapusage").read())
-    return float(found.group(1)) if found else None
-
-
-def pressure_level() -> int | None:
-    """The kernel's memory-pressure level: 1 normal, 2 warning. Swap can still look small at 2."""
-    try:
-        return int(
-            os.popen("/usr/sbin/sysctl -n kern.memorystatus_vm_pressure_level").read().strip()
-        )
-    except ValueError:
-        return None
 
 
 def utc() -> str:
@@ -241,7 +224,8 @@ def run_clip(
         threading.Thread(target=watch, daemon=True).start()
         code = child.wait()
     wall = time.perf_counter() - t0
-    text = open(log).read()
+    with open(log) as fh:
+        text = fh.read()
 
     def field(label: str) -> int | None:
         found = re.search(rf"^\s*(\d+)\s+{label}\s*$", text, re.M)
@@ -326,7 +310,8 @@ def generate(
                 flush=True,
             )
             break
-    manifest = json.load(open(f"{WEIGHTS}/manifest.json"))
+    with open(f"{WEIGHTS}/manifest.json") as fh:
+        manifest = json.load(fh)
     report = {
         "code_commit": os.popen(f"git -C {ROOT}/ltx-2-mlx rev-parse HEAD").read().strip(),
         "generation": pack,
@@ -339,7 +324,8 @@ def generate(
         "rows": rows,
     }
     path = f"{OUT}/gen-{time.strftime('%H%M%S', time.gmtime())}.json"
-    json.dump(report, open(path, "w"), indent=1)
+    with open(path, "w") as fh:
+        json.dump(report, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
     print(json.dumps({"event": "end", "utc": utc()}), flush=True)
 
@@ -414,7 +400,8 @@ def ask(image: str, question: str) -> str:
 
 
 def judge(gen_path: str) -> None:
-    report = json.load(open(gen_path))
+    with open(gen_path) as fh:
+        report = json.load(fh)
     rows = [r for r in report["rows"] if r.get("path")]
     by_name = {r["name"]: r for r in RUNS}
     images = {r["name"]: grid(r["path"]) for r in rows}
@@ -458,12 +445,9 @@ def judge(gen_path: str) -> None:
         headers={"Content-Type": "application/json"},
     )
     urllib.request.urlopen(unload, timeout=60).read()
-    path = gen_path.replace("/gen-", "/judge-")
-    json.dump(
-        {"gen": gen_path, "judge": JUDGE, "rows": out, "summary": summary},
-        open(path, "w"),
-        indent=1,
-    )
+    path = derived(gen_path, "/gen-", "/judge-")
+    with open(path, "w") as fh:
+        json.dump({"gen": gen_path, "judge": JUDGE, "rows": out, "summary": summary}, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
 
 
@@ -476,7 +460,8 @@ def listen(gen_path: str) -> None:
     import numpy as np
     from mlx_audio.stt.utils import load_model
 
-    report = json.load(open(gen_path))
+    with open(gen_path) as fh:
+        report = json.load(fh)
     model = load_model(asr_zh.MODELS["1.7b"])
     out = []
     for row in report["rows"]:
@@ -515,10 +500,9 @@ def listen(gen_path: str) -> None:
             }
         )
         print(json.dumps(out[-1]), flush=True)
-    path = gen_path.replace("/gen-", "/listen-")
-    json.dump(
-        {"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": out}, open(path, "w"), indent=1
-    )
+    path = derived(gen_path, "/gen-", "/listen-")
+    with open(path, "w") as fh:
+        json.dump({"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": out}, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
 
 

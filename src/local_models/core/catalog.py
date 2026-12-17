@@ -5,6 +5,7 @@ identity of downloaded weights (`weights/<package>.tsv`). Every reference betwee
 when they load, so a command never acts on a catalog that names something it does not declare.
 """
 
+import os
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -54,6 +55,16 @@ class Model:
     revision: str = ""
     licence: str = ""
     weights: str = ""  # a package under catalog/weights/, when this repository downloaded it
+
+    def snapshot(self) -> Path:
+        """The Hugging Face cache snapshot of the revision the catalog pins.
+
+        `HF_HUB_CACHE` moves the cache, as huggingface_hub reads it.
+        """
+        if not self.revision:
+            raise Invalid(f"models.toml: [{self.name}] declares no revision to pin a snapshot to")
+        hub = Path(os.environ.get("HF_HUB_CACHE") or Path.home() / ".cache" / "huggingface" / "hub")
+        return hub / f"models--{self.id.replace('/', '--')}" / "snapshots" / self.revision
 
 
 @dataclass(frozen=True)

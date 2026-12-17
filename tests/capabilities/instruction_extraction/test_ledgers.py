@@ -19,7 +19,6 @@ def test_samples_export_dedups_and_marks_control_replies(home, tmp_path, capsys)
     assert len(rows) == 4 and rows[3]["origin_class"] == "control_reply"
     assert rows[0]["kind"] is None
     assert "demo: 4 messages (1 control replies)" in capsys.readouterr().out
-    symphron_samples.main(["--selftest"])
     with pytest.raises(SystemExit, match="no words ledger"):
         symphron_samples.main(["--home", str(tmp_path), "--out", str(out)])
 
@@ -61,11 +60,11 @@ def test_eval_set_labels_messages_from_record_quotes(home, transcripts, tmp_path
 
 def test_eval_set_boundary_refuses_empty_and_unknown(capsys):
     with pytest.raises(SystemExit, match="no rows"):
-        eval_set.boundary([], 1)
+        eval_set.boundary([])
     with pytest.raises(SystemExit, match="no words of its own"):
-        eval_set.boundary([{"sha256": "abcdefgh", "text": "<!-- attach -->\n> q\n\n "}], 0)
+        eval_set.boundary([{"sha256": "abcdefgh", "text": "<!-- attach -->\n> q\n\n "}])
     with pytest.raises(SystemExit, match="level 'x'"):
-        eval_set.boundary([{"sha256": "abcdefgh", "text": "y", "label_level": "x"}], 0)
+        eval_set.boundary([{"sha256": "abcdefgh", "text": "y", "label_level": "x"}])
 
 
 def test_eval_set_size_limit_and_missing_context(home, tmp_path):
@@ -134,3 +133,11 @@ def test_render_cards_splits_proposals(home, tmp_path, capsys):
     assert "cards 2, abstained 1, unrelated 1" in capsys.readouterr().out
     assert render_cards.local_time(None) == ""
     assert render_cards.entries(tmp_path / "absent.jsonl") == []
+
+
+def test_render_cards_puts_each_placeholder_in_once():
+    cards = [{"text": "__LEVELS__ __NOTE__ __KEY__ __CARDS__ </script>", "key": "__LEVELS__"}]
+    page = render_cards.page(cards, "__NOTE__")
+    assert json.dumps(cards, ensure_ascii=False).replace("</", "<\\/") in page
+    assert '["goal", "constraint", "decision", "task", "question"]' in page
+    assert '"__NOTE__"' in page

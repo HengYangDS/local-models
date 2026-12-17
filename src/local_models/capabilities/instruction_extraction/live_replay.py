@@ -101,6 +101,15 @@ def entries(path):
     return [row["entry"] for row in read_jsonl(path)]
 
 
+def run_ledger(day):
+    """This run's seconds ledger; a later run the same day gets the next free name."""
+    path, n = day / "seconds.jsonl", 2
+    while path.exists():
+        path = day / f"seconds-{n}.jsonl"
+        n += 1
+    return path
+
+
 def persons(home, today):
     """Every own message of every record, newest first, as (record, entry)."""
     rows = []
@@ -219,7 +228,7 @@ def main(argv=None):
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--check", action="store_true", help="build every payload, call no model")
     parser.add_argument(
-        "--same-as", type=Path, help="replay exactly the messages of an earlier seconds.jsonl"
+        "--same-as", type=Path, help="replay exactly the messages of an earlier run's ledger"
     )
     options = parser.parse_args(argv)
     global symphron
@@ -261,7 +270,7 @@ def main(argv=None):
         return
 
     by_name = {record["name"]: record for record in table}
-    seconds_path = day / "seconds.jsonl"
+    seconds_path = run_ledger(day)
     seconds_path.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
     judged = 0

@@ -8,6 +8,7 @@ Usage: local-models eval instruction-extraction project eval-levels.jsonl projec
        [--retrieve K] [--check]
 """
 
+import argparse
 import collections
 import json
 import math
@@ -90,10 +91,18 @@ def bm25_ranker(items_by_record):
     return score
 
 
+def parser():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("src", help="the rows to project")
+    p.add_argument("out", help="where the projections are written")
+    p.add_argument("--retrieve", type=int, default=0, metavar="K", help="the K best items only")
+    p.add_argument("--check", action="store_true", help="report the projections, write nothing")
+    return p
+
+
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    src, out = argv[0], argv[1]
-    top = int(argv[argv.index("--retrieve") + 1]) if "--retrieve" in argv else 0
+    args = parser().parse_args(argv)
+    src, out, top = args.src, args.out, args.retrieve
     rows = read_jsonl(src)
     cache = {}
     for row in rows:
@@ -123,7 +132,7 @@ def main(argv=None):
         kept.append((row["text"], [item["id"] for item in items]))
         chars += len(json.dumps(items, ensure_ascii=False))
 
-    if "--check" in argv:
+    if args.check:
         seen = {(p["record"], len(p["items"])) for p in projected}
         print(
             f"check: {len(projected)} rows, {len(seen)} record/size pairs {sorted(seen)}, "

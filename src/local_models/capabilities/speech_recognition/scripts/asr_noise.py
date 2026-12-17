@@ -45,10 +45,8 @@ import collections
 import csv
 import glob
 import json
-import os
 import random
 import resource
-import sys
 import time
 
 import asr_zh  # the clip lists, normaliser and edit counter

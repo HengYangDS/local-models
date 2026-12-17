@@ -64,6 +64,19 @@ throughout (「本仓库可以纯英文」).
 - The absorption of `~/projects/local-ai-evals` and the rebuild of the ACE-Step and ltx-2-mlx
   environments are separate Changes.
 
+## Amendment: Repairs Under `harden-evaluations` (2026-12-17)
+
+On 2026-12-17 the owner directed the agent to decide independently and fix what should be
+fixed from a whole-repository view, at the essence (「你自行做最佳决策，要求应修尽修，全局视角，
+上位本质优化，追求理想终态」). The script-freeze rule above is amended for repairs only: a
+script may be changed to remove a defect that leaves how it computes its numbers unchanged, or
+to repair parsing or path handling when the recorded run's raw rows prove every recorded number
+unchanged; changing a measurement's method still happens only when the capability is measured
+again. The OpenSpec Change `harden-evaluations` carries the repairs and their tests: shared host
+readings and pinned snapshots, guarded sibling report paths, the Chinese denial parser, recorded
+picture token counts, per-run replay ledgers, one-pass page substitution, argument parsing,
+empty-input guards, and duplicate imports.
+
 ## Evidence and Revisit
 
 The design, its alternatives and its checks are the OpenSpec Change `capability-layout`, archived

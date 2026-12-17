@@ -208,7 +208,7 @@ def main(argv=None):
         )
         added += 1
 
-    boundary(rows, added)
+    boundary(rows)
     Path(args.out).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
     from collections import Counter
 
@@ -220,9 +220,9 @@ def main(argv=None):
     )
 
 
-def boundary(rows, added):
+def boundary(rows):
     """No row may go out empty, or carry a level the contract does not read."""
-    if added and not rows:
+    if not rows:
         raise SystemExit("refused: no rows would be written")
     for row in rows:
         if not ws(split_quote(row["text"])[0]):

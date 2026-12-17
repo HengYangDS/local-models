@@ -6,6 +6,7 @@ Usage: local-models eval instruction-extraction proposals eval-levels.jsonl judg
        proposals.md [--limit N] [--title TEXT]
 """
 
+import argparse
 import sys
 
 from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
@@ -40,12 +41,22 @@ def card(source, judged_row):
     return "\n".join(lines)
 
 
+def parser():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("labeled", help="the rows the judge read")
+    p.add_argument("judged", help="the judge's output rows")
+    p.add_argument("out", help="where the proposal list is written")
+    p.add_argument("--limit", type=int, default=0, metavar="N", help="at most N cards")
+    p.add_argument("--title", default="读法提案（全量）")
+    return p
+
+
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    rows = {r["sha256"]: r for r in read_jsonl(argv[0])}
-    judged = read_jsonl(argv[1])
-    out_path = argv[2]
-    limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 0
+    args = parser().parse_args(argv)
+    rows = {r["sha256"]: r for r in read_jsonl(args.labeled)}
+    judged = read_jsonl(args.judged)
+    out_path = args.out
+    limit = args.limit
 
     # A message the ledger exported twice keeps one card: same text, same judgement.
     seen, distinct = set(), []
@@ -76,11 +87,10 @@ def main(argv=None):
             f"### {number}. {source['time'][:16].replace('T', ' ')}\n\n" + card(source, judged_row)
         )
 
-    title = argv[argv.index("--title") + 1] if "--title" in argv else "读法提案（全量）"
     header = [
-        f"# {title}",
+        f"# {args.title}",
         "",
-        f"判读结果：`{argv[1]}`；消息取自 `{argv[0]}`。",
+        f"判读结果：`{args.judged}`；消息取自 `{args.labeled}`。",
         f"{len(distinct)} 条不同消息：{len(keep)} 条给出提案，{len(unsure)} 条判不了，"
         f"{len(drop)} 条判为不记。",
         "每张卡对应一条消息，接受、改、拒都由人定；这份文件不写任何记录。",

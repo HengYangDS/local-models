@@ -29,21 +29,15 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import json
-import os
 import resource
-import sys
 import time
 
+import align_real as ar
 import numpy as np
 from mlx_audio.audio_io import read as read_wav
 from mlx_audio.stt.utils import load_model
 
 from local_models.core.paths import evidence, tool_cache
-
-# The run uses `python -I`, which leaves the script's directory off sys.path.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import align_real as ar
 
 ALIGNER = tool_cache("narration-aligner")
 OUT = evidence("align") + "/real"

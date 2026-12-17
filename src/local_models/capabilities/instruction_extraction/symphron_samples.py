@@ -7,13 +7,14 @@ fill. The ledger is append-only and refuses a key with different text, so duplic
 if the same message was stored twice; the export dedups on (record, session, message_id, sha256).
 
 Usage: local-models eval instruction-extraction samples [--home DIR] [--record NAME]... [--out DIR]
-       [--selftest]
 """
 
 import argparse
 import json
 import sys
 from pathlib import Path
+
+from local_models.core import paths
 
 DEFAULT_HOME = Path("~/.config/symphron")
 LABEL_FIELDS = {"kind": None, "target": None, "restate": None, "language": None}
@@ -51,67 +52,12 @@ def read_ledger(path):
     return out
 
 
-def selftest():
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as tmp:
-        home = Path(tmp)
-        rec = home / "records" / "demo"
-        rec.mkdir(parents=True)
-        entries = [
-            {
-                "agent": "claude-code",
-                "session": "s1",
-                "message_id": "m1",
-                "sha256": "a",
-                "timestamp": "2026-12-14T09:00:00+08:00",
-                "source": "own",
-                "text": "第一条",
-            },
-            {
-                "agent": "claude-code",
-                "session": "s1",
-                "message_id": "m1",
-                "sha256": "a",
-                "timestamp": "2026-12-14T09:00:00+08:00",
-                "source": "own",
-                "text": "第一条",
-            },
-            {
-                "agent": "claude-code",
-                "session": "s1",
-                "message_id": "m2",
-                "sha256": "b",
-                "timestamp": "2026-12-14T09:01:00+08:00",
-                "source": "control",
-                "text": "认可",
-                "control": "answer",
-                "question": "是否认可 C-1 v2",
-            },
-        ]
-        (rec / "words.jsonl").write_text(
-            "".join(
-                json.dumps({"entry": e, "prev": ""}, ensure_ascii=False) + "\n" for e in entries
-            )
-        )
-        rows = read_ledger(rec / "words.jsonl")
-        assert len(rows) == 2, rows
-        assert rows[0]["text"] == "第一条" and rows[0]["kind"] is None
-        assert rows[1]["origin_class"] == "control_reply" and rows[1]["control"] == "answer"
-        assert records(home) == ["demo"]
-    print("selftest ok")
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--home", default=str(DEFAULT_HOME.expanduser()))
     ap.add_argument("--record", action="append", help="record name; default: every record")
-    ap.add_argument("--out", default="build/evidence/symphron-samples")
-    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--out", default=paths.evidence("symphron-samples"))
     args = ap.parse_args(argv)
-    if args.selftest:
-        selftest()
-        return
     home = Path(args.home).expanduser()
     names = args.record or records(home)
     if not names:

@@ -7,6 +7,7 @@ it stays standard library only and parseable by Python 3.11. `evidence`, `models
 """
 
 import os
+import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -43,3 +44,14 @@ def tool_cache(name: str) -> str:
 def scripts(capability: str) -> str:
     """The measurement scripts of one capability, named as in the catalog."""
     return str(CAPABILITIES / capability.replace("-", "_") / "scripts")
+
+
+def derived(source: str, pattern: str, replacement: str) -> str:
+    """A sibling output path: `source` with `pattern` replaced by `replacement`.
+
+    Refuses when the name does not change, because the output would be the input the caller read.
+    """
+    out = re.sub(pattern, replacement, source)
+    if out == source:
+        raise SystemExit(f"{source}: {pattern!r} changes nothing; refusing to overwrite the input")
+    return out

@@ -491,7 +491,7 @@ def decide(payload, ask):
     return validate(answer, payload)
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--url", default=DEFAULT_URL)
@@ -503,7 +503,7 @@ def main():
         "(the delivery hook leaves about 10)",
     )
     ap.add_argument("--dry-run", action="store_true", help="print the prompt, call no model")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     payload = json.loads(sys.stdin.read())
     if args.dry_run:
         system, user = build_prompt(payload)

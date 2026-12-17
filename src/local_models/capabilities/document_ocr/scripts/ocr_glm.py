@@ -12,7 +12,6 @@ answers the question.
 Model work on the GPU, so it runs through the host ticket.
 """
 
-import glob
 import json
 import os
 import sys
@@ -23,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 from ocr_degraded import coverage, normalise, variants
 
+from local_models.core import catalog
 from local_models.core.paths import BUILD, EVIDENCE
 
 TRUTH = EVIDENCE / "loose" / "ocr-truth.txt"
@@ -36,17 +36,14 @@ PROMPT = "Text Recognition:"
 
 
 def model_path() -> Path:
-    """The cached GLM-OCR snapshot, refusing a cache without one."""
-    hub = Path(os.environ.get("HF_HUB_CACHE") or Path.home() / ".cache/huggingface/hub")
-    found = sorted(glob.glob(str(hub / "models--zai-org--GLM-OCR/snapshots/*")))
-    if not found:
-        raise SystemExit("zai-org/GLM-OCR is not in the Hugging Face cache")
-    return Path(found[-1])
+    """The cached GLM-OCR snapshot the catalog pins, refusing a cache without one."""
+    path = catalog.load().models["glm-ocr"].snapshot()
+    if not path.is_dir():
+        raise SystemExit(f"zai-org/GLM-OCR is not in the Hugging Face cache at {path}")
+    return path
 
 
 def main() -> None:
-    import sys
-
     only = sys.argv[1] if len(sys.argv) > 1 else None
     from mlx_vlm import generate, load
 

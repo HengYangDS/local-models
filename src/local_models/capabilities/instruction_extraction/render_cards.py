@@ -17,6 +17,7 @@ Usage: local-models eval instruction-extraction cards --home DIR --out FILE [--h
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -127,15 +128,18 @@ PAGE = Path(__file__).with_name("review-page.html").read_text(encoding="utf-8")
 
 
 def page(cards, key):
-    def data(value):
-        return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
+    values = {
+        "__CARDS__": cards,
+        "__LEVELS__": list(LEVELS),
+        "__NOTE__": LEVEL_NOTE,
+        "__KEY__": key,
+    }
 
-    return (
-        PAGE.replace("__CARDS__", data(cards))
-        .replace("__LEVELS__", data(list(LEVELS)))
-        .replace("__NOTE__", data(LEVEL_NOTE))
-        .replace("__KEY__", data(key))
-    )
+    def data(match):
+        return json.dumps(values[match.group(0)], ensure_ascii=False).replace("</", "<\\/")
+
+    # One pass, so a message that contains a placeholder is not replaced a second time.
+    return re.sub("|".join(values), data, PAGE)
 
 
 def main(argv=None):
