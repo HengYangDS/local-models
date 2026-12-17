@@ -1,0 +1,14 @@
+---
+subject: docs:research:audio-understanding
+role: index
+state: canonical
+relations: {}
+---
+
+# Audio understanding research
+
+The candidate shortlist from the absorbed record and the measurements of Qwen2-Audio on this
+host.
+
+- [Gemma 4 audio: an unmeasured candidate (2026-10-12)](2026-10-12-gemma-audio-candidate.md)
+- [Audio understanding with Qwen2-Audio (2026-12-09)](2026-12-09-qwen2-audio.md)
