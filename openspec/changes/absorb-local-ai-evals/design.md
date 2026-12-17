@@ -139,8 +139,9 @@ answered in the files or here:
    `qwen3.8:27b-q4_K_M` was measured on 2026-12-16 as the instruction-extraction sidecar's
    judge. Reworded.
 6. The text-embedding page described a dated `/v1/embeddings` pilot with no evidence
-   directory; it is the absorbed evaluator's contract fixture, exercised by its tests against
-   a mock server. The page and indexes now say so and report no number.
+   directory; it is the contract fixture of the evaluator in `~/projects/local-ai-evals`,
+   exercised by its tests against a mock server, and the package itself was not absorbed. The
+   page and indexes now say so and report no number.
 7. D2 cited "the 42 bundles the preserved record names" with no source; the clause is removed.
 8. Task 3.1 placed ACE-Step under speech-synthesis although its page is under music-generation;
    corrected. Evidence rule 3 now names the 2026-11-08 Laya run's `request.identity` as its
@@ -150,5 +151,11 @@ answered in the files or here:
 10. The capabilities index listed `computer-use` as installed but not measured and then called
     the Fara pilot its one measurement; the paragraph now gives its `untested` status and says
     the pilot records one first action, not a qualification.
+
+A further read-only review of the same diff (`/ponytail:ponytail-review`, 2026-12-17) raised
+two points: the text-embedding page and item 6 called the evaluator "absorbed" although the
+package is out of scope, and `tests/core/test_fixtures.py` recomputed SHA-256 instead of
+calling `local_models.core.weights.sha256`. The page and item 6 now name the evaluator of the
+source repository and say the package was not absorbed, and the test calls `sha256`.
 
 No finding remains open.

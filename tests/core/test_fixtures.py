@@ -1,7 +1,6 @@
-import hashlib
 import json
 
-from local_models.core import fixtures
+from local_models.core import fixtures, weights
 from local_models.core.paths import FIXTURES
 
 
@@ -16,7 +15,7 @@ def stored_sample_problems(root):
         if len(waves) != 1:
             problems.append(f"{record.relative_to(root)}: found {len(waves)} .wav files beside it")
             continue
-        observed = hashlib.sha256(waves[0].read_bytes()).hexdigest()
+        observed = weights.sha256(waves[0])
         if observed != digest:
             problems.append(f"{waves[0].relative_to(root)}: recorded {digest}, observed {observed}")
     return problems
