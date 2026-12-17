@@ -1,0 +1,13 @@
+---
+subject: docs:research:video-generation
+role: index
+state: canonical
+relations: {}
+---
+
+# Video generation research
+
+The held Lightricks LTX-2.5 original candidate, and the measurements of LTX-2.3 and LTX-2.5.
+
+- [Lightricks LTX-2.5 original: a held candidate (2026-10-12)](2026-10-12-ltx-original-candidate.md)
+- [Video generation: LTX-2.3 and LTX-2.5 (2026-12-09)](2026-12-09-ltx.md)
