@@ -130,7 +130,8 @@ def edit_distance(a: list[str], b: list[str]) -> int:
 
 
 def esc_cases() -> list[dict]:
-    rows = list(csv.DictReader(open(f"{ENV}/ESC-50-master/meta/esc50.csv")))
+    with open(f"{ENV}/ESC-50-master/meta/esc50.csv") as fh:
+        rows = list(csv.DictReader(fh))
     cases = [
         {
             "path": f"{ENV}/ESC-50-master/audio/{row['filename']}",
@@ -159,9 +160,9 @@ def emotion_cases() -> list[dict]:
 
 
 def speech_cases() -> list[dict]:
-    return [
-        {"path": m["path"], "expected": m["text"]} for m in json.load(open(f"{ASR}/manifest.json"))
-    ]
+    with open(f"{ASR}/manifest.json") as fh:
+        manifest = json.load(fh)
+    return [{"path": m["path"], "expected": m["text"]} for m in manifest]
 
 
 SOUND_CLOSED = (

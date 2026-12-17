@@ -85,7 +85,8 @@ def aishell() -> list[tuple[str, str]]:
 
 
 def librispeech() -> list[tuple[str, str]]:
-    man = json.load(open(f"{OUT}/manifest.json"))
+    with open(f"{OUT}/manifest.json") as fh:
+        man = json.load(fh)
     return [(m["path"], m["text"]) for m in man][: MAX_CLIPS["English"]]
 
 

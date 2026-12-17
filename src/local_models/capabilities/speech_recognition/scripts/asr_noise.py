@@ -101,9 +101,10 @@ def tile(x: np.ndarray, length: int, rng: random.Random) -> np.ndarray:
 
 def esc_beds() -> dict[str, list[str]]:
     by_class = collections.defaultdict(list)
-    for row in csv.DictReader(open(f"{ESC}/meta/esc50.csv")):
-        if row["category"] in STREET_CLASSES:
-            by_class[row["category"]].append(f"{ESC}/audio/{row['filename']}")
+    with open(f"{ESC}/meta/esc50.csv") as fh:
+        for row in csv.DictReader(fh):
+            if row["category"] in STREET_CLASSES:
+                by_class[row["category"]].append(f"{ESC}/audio/{row['filename']}")
     for paths in by_class.values():
         paths.sort()
     return by_class

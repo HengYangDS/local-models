@@ -35,7 +35,8 @@ def result_file() -> str:
 
 def main() -> None:
     path = sys.argv[1] if len(sys.argv) > 1 else result_file()
-    report = json.load(open(path))
+    with open(path) as fh:
+        report = json.load(fh)
     print("file", path)
     print("peak_rss_gb", report["peak_rss_gb"])
 
