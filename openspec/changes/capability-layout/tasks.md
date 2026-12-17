@@ -55,7 +55,7 @@
 ## 6. Verification
 
 - [x] 6.1 Run `mise run check` and `ethos prove --readiness --execute`; done when both pass.
-- [ ] 6.2 Have a reviewer who has not seen the change review the whole diff, comparing each
+- [x] 6.2 Have a reviewer who has not seen the change review the whole diff, comparing each
       translated page with its source; done when each finding is answered in code or in this design.
 
 ## Workflow follow-up
