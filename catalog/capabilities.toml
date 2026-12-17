@@ -1,7 +1,8 @@
 # The jobs a local model does on this host, named for their effect. `status` is "chosen" (measured
 # here, with the models to use), "untested" (a model is installed, no measurement yet) or "omitted"
-# (deliberately without a model, with the reason). `alternatives` are models measured here that a
-# consumer may pin instead. The evidence and trade-offs are in docs/reference/capabilities/.
+# (deliberately without a model, with the reason). `alternatives` are the other models a consumer
+# may pin without `doctor` reporting it; not all of them are measured, and each capability's page in
+# docs/reference/capabilities/ says which are, with the evidence and trade-offs.
 
 [text-generation]
 effect = "Answer, plan, call tools and read long context in text."

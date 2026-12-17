@@ -1,7 +1,8 @@
 # How each model is reached on this host. A server is called over HTTP; an interpreter is a Python
 # that holds a model library and runs a capability's measurement scripts; a command is run as it
 # ships. A relative location is taken from the repository root. `doctor` checks that each one exists
-# and, where a version is declared, that its package is at that version.
+# and, where a version is declared, that its package is at that version and `module`, the import
+# its scripts need, loads.
 
 [ollama]
 kind = "server"
@@ -16,6 +17,7 @@ location = "~/Library/Application Support/uv/tools/mlx-audio/bin/python"
 # Upgraded from 0.6.11 on 2026-12-17; the speech numbers in research were measured on earlier releases.
 version = "0.6.12"
 package = "mlx-audio"
+module = "mlx_audio"
 
 [mlx-vlm]
 kind = "interpreter"
@@ -23,6 +25,7 @@ location = "~/Library/Application Support/uv/tools/mlx-vlm/bin/python"
 # Upgraded from 0.8.4 on 2026-12-17; the OCR numbers in research were measured on 0.8.4.
 version = "0.8.5"
 package = "mlx-vlm"
+module = "mlx_vlm"
 
 [hindsight-embed]
 # The interpreter on this host that has both mlx and mlx_lm, which the reranker loads.
@@ -30,24 +33,28 @@ kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/hindsight-embed/bin/python"
 version = "1.3.2"
 package = "hindsight-embed"
+module = "hindsight_embed"
 
 [glmocr]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/glmocr/bin/python"
 version = "0.1.5"
 package = "glmocr"
+module = "glmocr"
 
 [laya-apple]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/laya-apple/bin/python"
 version = "1.7.0"
 package = "laya-apple"
+module = "laya_apple"
 
 [semble]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/semble/bin/python"
 version = "0.9.1"
 package = "semble"
+module = "semble"
 
 [mmembed]
 # A venv built for the multimodal embedding run, with mlx-vlm and mlx-audio.
@@ -55,18 +62,21 @@ kind = "interpreter"
 location = "build/evidence/mmembed/.venv/bin/python"
 version = "0.8.4"
 package = "mlx-vlm"
+module = "mlx_vlm"
 
 [ace-step]
 kind = "interpreter"
 location = "build/evidence/music/ACE-Step-1.5/.venv/bin/python"
 version = "1.5.0"
 package = "ace-step"
+module = "acestep"
 
 [ltx-2-mlx]
 kind = "interpreter"
 location = "build/evidence/video/ltx-2-mlx/.venv/bin/python"
 version = "0.18.0"
 package = "ltx-pipelines-mlx"
+module = "ltx_pipelines_mlx"
 
 [mflux]
 # mflux 0.24.0 through uvx, resolved offline from uv's own cache; nothing is installed for it.
@@ -75,6 +85,7 @@ location = "/opt/homebrew/bin/uvx"
 args = ["--offline", "--from", "mflux==0.24.0", "python"]
 version = "0.24.0"
 package = "mflux"
+module = "mflux"
 
 [pypinyin]
 # The lyric rating of music generation compares in pinyin; pypinyin 0.55.0 through uvx, as above.
@@ -83,3 +94,4 @@ location = "/opt/homebrew/bin/uvx"
 args = ["--offline", "--from", "pypinyin==0.55.0", "python"]
 version = "0.55.0"
 package = "pypinyin"
+module = "pypinyin"

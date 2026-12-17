@@ -27,14 +27,21 @@ def _server_version(url: str, opener) -> str:
         raise Unreachable(f"{request_url}: {error}") from error
 
 
-def _package_version(python: list[str], package: str, run=subprocess.run) -> str:
-    done = run(
-        [*python, "-I", "-c", f"import importlib.metadata as m; print(m.version({package!r}))"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
+def _package_version(python: list[str], package: str, module: str = "", run=subprocess.run) -> str:
+    """The installed version of `package`, or "" when it is absent or `module` does not import.
+
+    Metadata alone survives a broken install (an editable package whose source moved), so the
+    module the scripts import is located too.
+    """
+    probe = f"import importlib.metadata as m; print(m.version({package!r}))"
+    if module:
+        probe = f"import importlib.util as u; assert u.find_spec({module!r}); {probe}"
+    try:
+        done = run(
+            [*python, "-I", "-c", probe], capture_output=True, text=True, timeout=30, check=False
+        )
+    except OSError, subprocess.TimeoutExpired:
+        return ""
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
@@ -57,7 +64,9 @@ def runtimes(c: catalog_module.Catalog, opener, run=subprocess.run) -> list[str]
             if not runtime.version:
                 continue
             observed = (
-                _package_version(runtime.python(), runtime.package, run) if runtime.package else ""
+                _package_version(runtime.python(), runtime.package, runtime.module, run)
+                if runtime.package
+                else ""
             )
         if runtime.version and observed != runtime.version:
             found.append(f"{where}: declared {runtime.version}, found {observed or 'nothing'}")
@@ -83,6 +92,15 @@ def consumers(c: catalog_module.Catalog, read: Callable = pins.read) -> list[str
                 found.append(
                     f"{where}: pins {value!r}, not one of {sorted(allowed)} for {capability.name}"
                 )
+    for consumer in c.consumers.values():
+        for pin in consumer.runs:
+            where = f"consumers.{consumer.name} ({pin.file} {pin.key})"
+            try:
+                value = read(pin.file, pin.key)
+            except pins.Unreadable as error:
+                found.append(f"{where}: {error}")
+                continue
+            found.extend(f"{where}: {line}" for line in _run_differences(value, pin.script))
     values: dict[tuple[str, str], list[tuple[str, object]]] = defaultdict(list)
     for consumer in c.consumers.values():
         for pin in consumer.settings:
@@ -97,6 +115,18 @@ def consumers(c: catalog_module.Catalog, read: Callable = pins.read) -> list[str
             listed = ", ".join(f"{name}={value!r}" for name, value in sent)
             found.append(f"runtimes.{runtime}: callers send different {setting}: {listed}")
     return found
+
+
+def _run_differences(value, script: str) -> list[str]:
+    """Whether a consumer's command line names an existing copy of this repository's `script`.
+
+    Any checkout of the repository counts, so a work lane does not report the canonical one.
+    """
+    words = value if isinstance(value, list) else [value]
+    named = [str(w) for w in words if isinstance(w, str) and w.endswith(f"/{script}")]
+    if not named:
+        return [f"runs {value!r}, not this repository's {script}"]
+    return [f"{path} does not exist" for path in named if not Path(path).expanduser().is_file()]
 
 
 def weight_records(c: catalog_module.Catalog, root: Path | None = None) -> list[str]:

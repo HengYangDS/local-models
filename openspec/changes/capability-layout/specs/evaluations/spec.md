@@ -30,7 +30,8 @@ admission ticket, and SHALL say how to queue one.
 #### Scenario: A heavy evaluation started directly
 
 - **WHEN** a heavy evaluation is started outside a ticket
-- **THEN** the command exits 3 before starting anything and prints the command that queues it
+- **THEN** the command exits 75 (`EX_TEMPFAIL`) before starting anything and prints the command
+  that queues it, which runs in a ticket's child without the repository's environment
 
 ### Requirement: The suite loads no model
 
