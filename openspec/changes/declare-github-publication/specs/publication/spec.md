@@ -11,14 +11,10 @@ The repository SHALL name its publication peers in the `publication` table of
 
 #### Scenario: Accepted `dev` is published to GitHub
 
-- **WHEN** `ethos publish --ref refs/heads/dev --probe-remote` runs on accepted `dev`
+- **WHEN** `ethos publish --ref refs/heads/dev --probe-remote --expect-head <sha>` runs from the
+  accepted root checked out on `dev`
 - **THEN** the command names the GitHub peer and its remote `origin` instead of reporting
   `publication_peers_missing`
-
-#### Scenario: A peer claims CI without a CI surface
-
-- **WHEN** a peer declares the `ci_cd` capability and names no CI surface file that exists
-- **THEN** ETHOS reports the missing surface and publishes nothing
 
 ### Requirement: A private peer claims no public namespace
 

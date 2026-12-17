@@ -32,8 +32,16 @@ workflow.
   together with its file.
 - **`git_remote = "origin"`.** The peer names the remote that exists; renaming it to match other
   repositories would change every clone's configuration for no gain.
+- **Publish from the accepted root after closeout.** `ethos publish --ref refs/heads/dev` pushes
+  the checkout's HEAD to the target branch. The command therefore runs from
+  `~/projects/local-models`, checked out on `dev` at the accepted head, once this Change has
+  landed, with `--expect-head <accepted-dev-head>`; run from a Work Lane, it would push the
+  Change commit instead.
 
 ## Risks / Trade-offs
 
 - [The repository later becomes public] → The role changes to `public_distribution` in the same
   Change that changes the visibility.
+- [History rebuild while the role is not `public_distribution`] → A rebuild is refused with
+  `rebuild_public_peer_unresolved`, because ETHOS finds its public namespace only through a peer
+  with that role. No rebuild is planned; a Change that needs one declares the public role first.
