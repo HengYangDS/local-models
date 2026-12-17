@@ -63,5 +63,5 @@
 
 - [x] 7.1 Record the Change in `CHANGELOG.md` and run `mise run check`; done when every check
       passes.
-- [ ] 7.2 Review the Change independently and read-only, and answer each finding in code or in
+- [x] 7.2 Review the Change independently and read-only, and answer each finding in code or in
       `design.md`; done when no finding is open.
