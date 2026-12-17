@@ -147,6 +147,16 @@ def test_judge_items_check_accepts_an_empty_source(tmp_path, capsys):
     assert "check ok: 0 rows projected" in capsys.readouterr().out
 
 
+def test_project_items_refuses_an_empty_source(tmp_path):
+    empty = write(tmp_path / "empty.jsonl", [])
+    out = tmp_path / "projections.jsonl"
+    with pytest.raises(SystemExit, match="no rows to project"):
+        project_items.main([str(empty), str(out), "--check"])
+    with pytest.raises(SystemExit, match="no rows to project"):
+        project_items.main([str(empty), str(out)])
+    assert not out.exists()
+
+
 def test_project_items_and_proposals_refuse_unknown_flags(tmp_path):
     with pytest.raises(SystemExit) as error:
         project_items.main([str(tmp_path / "a"), str(tmp_path / "b"), "--bogus"])

@@ -40,7 +40,7 @@ from PIL import Image, ImageFilter
 from local_models.core.paths import LOOSE, evidence
 
 PAGE = str(LOOSE / "ocr-page.png")
-TRUTH = str(LOOSE / "ocr-truth.txt")
+TRUTH = LOOSE / "ocr-truth.txt"
 OUT = evidence("ocr-degraded")
 BASE = "http://127.0.0.1:11434"
 MODEL = "qwen4:35b-a3b-q4_K_M"
