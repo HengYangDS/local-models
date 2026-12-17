@@ -6,7 +6,8 @@ JSON line per message with the fields the judge takes plus empty label fields fo
 fill. The ledger is append-only and refuses a key with different text, so duplicates only appear
 if the same message was stored twice; the export dedups on (record, session, message_id, sha256).
 
-Usage: symphron_samples.py [--home DIR] [--record NAME]... [--out DIR] [--selftest]
+Usage: local-models eval instruction-extraction samples [--home DIR] [--record NAME]... [--out DIR]
+       [--selftest]
 """
 
 import argparse

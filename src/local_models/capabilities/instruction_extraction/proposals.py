@@ -2,7 +2,8 @@
 keep, one line per message it cannot judge, and a count for the ones it would not keep. Nothing is
 written to any record.
 
-Usage: proposals.py eval-levels.jsonl judged.jsonl proposals.md [--limit N] [--title TEXT]
+Usage: local-models eval instruction-extraction proposals eval-levels.jsonl judged.jsonl
+       proposals.md [--limit N] [--title TEXT]
 """
 
 import sys

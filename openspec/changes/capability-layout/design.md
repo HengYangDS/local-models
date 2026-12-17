@@ -96,7 +96,7 @@ catalog/                        declared facts, TOML, one file per kind
   weights/<package>.tsv         per-file size and sha256 of the weights this repository downloads
 fixtures/<name>.json            shared evaluation corpora, by name, read by several capabilities
 src/local_models/
-  core/                         paths, fixtures, catalog, pins, doctor, weights, host, evaluations
+  core/                         paths, fixtures, catalog, pins, doctor, weights, evaluations
   capabilities/<capability>/    one package per capability; __init__ declares its evaluations
     scripts/                    measurement scripts, each run in its runtime's interpreter (D5)
   cli.py                        local-models doctor | verify | eval

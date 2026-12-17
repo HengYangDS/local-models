@@ -4,7 +4,8 @@ their level and a 50-character words excerpt, never the one the message fed (the
 Default: every item in force (`state` active). With `--retrieve K`: the K items in force whose words
 best match the message under BM25, so the judge sees a topic slice instead of the whole record.
 
-Usage: project_items.py eval-levels.jsonl projections.jsonl [--retrieve K] [--check]
+Usage: local-models eval instruction-extraction project eval-levels.jsonl projections.jsonl
+       [--retrieve K] [--check]
 """
 
 import collections
