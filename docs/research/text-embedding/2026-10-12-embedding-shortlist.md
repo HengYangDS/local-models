@@ -9,9 +9,11 @@ relations:
 # Text embedding shortlist and the `/v1/embeddings` contract (2026-10-12)
 
 This page records the shortlist of the retrieval-embedding role as it stood on 2026-10-12 and
-the `/v1/embeddings` contract fixture of the evaluator in `~/projects/local-ai-evals`. The page
-was absorbed from that repository on 2026-12-17; its evidence is under
-`build/evidence/local-ai-evals/`. The evaluator package itself was not absorbed.
+the `/v1/embeddings` contract fixture of the evaluator that lived in `~/projects/local-ai-evals`.
+The page was absorbed from that repository on 2026-12-17; its evidence is under
+`build/evidence/local-ai-evals/`. The evaluator package itself was not absorbed. On 2026-12-17 the
+repository was archived under `~/projects/handoffs/2026-12-17-local-ai-evals/` (a Git bundle
+and an evidence archive) and removed from `~/projects/`.
 
 ## Shortlist
 
@@ -26,12 +28,12 @@ The role's effect was labelled-query recall and NDCG in an exact versioned vecto
 
 ## The `/v1/embeddings` contract fixture
 
-The evaluator in `~/projects/local-ai-evals` implemented a contract fixture for five serial
+The evaluator in the archived repository implemented a contract fixture for five serial
 `/v1/embeddings` requests over two bilingual queries and three owned documents. Query
 instructions follow the pinned Qwen model contract and the exact
 `Instruct: {instruction}\nQuery:{query}` template. The client checks the raw 4096-dimensional
 vectors, their L2 norm, conservation of the reported usage against the sampled tokens, and the
-cosine ordering; all five requests share one absolute timeout. The fixture is
+cosine ordering; all five requests share one absolute timeout. The fixture was
 `local_ai_evals/retrieval.py` in that repository, exercised by its tests against a mock server;
 the package was not absorbed here. No directory under `build/evidence/local-ai-evals/` records
 a run, so this is a contract control, not a measurement of the installed model, and no number
