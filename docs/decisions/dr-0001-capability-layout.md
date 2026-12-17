@@ -66,7 +66,6 @@ throughout (「本仓库可以纯英文」).
 
 ## Evidence and Revisit
 
-The design, its alternatives and its checks are the OpenSpec Change `capability-layout`
-(`openspec/changes/capability-layout/`, archived under `openspec/changes/archive/` when it
-lands). Revisit if a capability cannot be named for its effect without naming its consumer, or
+The design, its alternatives and its checks are the OpenSpec Change `capability-layout`, archived
+at `openspec/changes/archive/2026-12-17-capability-layout/`. Revisit if a capability cannot be named for its effect without naming its consumer, or
 if two capabilities keep sharing one evaluation.
