@@ -31,22 +31,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import csv
 import json
-import os
+import re
 import resource
-import sys
 import time
 
+import audio_understanding as au
 import numpy as np
 from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_audio, load_model
 from mlx_audio.tts.utils import load_model as load_tts
 
 from local_models.core.paths import evidence, tool_cache
-
-# The run uses `python -I`, which leaves the script's directory off sys.path.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import audio_understanding as au
 
 VOICE = tool_cache("narration-voice")
 RECOGNISER = tool_cache("narration-recognizer")
@@ -94,8 +89,21 @@ ZH_WORDS = {
     "door knock": {"敲门", "门"},
     "helicopter": {"直升机", "飞机"},
 }
-NOTHING = {"没有", "没有任何", "无", "安静", "只有人声", "听不到", "nothing", "silent", "none"}
-NEGATIONS = ("没有", "没听到", "听不到", "不是", "no ", "not ", "nothing")
+DENIALS = (
+    "没有",
+    "没听到",
+    "听不到",
+    "不是",
+    "无",
+    "安静",
+    "只有人声",
+    "no ",
+    "not ",
+    "nothing",
+    "silent",
+    "none",
+)
+CLAUSES = re.compile(r"[，,。.;；:：!！?？\n]")
 
 
 def zh_prompt() -> str:
@@ -116,18 +124,20 @@ def background_prompt() -> str:
 def pick_zh(answer: str, options: list[str]) -> str | None:
     """The class the answer names in Chinese, or "nothing" for silence.
 
-    Every negation in the sentence is read first, so "没有雨声" does not count as naming rain.
+    A denial covers the rest of its clause, so "没有雨声" names no class and "不是狗叫，是警笛"
+    names only the siren.
     """
-    text = answer.strip()
-    named = None
+    text = answer.strip().lower()
+    positive = "\n".join(
+        clause[: min([at for neg in DENIALS if (at := clause.find(neg)) >= 0], default=len(clause))]
+        for clause in CLAUSES.split(text)
+    )
     for option in options:
-        if any(term in text for term in ZH_WORDS[option]):
-            named = option
-            break
-    # "没有雨声" names rain but denies it; a denial that names nothing is silence.
-    if any(neg in text for neg in NOTHING):
-        return "nothing" if named is None else named
-    return named
+        if any(term in positive for term in ZH_WORDS[option]):
+            return option
+    if any(neg in text for neg in DENIALS):
+        return "nothing"
+    return None
 
 
 def rms(x: np.ndarray) -> float:
@@ -157,11 +167,12 @@ def speak(model, text: str) -> np.ndarray:
 
 
 def esc_pool(category: str, need: int, avoid_src: set[str]) -> list[dict]:
-    rows = [
-        r
-        for r in csv.DictReader(open(f"{ENV}/ESC-50-master/meta/esc50.csv"))
-        if r["category"] == category and r["src_file"] not in avoid_src
-    ]
+    with open(f"{ENV}/ESC-50-master/meta/esc50.csv") as fh:
+        rows = [
+            r
+            for r in csv.DictReader(fh)
+            if r["category"] == category and r["src_file"] not in avoid_src
+        ]
     rows.sort(key=lambda r: r["filename"])
     step = max(1, len(rows) // need)
     return [

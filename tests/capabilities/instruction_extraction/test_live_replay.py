@@ -66,6 +66,14 @@ def test_replay_stores_one_proposal_per_message(replay, home, tmp_path, capsys):
     assert [r["kind"] for r in rows] == ["task", "task"]
     live_replay.main([*base(home, tmp_path), "--same-as", str(seconds)])
     assert "3 messages" in capsys.readouterr().out
+    # A later run the same day keeps its own ledger and summary.
+    second = next((tmp_path / "out").glob("*/seconds-2.jsonl"))
+    rows = [json.loads(line) for line in second.read_text().splitlines()]
+    assert [r["message_id"] for r in rows] == ["m1", "m2", "m1"]
+    assert [r["message_id"] for r in map(json.loads, seconds.read_text().splitlines())] == [
+        "m1",
+        "m2",
+    ]
     missing = tmp_path / "missing.jsonl"
     missing.write_text(json.dumps({"message_id": "x"}) + "\n\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="names 1 messages, 0 found"):

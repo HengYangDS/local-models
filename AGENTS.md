@@ -25,11 +25,14 @@ own rules; what happened on a given day belongs in `docs/research/workstation/`,
   the interpreter its runtime declares in `catalog/runtimes.toml`. Do not call a script's path
   directly.
 - A measurement script in `scripts/` imports only the standard library, its runtime's library,
-  its siblings, `local_models.core.paths` and `local_models.core.fixtures`, and parses as
-  Python 3.11 so that every runtime can run it; the suite checks this. Its first two lines add
-  its own directory and `src/` to `sys.path`, because it runs under `-I`. Paths come from
-  `local_models.core.paths` and shared corpora from `fixtures/`, never from hard-coded host
-  paths or another script's source.
+  its siblings and the shared core modules `local_models.core.paths`,
+  `local_models.core.fixtures`, `local_models.core.host` and `local_models.core.catalog`, and
+  parses as Python 3.11 so that every runtime can run it; the suite checks this. Its first two
+  lines add its own directory and `src/` to `sys.path`, because it runs under `-I`. Paths come
+  from `local_models.core.paths`, shared corpora from `fixtures/`, host readings from
+  `local_models.core.host` and a pinned snapshot from `catalog.Model.snapshot()`, never from
+  hard-coded host paths or another script's source. A sibling report path is derived with
+  `local_models.core.paths.derived`.
 - A script that calls Ollama sets `num_ctx` from its longest prompt. The other evidence rules
   are [docs/governance/evidence.md](docs/governance/evidence.md).
 

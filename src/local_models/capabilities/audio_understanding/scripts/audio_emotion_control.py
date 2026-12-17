@@ -22,18 +22,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import collections
 import json
-import os
-import sys
 import time
 
+import audio_understanding as au
 from mlx_audio.stt.utils import load_audio, load_model
 
 from local_models.core.paths import evidence
-
-# The run uses `python -I`, which leaves the script's directory off sys.path.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import audio_understanding as au
 
 PER_CLASS = 6
 OPEN = (

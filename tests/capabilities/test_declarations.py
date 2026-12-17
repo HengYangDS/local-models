@@ -2,7 +2,8 @@
 
 The scripts run in their runtimes' own interpreters, so the suite checks them statically: each is
 declared, its runtime is a declared interpreter, it parses as Python 3.11, and it imports nothing
-of this package beyond the paths and the fixtures, which those interpreters can load.
+of this package beyond the shared core modules those interpreters can load: the paths, the
+fixtures, the host readings and the catalog.
 """
 
 import ast
@@ -16,7 +17,13 @@ from local_models.core import catalog, evaluations, paths
 
 CAPABILITIES = cli.capability_modules()
 SCRIPTS = sorted(Path(paths.CAPABILITIES).glob("*/scripts/*.py"))
-ALLOWED = {"local_models.core.paths", "local_models.core.fixtures", "local_models.core"}
+ALLOWED = {
+    "local_models.core.paths",
+    "local_models.core.fixtures",
+    "local_models.core.host",
+    "local_models.core.catalog",
+    "local_models.core",
+}
 
 
 def declared():
@@ -62,7 +69,7 @@ def test_every_script_is_declared_or_imported_by_one():
 
 
 @pytest.mark.parametrize("path", SCRIPTS, ids=lambda path: path.name)
-def test_each_script_parses_as_python_311_and_imports_only_paths_and_fixtures(path):
+def test_each_script_parses_as_python_311_and_imports_only_the_shared_core(path):
     tree = ast.parse(path.read_text(encoding="utf-8"), feature_version=(3, 11))
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -72,10 +79,22 @@ def test_each_script_parses_as_python_311_and_imports_only_paths_and_fixtures(pa
         if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("local_models"):
             assert node.module in ALLOWED, f"{path.name} imports {node.module}"
             if node.module == "local_models.core":
-                assert {alias.name for alias in node.names} <= {"paths", "fixtures"}
+                assert {alias.name for alias in node.names} <= {
+                    "paths",
+                    "fixtures",
+                    "host",
+                    "catalog",
+                }
 
 
-IMPORTED_BY_SCRIPTS = ["__init__.py", "core/__init__.py", "core/paths.py", "core/fixtures.py"]
+IMPORTED_BY_SCRIPTS = [
+    "__init__.py",
+    "core/__init__.py",
+    "core/paths.py",
+    "core/fixtures.py",
+    "core/host.py",
+    "core/catalog.py",
+]
 
 
 @pytest.mark.parametrize("name", IMPORTED_BY_SCRIPTS)

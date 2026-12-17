@@ -13,7 +13,7 @@ run, scored by character edit distance against the page's own text:
 - shadow: a light gradient across the page, as from a hand or a window.
 - blur 1.2 and 2.5 pixels: a hand that moved.
 - lowres: downscaled to 700 px wide and back, so the glyphs are few pixels tall.
-- photo: perspective, shadow, blur, downscale and JPEG at quality 60 together -- the ordinary case.
+- photo: blur, shadow, downscale and JPEG at quality 60 together -- the ordinary case.
 
 OCR runs through the local Ollama server's qwen4 model, the same one the clean number came from.
 
@@ -190,10 +190,8 @@ def ocr(image: Image.Image) -> tuple[str, float]:
 
 
 def main() -> None:
-    import sys
-
     only = sys.argv[1] if len(sys.argv) > 1 else None
-    truth = normalise(open(TRUTH).read())
+    truth = normalise(TRUTH.read_text())
     print(
         json.dumps(
             {

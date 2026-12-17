@@ -16,6 +16,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Three evidence rules in `docs/governance/evidence.md`: a fixture pass is not a qualification, the parent recomputes the score from raw output, and every run binds the inputs it rests on.
 - `local_models.core.paths.models()` gives the directory of a downloaded weights package.
 
+### Fixed
+
+- `local_models.core.host` holds the host's swap and memory-pressure readings once, for the video and music measurement scripts.
+- `local_models.core.paths.derived` derives a sibling report path and refuses one that equals its input; the video and music scripts derive their judge, listen, transcripts and rated reports through it.
+- `catalog.Model.snapshot()` is the one mapping from a catalog model and its pinned revision to its Hugging Face cache snapshot; the OCR script and the pipeline runner use it, and the pipeline waits against a monotonic clock.
+- The Chinese sound parser scopes a denial to its clause, so "没有雨声" is silence and "不是狗叫，是警笛" names the siren; the recorded 2026-12-10 numbers are unchanged.
+- The multimodal embedding report records the picture token counts it observes.
+- A live replay run writes its own seconds ledger, so two runs on one day do not share rows.
+- The review page substitutes its four placeholders in one pass.
+- `project_items` and `proposals` parse arguments with `argparse`; `score` handles zero and one judged row; `judge_items --check` accepts an empty source; `eval_set.boundary` refuses empty rows.
+- Duplicate imports and repeated path inserts are removed from the measurement scripts; `reorder_regions` and `symphron_samples` drop their `--selftest` entry points, whose checks live in the test suite.
+
 ### Changed
 
 - The repository is organised by model capability: measurement scripts moved from `bench/<modality>/` to `src/local_models/capabilities/<capability>/scripts/`, and the shared corpora to `fixtures/`.

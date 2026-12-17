@@ -18,7 +18,6 @@ import collections
 import glob
 import json
 import re
-import sys
 
 from local_models.core.paths import evidence
 

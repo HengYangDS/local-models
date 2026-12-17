@@ -36,7 +36,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  #
 import argparse
 import csv
 import json
-import os
 import resource
 import tarfile
 import time
@@ -195,7 +194,7 @@ class Embedder:
         self.ip = AutoImageProcessor.from_pretrained(self.path)
         self.load_s = round(time.perf_counter() - t0, 1)
         self.audio_tokens = None
-        self.image_tokens = None
+        self.image_tokens: list[int] = []
 
     def text(self, texts: list[str], batch: int = 16) -> np.ndarray:
         out = []
@@ -254,6 +253,8 @@ class Embedder:
             pixel = mx.array(proc["pixel_values"])
             position = mx.array(proc["image_position_ids"])
             n = int(self.model.get_image_features(pixel, position).shape[0])
+            if n not in self.image_tokens:
+                self.image_tokens.append(n)
             ids = (
                 [self._special("boi_token_id", "<|image>")]
                 + [self.tok.image_token_id] * n
@@ -271,7 +272,8 @@ class Embedder:
 
 
 def esc_cases(per_class: int) -> list[dict]:
-    rows = list(csv.DictReader(open(f"{ESC}/meta/esc50.csv")))
+    with open(f"{ESC}/meta/esc50.csv") as fh:
+        rows = list(csv.DictReader(fh))
     by_class: dict[str, list[str]] = {}
     for row in rows:
         by_class.setdefault(row["category"], []).append(row["filename"])
@@ -479,7 +481,7 @@ def main() -> None:
         "image": r_image,
         "text": r_text,
         "audio_tokens": e.audio_tokens,
-        "image_tokens": e.image_tokens,
+        "image_tokens": sorted(e.image_tokens),
         "clips": len(cases),
         "images_n": len(images),
         "audio_rows": audio_rows,

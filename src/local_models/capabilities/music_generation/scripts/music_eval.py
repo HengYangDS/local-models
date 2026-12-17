@@ -39,13 +39,12 @@ sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  #
 import argparse
 import glob
 import json
-import os
 import re
 import resource
-import sys
 import time
 
-from local_models.core.paths import evidence, models, scripts
+from local_models.core.host import SWAP_STOP_MIB, pressure_level, swap_used_mib
+from local_models.core.paths import derived, evidence, models, scripts
 
 ROOT = evidence("music")
 ACE = f"{ROOT}/ACE-Step-1.5"
@@ -53,24 +52,6 @@ WEIGHTS = models("music")
 OUT = f"{ROOT}/out"
 EXAMPLES = f"{ACE}/examples/text2music"
 SEED = 42
-SWAP_STOP_MIB = 32 * 1024  # the host's entry limit for heavy work
-
-
-def swap_used_mib() -> float | None:
-    """Swap in use now, from sysctl; None when it cannot be read, which also stops the batch."""
-    text = os.popen("/usr/sbin/sysctl -n vm.swapusage").read()
-    found = re.search(r"used = ([0-9.]+)M", text)
-    return float(found.group(1)) if found else None
-
-
-def pressure_level() -> int | None:
-    """The kernel's memory-pressure level: 1 normal, 2 warning. Swap can still look small at 2."""
-    try:
-        return int(
-            os.popen("/usr/sbin/sysctl -n kern.memorystatus_vm_pressure_level").read().strip()
-        )
-    except ValueError:
-        return None
 
 
 def examples(per_language: int) -> list[dict]:
@@ -83,7 +64,8 @@ def examples(per_language: int) -> list[dict]:
     for language in ("zh", "en"):
         found = []
         for path in sorted(glob.glob(f"{EXAMPLES}/example_*.json"), key=number):
-            data = json.load(open(path))
+            with open(path) as fh:
+                data = json.load(fh)
             if data.get("language") == language:
                 found.append({"name": os.path.basename(path)[:-5], **data})
             if len(found) == per_language:
@@ -253,9 +235,11 @@ def generate(per_language: int, only: str | None) -> None:
             )
             break
 
+    with open(f"{WEIGHTS}/manifest.json") as fh:
+        weights_revision = json.load(fh)["revision"]
     report = {
         "code_commit": os.popen(f"git -C {ACE} rev-parse HEAD").read().strip(),
-        "weights_revision": json.load(open(f"{WEIGHTS}/manifest.json"))["revision"],
+        "weights_revision": weights_revision,
         "dit": "acestep-v15-turbo",
         "lm": "acestep-5Hz-lm-1.7B",
         "steps": 8,
@@ -269,7 +253,8 @@ def generate(per_language: int, only: str | None) -> None:
         "rows": rows,
     }
     path = f"{OUT}/gen-{time.strftime('%H%M%S', time.gmtime())}.json"
-    json.dump(report, open(path, "w"), ensure_ascii=False, indent=1)
+    with open(path, "w") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
     print(
         json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
@@ -286,7 +271,8 @@ def transcribe(gen_path: str) -> None:
     import asr_zh
     from mlx_audio.stt.utils import load_audio, load_model
 
-    report = json.load(open(gen_path))
+    with open(gen_path) as fh:
+        report = json.load(fh)
     by_name = {c["name"]: c for c in examples(100)}
     model = load_model(asr_zh.MODELS["1.7b"])
     rows = []
@@ -308,13 +294,14 @@ def transcribe(gen_path: str) -> None:
             }
         )
         print(json.dumps({k: v for k, v in rows[-1].items() if k != "heard"}), flush=True)
-    path = gen_path.replace("/gen-", "/transcripts-")
-    json.dump(
-        {"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": rows},
-        open(path, "w"),
-        ensure_ascii=False,
-        indent=1,
-    )
+    path = derived(gen_path, "/gen-", "/transcripts-")
+    with open(path, "w") as fh:
+        json.dump(
+            {"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": rows},
+            fh,
+            ensure_ascii=False,
+            indent=1,
+        )
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
 
 
@@ -373,7 +360,8 @@ def distance(heard: list[str], want: list[str]) -> int:
 def rate(transcripts_path: str) -> None:
     """Lyric error per song from saved transcripts, with the other-song control alongside."""
     sys.path.insert(0, scripts("speech-recognition"))
-    record = json.load(open(transcripts_path))
+    with open(transcripts_path) as fh:
+        record = json.load(fh)
     by_name = {c["name"]: c for c in examples(100)}
     rows = record["rows"]
 
@@ -433,8 +421,9 @@ def rate(transcripts_path: str) -> None:
                 ),
                 flush=True,
             )
-    path = re.sub(r"/(?:score|transcripts)-", "/rated-", transcripts_path)
-    json.dump({"transcripts": transcripts_path, "rows": out}, open(path, "w"), indent=1)
+    path = derived(transcripts_path, r"/(?:score|transcripts)-", "/rated-")
+    with open(path, "w") as fh:
+        json.dump({"transcripts": transcripts_path, "rows": out}, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
 
 

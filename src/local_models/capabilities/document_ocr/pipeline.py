@@ -24,14 +24,12 @@ from pathlib import Path
 from local_models.core import catalog
 from local_models.core.paths import WORK
 
-HUB = Path.home() / ".cache" / "huggingface" / "hub"
 READY_SECONDS = 180
 
 
 def snapshot(c: catalog.Catalog) -> Path:
     """The Hugging Face snapshot of the GLM-OCR revision the catalog pins."""
-    model = c.models["glm-ocr"]
-    return HUB / f"models--{model.id.replace('/', '--')}" / "snapshots" / model.revision
+    return c.models["glm-ocr"].snapshot()
 
 
 def server_ready(port: int, opener=urllib.request.urlopen) -> bool:
@@ -78,7 +76,12 @@ def commands(c: catalog.Catalog, args) -> tuple[list[str], list[str]]:
 
 
 def main(
-    argv=None, popen=subprocess.Popen, run=subprocess.run, ready=server_ready, sleep=time.sleep
+    argv=None,
+    popen=subprocess.Popen,
+    run=subprocess.run,
+    ready=server_ready,
+    sleep=time.sleep,
+    clock=time.monotonic,
 ):
     args = parser().parse_args(argv)
     server_command, parse_command = commands(catalog.load(), args)
@@ -90,15 +93,14 @@ def main(
     with server_log.open("w") as log:
         server = popen(server_command, stdout=log, stderr=subprocess.STDOUT)
     try:
-        waited = 0
+        start = clock()
         while not ready(args.port):
-            if waited >= READY_SECONDS or server.poll() is not None:
+            if clock() - start >= READY_SECONDS or server.poll() is not None:
                 tail = server_log.read_text(errors="replace").splitlines()[-20:]
-                print(f"server did not become ready in {waited}s", *tail, sep="\n")
+                print(f"server did not become ready in {round(clock() - start)}s", *tail, sep="\n")
                 return 3
             sleep(1)
-            waited += 1
-        print(f"server ready after {waited}s")
+        print(f"server ready after {round(clock() - start)}s")
         with parse_log.open("w") as log:
             status = run(parse_command, stdout=log, stderr=subprocess.STDOUT).returncode
         print(f"parse status={status}, log={parse_log}, output={args.out}")

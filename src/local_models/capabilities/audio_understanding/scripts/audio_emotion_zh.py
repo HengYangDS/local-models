@@ -25,18 +25,13 @@ sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  #
 import collections
 import glob
 import json
-import os
 import re
-import sys
 import time
 
+import audio_understanding as au
 from mlx_audio.stt.utils import load_audio, load_model
 
 from local_models.core.paths import evidence
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import audio_understanding as au
 
 ZH = evidence("audio") + "/emotion-zh/casia/CASIA"
 PER_CLASS = 8
@@ -117,7 +112,7 @@ def pick_language(answer: str, options: list[str]) -> str | None:
     return best
 
 
-def zh_prompt(options: list[str], forward: bool) -> str:
+def zh_prompt(options: list[str]) -> str:
     names = [CLASSES_ZH[o] for o in options]
     return "选项：" + "、".join(names) + "。这段录音里说话人的情绪是哪一个？只回答选项里的一个词。"
 
@@ -159,8 +154,8 @@ def main() -> None:
             "seconds_audio": round(len(audio) / 16000, 2),
         }
         for key, prompt in (
-            ("zh_forward", zh_prompt(forward, True)),
-            ("zh_reversed", zh_prompt(backward, False)),
+            ("zh_forward", zh_prompt(forward)),
+            ("zh_reversed", zh_prompt(backward)),
             ("zh_open", OPEN_ZH),
             ("en_forward", en_prompt(forward)),
             ("en_open", OPEN_EN),

@@ -131,3 +131,11 @@ def test_weight_records_are_found_by_package(tmp_path):
     write(tmp_path, **{"models.toml": MODELS + 'weights = "pkg"\n'})
     (tmp_path / "weights" / "pkg.tsv").write_text("a\t1\tff\n", encoding="utf-8")
     assert catalog.load(tmp_path).weights["pkg"].name == "pkg.tsv"
+
+
+def test_a_model_snapshot_follows_the_cache_and_the_pinned_revision(monkeypatch, tmp_path):
+    model = catalog.Model("glm-ocr", "zai-org/GLM-OCR", "mlx-vlm", "hf", revision="abc")
+    monkeypatch.setenv("HF_HUB_CACHE", str(tmp_path))
+    assert model.snapshot() == tmp_path / "models--zai-org--GLM-OCR" / "snapshots" / "abc"
+    with pytest.raises(catalog.Invalid, match="no revision"):
+        catalog.Model("glm-ocr", "zai-org/GLM-OCR", "mlx-vlm", "hf").snapshot()

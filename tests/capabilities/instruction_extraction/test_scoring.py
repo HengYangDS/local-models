@@ -4,7 +4,12 @@ import json
 
 import pytest
 
-from local_models.capabilities.instruction_extraction import judge_items, proposals, score
+from local_models.capabilities.instruction_extraction import (
+    judge_items,
+    project_items,
+    proposals,
+    score,
+)
 
 
 def write(path, rows):
@@ -125,3 +130,27 @@ def test_judge_items_check_refuses_a_missing_projection(batch, tmp_path):
     source = write(tmp_path / "source.jsonl", [labeled("z", "task")])
     with pytest.raises(SystemExit, match="without a projection"):
         judge_items.main([str(batch[0]), str(source), str(tmp_path / "o"), "--check"])
+
+
+def test_score_handles_no_judged_rows_and_a_single_row(tmp_path, capsys):
+    rows = write(tmp_path / "l.jsonl", [labeled("a", "task")])
+    score.main([str(rows), str(write(tmp_path / "e.jsonl", []))])
+    assert "latency s: no judged rows; model-call failures 0" in capsys.readouterr().out
+    score.main([str(rows), str(write(tmp_path / "o.jsonl", [judged("a", "task", 2.5)]))])
+    assert "p50 2.5 p90 2.5 max 2.5" in capsys.readouterr().out
+
+
+def test_judge_items_check_accepts_an_empty_source(tmp_path, capsys):
+    projections = write(tmp_path / "p.jsonl", [])
+    source = write(tmp_path / "s.jsonl", [])
+    judge_items.main([str(projections), str(source), str(tmp_path / "o"), "--check"])
+    assert "check ok: 0 rows projected" in capsys.readouterr().out
+
+
+def test_project_items_and_proposals_refuse_unknown_flags(tmp_path):
+    with pytest.raises(SystemExit) as error:
+        project_items.main([str(tmp_path / "a"), str(tmp_path / "b"), "--bogus"])
+    assert error.value.code == 2
+    with pytest.raises(SystemExit) as error:
+        proposals.main([str(tmp_path / "a"), str(tmp_path / "b"), str(tmp_path / "c"), "--bogus"])
+    assert error.value.code == 2

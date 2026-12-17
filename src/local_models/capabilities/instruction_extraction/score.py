@@ -189,12 +189,15 @@ def main(argv=None):
             f"named a target and the level matched: {named_right}/{targets['all']} "
             "of the named kept rows"
         )
-    print(
-        f"latency s: p50 {statistics.median(latencies):.1f} "
-        f"p90 {statistics.quantiles(latencies, n=10)[8]:.1f} max {max(latencies):.1f}; "
-        f"model-call failures "
-        f"{sum(1 for j in judged if failed_call(j))}"
-    )
+    if latencies:
+        ordered = sorted(latencies)
+        p90 = statistics.quantiles(ordered, n=10)[8] if len(ordered) > 1 else ordered[0]
+        latency = (
+            f"latency s: p50 {statistics.median(ordered):.1f} p90 {p90:.1f} max {ordered[-1]:.1f}"
+        )
+    else:
+        latency = "latency s: no judged rows"
+    print(f"{latency}; model-call failures {sum(1 for j in judged if failed_call(j))}")
 
 
 if __name__ == "__main__":

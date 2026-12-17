@@ -29,11 +29,23 @@ def fake_catalog(monkeypatch):
     monkeypatch.setattr(pipeline, "WORK", pipeline.WORK.parent / "test-work")
 
 
+class Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
 def test_commands_name_the_pinned_snapshot_and_both_runtimes(monkeypatch, tmp_path):
     fake_catalog(monkeypatch)
+    monkeypatch.setenv("HF_HUB_CACHE", str(tmp_path / "hub"))
     args = pipeline.parser().parse_args(["page.png", str(tmp_path), "--config", "k.yaml"])
     server, parse = pipeline.commands(catalog.load(), args)
-    snap = str(pipeline.HUB / "models--zai-org--GLM-OCR" / "snapshots" / "abc")
+    snap = str(tmp_path / "hub" / "models--zai-org--GLM-OCR" / "snapshots" / "abc")
     assert server[0] == "/rt/mlx-vlm" and snap in server and server[-1] == "1"
     assert parse[:5] == ["/rt/glmocr", "-I", "-m", "glmocr", "parse"]
     assert parse[6:8] == ["--config", "k.yaml"] and snap in parse
@@ -41,14 +53,15 @@ def test_commands_name_the_pinned_snapshot_and_both_runtimes(monkeypatch, tmp_pa
 
 def test_a_ready_server_runs_the_parse_and_is_stopped(monkeypatch, tmp_path, capsys):
     fake_catalog(monkeypatch)
-    server = Server()
+    server, clock = Server(), Clock()
     calls = iter([False, True])
     status = pipeline.main(
         ["page.png", str(tmp_path / "out")],
         popen=lambda command, stdout, stderr: server,
         run=lambda command, stdout, stderr: types.SimpleNamespace(returncode=0),
         ready=lambda port: next(calls),
-        sleep=lambda seconds: None,
+        sleep=clock.sleep,
+        clock=clock,
     )
     assert status == 0 and server.stopped
     assert "server ready after 1s" in capsys.readouterr().out
@@ -56,14 +69,31 @@ def test_a_ready_server_runs_the_parse_and_is_stopped(monkeypatch, tmp_path, cap
 
 def test_a_server_that_exits_stops_the_run(monkeypatch, tmp_path, capsys):
     fake_catalog(monkeypatch)
+    clock = Clock()
     status = pipeline.main(
         ["page.png", str(tmp_path / "out"), "--tag", "t"],
         popen=lambda command, stdout, stderr: Server(exits=1),
         run=None,
         ready=lambda port: False,
-        sleep=lambda seconds: None,
+        sleep=clock.sleep,
+        clock=clock,
     )
     assert status == 3 and "did not become ready" in capsys.readouterr().out
+
+
+def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path, capsys):
+    fake_catalog(monkeypatch)
+    clock = Clock()
+    status = pipeline.main(
+        ["page.png", str(tmp_path / "out"), "--tag", "t"],
+        popen=lambda command, stdout, stderr: Server(),
+        run=None,
+        ready=lambda port: False,
+        sleep=clock.sleep,
+        clock=clock,
+    )
+    assert status == 3 and clock.now == pipeline.READY_SECONDS
+    assert f"did not become ready in {pipeline.READY_SECONDS}s" in capsys.readouterr().out
 
 
 def test_server_ready_reads_the_models_endpoint():
