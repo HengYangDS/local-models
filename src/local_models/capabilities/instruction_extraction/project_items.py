@@ -132,6 +132,8 @@ def main(argv=None):
         kept.append((row["text"], [item["id"] for item in items]))
         chars += len(json.dumps(items, ensure_ascii=False))
 
+    if not projected:
+        raise SystemExit("refused: no rows to project")
     if args.check:
         seen = {(p["record"], len(p["items"])) for p in projected}
         print(

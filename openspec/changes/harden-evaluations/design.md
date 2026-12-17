@@ -111,3 +111,25 @@ amendment.
 ## Open Questions
 
 None.
+
+## Independent review (2026-12-17)
+
+A reviewer who had not seen the Change read commit `c6fc096` and returned two Must fix findings
+and one Nice to have. Each is answered in the files or here:
+
+1. `ocr_degraded.py` defined `TRUTH` as a string and the new close-a-file fix called
+   `TRUTH.read_text()`, which would crash the declared `document-ocr degraded` evaluation.
+   `TRUTH` is now a `Path`, and `tests/capabilities/document_ocr/test_ocr_scripts.py` checks
+   its type and that it reads as a path.
+2. `project_items.py --check` divided by zero on an empty source and the write path wrote an
+   empty file. The script now refuses an empty source with "no rows to project", and the
+   scoring test covers both the check and the write path.
+3. The new `ocr_glm.model_path()` had no behavioural test. The same OCR script test stubs PIL
+   and the catalog, and shows the pinned snapshot path and the refusal when it is absent.
+
+The reviewer also confirmed against the recorded 2026-10-12 sound run's 440 rows that the old
+and new `pick_zh` agree on every row. After the review, a further sweep of the scripts closed
+the six remaining unguarded file reads (`audio_analysis.py`, `audio_understanding.py`,
+`align_real.py`, `asr_noise.py`, `asr_noise_analysis.py`, `asr_zh_analysis.py`).
+
+No finding remains open.

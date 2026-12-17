@@ -59,5 +59,6 @@
 - [x] 5.1 Run `mise run check`; done when every check passes (the ticket of 2026-12-17 15:14
       CST exited 0 with uv lock, Ruff format and lint, the suite with coverage, OpenSpec
       validation and Prettier all passing).
-- [ ] 5.2 Review the Change independently and read-only, and answer each finding in code or in
-      `design.md`; done when no finding is open.
+- [x] 5.2 Review the Change independently and read-only, and answer each finding in code or in
+      `design.md`; done when no finding is open (two Must fix and one Nice to have findings
+      answered, see `design.md`).
