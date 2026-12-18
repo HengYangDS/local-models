@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
-from ocr_degraded import coverage, normalise, variants
+from ocr_degraded import normalise, score_reply, variants
 
 from local_models.core import catalog
 from local_models.core.paths import BUILD, EVIDENCE
@@ -45,9 +45,10 @@ def model_path() -> Path:
 
 def main() -> None:
     only = sys.argv[1] if len(sys.argv) > 1 else None
+    chosen = variants(only)  # refuses an unknown variant before the model loads
+    truth = normalise(TRUTH.read_text())
     from mlx_vlm import generate, load
 
-    truth = normalise(TRUTH.read_text())
     print(
         json.dumps(
             {
@@ -67,38 +68,40 @@ def main() -> None:
 
     prompt = apply_chat_template(processor, model.config, PROMPT, num_images=1)
     IMAGES.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%H%M%S", time.gmtime())
+    rows_path = f"{OUT}-{stamp}.rows.jsonl"
     rows = []
-    for name, image in variants(only):
-        path = IMAGES / f"{name}.png"
-        image.save(path, format="PNG")
-        t0 = time.perf_counter()
-        result = generate(
-            model,
-            processor,
-            prompt,
-            image=str(path),
-            max_tokens=900,
-            temperature=0.0,
-            verbose=False,
-        )
-        seconds = time.perf_counter() - t0
-        text = result.text.strip()
-        got = normalise(text)
-        missed = coverage(got, truth)
-        row = {
-            "variant": name,
-            "seconds": round(seconds, 1),
-            "chars_out": len(got),
-            "truth_missed": missed,
-            "char_accuracy": round(1 - missed / max(len(truth), 1), 3),
-            "text": text,
-        }
-        rows.append(row)
-        print(json.dumps({"event": "variant", **row}, ensure_ascii=False), flush=True)
-    path = f"{OUT}-{time.strftime('%H%M%S', time.gmtime())}.out"
-    with open(path, "w") as fh:
-        json.dump({"truth_chars": len(truth), "rows": rows}, fh, ensure_ascii=False, indent=1)
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    try:
+        for name, image in chosen:
+            path = IMAGES / f"{name}.png"
+            image.save(path, format="PNG")
+            t0 = time.perf_counter()
+            result = generate(
+                model,
+                processor,
+                prompt,
+                image=str(path),
+                max_tokens=900,
+                temperature=0.0,
+                verbose=False,
+            )
+            seconds = time.perf_counter() - t0
+            row = {
+                "variant": name,
+                "seconds": round(seconds, 1),
+                **score_reply({"response": result.text}, truth),
+            }
+            with open(rows_path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            rows.append(row)
+            print(json.dumps({"event": "variant", **row}, ensure_ascii=False), flush=True)
+    finally:
+        path = f"{OUT}-{stamp}.out"
+        with open(path, "w") as fh:
+            json.dump({"truth_chars": len(truth), "rows": rows}, fh, ensure_ascii=False, indent=1)
+        print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    if not any(r.get("char_accuracy") is not None for r in rows):
+        raise SystemExit(f"no variant produced a scorable reply; see {path}")
     print(
         json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
         flush=True,

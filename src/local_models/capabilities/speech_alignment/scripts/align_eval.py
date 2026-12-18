@@ -74,6 +74,11 @@ def peak_gb() -> float:
     return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)
 
 
+def transcript(sentences: list[str], lang_code: str) -> str:
+    """The text the aligner reads: Chinese runs together, English keeps a space between it."""
+    return "".join(sentences) if lang_code == "zh" else " ".join(sentences)
+
+
 def synth(voice, sentences, lang_code, path):
     clips, starts, cursor = [], [], 0.0
     sr = None
@@ -89,7 +94,7 @@ def synth(voice, sentences, lang_code, path):
     clips.append(np.zeros(int(GAP * sr), dtype=clips[-1].dtype))
     joined = np.concatenate(clips)
     write_wav(path, joined, sr)
-    return path, starts, len(joined) / sr, "".join(sentences)
+    return path, starts, len(joined) / sr, transcript(sentences, lang_code)
 
 
 def score(aligner, path, text, starts, duration, lang, sentences):

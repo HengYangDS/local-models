@@ -168,7 +168,7 @@ class Noise:
             parts = []
             for category in picked:
                 path = self.rng.choice(self.street[category])
-                parts.append(tile(self.esc(path), length, self.rng))
+                parts.append(level(tile(self.esc(path), length, self.rng)))
             bed = np.sum(parts, axis=0)
             return (bed / max(np.abs(bed).max(), 1e-9)).astype(np.float32)
         if kind == "crowd":
@@ -184,23 +184,40 @@ class Noise:
         if kind == "babble":
             picked = self.rng.sample(self.voice_names, min(BABBLE_VOICES, len(self.voice_names)))
             parts = [
-                tile(self.voice(self.rng.choice(self.voices[name])), length, self.rng)
+                level(tile(self.voice(self.rng.choice(self.voices[name])), length, self.rng))
                 for name in picked
             ]
-            bed = np.sum(parts, axis=0) / len(parts)
+            bed = np.sum(parts, axis=0)
             return (bed / max(np.abs(bed).max(), 1e-9)).astype(np.float32)
         raise ValueError(kind)
 
 
-def mix(speech: np.ndarray, bed: np.ndarray, snr_db: float) -> tuple[np.ndarray, float]:
-    """Speech plus the bed at the requested SNR; returns the mix and the ratio actually reached."""
+def level(x: np.ndarray) -> np.ndarray:
+    """`x` scaled to unit RMS, so summed parts contribute equally whatever their recording."""
+    return x / max(rms(x), 1e-9)
+
+
+def mix(speech: np.ndarray, bed: np.ndarray, snr_db: float) -> tuple[np.ndarray, float | None]:
+    """Speech plus the bed at the requested SNR; returns the mix and the ratio actually reached.
+
+    The ratio is measured on the two float32 parts that were written, not recomputed from the
+    requested value, so a broken mix shows up as a wrong `measured_snr`.
+    """
     scale = rms(speech) / max(rms(bed), 1e-9) / (10 ** (snr_db / 20))
-    mixed = speech + bed * scale
-    reached = 20 * np.log10(rms(speech) / max(rms(bed * scale), 1e-9))
-    peak = float(np.abs(mixed).max())
+    speech_part = speech.astype(np.float32)
+    bed_part = (bed * scale).astype(np.float32)
+    peak = float(np.abs(speech_part + bed_part).max())
     if peak > 0.95:  # scaling both keeps the ratio intact
-        mixed = mixed * (0.95 / peak)
-    return mixed.astype(np.float32), float(reached)
+        speech_part = (speech_part * (0.95 / peak)).astype(np.float32)
+        bed_part = (bed_part * (0.95 / peak)).astype(np.float32)
+    mixed = (speech_part + bed_part).astype(np.float32)
+    speech_rms, noise_rms = rms(speech_part), rms(bed_part)
+    reached = (
+        None
+        if speech_rms < 1e-9 or noise_rms < 1e-9
+        else 20 * float(np.log10(speech_rms / noise_rms))
+    )
+    return mixed, reached
 
 
 def score(heard: str, expected: str) -> dict:
@@ -218,19 +235,97 @@ def score(heard: str, expected: str) -> dict:
     }
 
 
+KINDS = ("white", "street", "babble", "crowd")
+
+
+def append_row(path: str, row: dict) -> None:
+    """Append one finished item to the run's JSONL side file, so a later failure keeps it."""
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def tables_of(rows: list[dict], kinds: list[str], snrs: list[float]) -> dict:
+    tables = {}
+    for kind in ["clean"] + kinds:
+        for snr in [None] if kind == "clean" else snrs:
+            part = [r for r in rows if r["kind"] == kind and r["snr"] == snr]
+            chars = sum(r["ref_chars"] for r in part)
+            folded = sum(r["folded_ref_chars"] for r in part)
+            key = "clean" if kind == "clean" else f"{kind}@{snr:g}"
+            tables[key] = {
+                "n": len(part),
+                "cer": round(sum(r["distance"] for r in part) / max(chars, 1), 4),
+                "cer_folded": round(sum(r["folded_distance"] for r in part) / max(folded, 1), 4),
+                "empty": sum(1 for r in part if not r["heard"]),
+            }
+    return tables
+
+
+def run_model(
+    name: str, cases: list[dict], kinds: list[str], snrs: list[float], rows_path: str
+) -> dict:
+    t0 = time.perf_counter()
+    model = load_model(MODELS[name])
+    load_s = time.perf_counter() - t0
+    rows, audio_s, gen_s = [], 0.0, 0.0
+    for case in cases:
+        pcm = load_audio(case["path"], sr=16000)
+        t1 = time.perf_counter()
+        heard = model.generate(pcm, language="Chinese", max_tokens=256).text.strip()
+        gen_s += time.perf_counter() - t1
+        audio_s += len(pcm) / 16000
+        row = {
+            **{k: v for k, v in case.items() if k != "path"},
+            "heard": heard,
+            **score(heard, case["expected"]),
+        }
+        rows.append(row)
+        append_row(rows_path, row)
+    return {
+        "model": name,
+        "load_s": round(load_s, 1),
+        "audio_s": round(audio_s, 1),
+        "gen_s": round(gen_s, 1),
+        "rtf": round(gen_s / max(audio_s, 1e-9), 3),
+        "cells": tables_of(rows, kinds, snrs),
+        "rows": rows,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="both", choices=["0.6b", "1.7b", "both"])
     parser.add_argument("--clips", type=int, default=100)
-    parser.add_argument("--kinds", default="white,street,babble,crowd")
+    parser.add_argument("--kinds", default=",".join(KINDS))
     parser.add_argument("--snrs", default=",".join(str(int(s)) for s in SNRS))
     args = parser.parse_args()
 
     kinds = [k for k in args.kinds.split(",") if k]
-    snrs = [float(s) for s in args.snrs.split(",") if s]
+    if not kinds:
+        parser.error("--kinds is empty")
+    unknown = [k for k in kinds if k not in KINDS]
+    if unknown:
+        parser.error(f"unknown kinds {unknown}; choose from {list(KINDS)}")
+    try:
+        snrs = [float(s) for s in args.snrs.split(",") if s]
+    except ValueError:
+        parser.error(f"--snrs is not a list of numbers: {args.snrs!r}")
+    if not snrs:
+        parser.error("--snrs is empty")
+    if args.clips < 1:
+        parser.error("--clips must be at least 1")
+    models = ["0.6b", "1.7b"] if args.model == "both" else [args.model]
+    for name in models:
+        if not os.path.exists(MODELS[name]):
+            raise SystemExit(f"model {name} not found at {MODELS[name]}")
     clips = asr_zh.fleurs(args.clips)
+    if not clips:
+        raise SystemExit("no FLEURS clips found")
     noise = Noise()
+    results_dir = f"{evidence('asr-zh')}/results"
     os.makedirs(f"{OUT}/mixes", exist_ok=True)
+    os.makedirs(results_dir, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     print(
         json.dumps(
             {
@@ -264,7 +359,7 @@ def main() -> None:
             bed = noise.draw(kind, len(speech), index)
             for snr in snrs:
                 mixed, reached = mix(speech, bed, snr)
-                path = f"{OUT}/mixes/{index:03d}-{kind}-{int(snr)}.wav"
+                path = f"{OUT}/mixes/{index:03d}-{kind}-{snr:g}.wav"
                 write_wav(path, mixed, 16000)
                 cases.append(
                     {
@@ -272,7 +367,7 @@ def main() -> None:
                         "expected": clip["expected"],
                         "kind": kind,
                         "snr": snr,
-                        "measured_snr": round(reached, 1),
+                        "measured_snr": None if reached is None else round(reached, 1),
                         "clip": os.path.basename(clip["path"]),
                         "seconds": round(len(speech) / 16000, 2),
                     }
@@ -281,56 +376,14 @@ def main() -> None:
             print(json.dumps({"event": "mixed", "done": index + 1, "of": len(clips)}), flush=True)
     print(json.dumps({"event": "mixes_ready", "files": len(cases)}), flush=True)
 
-    models = ["0.6b", "1.7b"] if args.model == "both" else [args.model]
     results = []
     for name in models:
-        t0 = time.perf_counter()
-        model = load_model(MODELS[name])
-        load_s = time.perf_counter() - t0
-        rows, audio_s, gen_s = [], 0.0, 0.0
-        for case in cases:
-            pcm = load_audio(case["path"], sr=16000)
-            t1 = time.perf_counter()
-            heard = model.generate(pcm, language="Chinese", max_tokens=256).text.strip()
-            gen_s += time.perf_counter() - t1
-            audio_s += len(pcm) / 16000
-            rows.append(
-                {
-                    **{k: v for k, v in case.items() if k != "path"},
-                    "heard": heard,
-                    **score(heard, case["expected"]),
-                }
-            )
-        tables = {}
-        for kind in ["clean"] + kinds:
-            for snr in [None] if kind == "clean" else snrs:
-                part = [r for r in rows if r["kind"] == kind and r["snr"] == snr]
-                chars = sum(r["ref_chars"] for r in part)
-                folded = sum(r["folded_ref_chars"] for r in part)
-                key = "clean" if kind == "clean" else f"{kind}@{int(snr)}"
-                tables[key] = {
-                    "n": len(part),
-                    "cer": round(sum(r["distance"] for r in part) / max(chars, 1), 4),
-                    "cer_folded": round(
-                        sum(r["folded_distance"] for r in part) / max(folded, 1), 4
-                    ),
-                    "empty": sum(1 for r in part if not r["heard"]),
-                }
-        result = {
-            "model": name,
-            "load_s": round(load_s, 1),
-            "audio_s": round(audio_s, 1),
-            "gen_s": round(gen_s, 1),
-            "rtf": round(gen_s / max(audio_s, 1e-9), 3),
-            "cells": tables,
-            "rows": rows,
-        }
-        print(json.dumps({"event": "model", "model": name, "cells": tables}), flush=True)
+        rows_path = f"{results_dir}/asr_noise-{stamp}-{name}.rows.jsonl"
+        result = run_model(name, cases, kinds, snrs, rows_path)
+        print(json.dumps({"event": "model", "model": name, "cells": result["cells"]}), flush=True)
         results.append(result)
-        del model
 
-    stamp = time.strftime("%H%M%S", time.gmtime())
-    path = f"{evidence('asr-zh')}/results/asr_noise-{stamp}.out"
+    path = f"{results_dir}/asr_noise-{stamp}.out"
     with open(path, "w") as fh:
         json.dump(
             {

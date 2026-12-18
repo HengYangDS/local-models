@@ -335,6 +335,8 @@ def main() -> None:
     )
     parser.add_argument("--audio-only", action="store_true", help="score the sound task only")
     args = parser.parse_args()
+    if args.per_class < 1:
+        parser.error("--per-class must be at least 1")
 
     os.makedirs(OUT, exist_ok=True)
     print(
@@ -386,7 +388,7 @@ def main() -> None:
         )
         return
 
-    cases = esc_cases(2 if args.smoke else args.per_class)
+    cases = esc_cases(1)[:2] if args.smoke else esc_cases(args.per_class)
     wavs = [np.asarray(load_audio(c["path"], sr=16000), dtype=np.float32) for c in cases]
     audio_emb = e.audio(wavs)
     print(json.dumps({"event": "audio", "n": len(cases), "tokens": e.audio_tokens}), flush=True)
@@ -467,14 +469,20 @@ def main() -> None:
         flush=True,
     )
 
-    text_emb = e.text([DOC_PREFIX + p for _, p in PASSAGES])
-    index = {pid: i for i, (pid, _) in enumerate(PASSAGES)}
-    query_emb = e.text([QUERY_PREFIX + q for _, q, _ in QUERIES])
-    r_text = rank_report(query_emb, text_emb, np.array([index[gold] for _, _, gold in QUERIES]))
+    passages, queries = PASSAGES[:2], QUERIES
+    if not args.smoke:
+        passages = PASSAGES
+    else:
+        ids = {pid for pid, _ in passages}
+        queries = [q for q in QUERIES if q[2] in ids][:2]
+    text_emb = e.text([DOC_PREFIX + p for _, p in passages])
+    index = {pid: i for i, (pid, _) in enumerate(passages)}
+    query_emb = e.text([QUERY_PREFIX + q for _, q, _ in queries])
+    r_text = rank_report(query_emb, text_emb, np.array([index[gold] for _, _, gold in queries]))
     print(json.dumps({"event": "text_text", **r_text}), flush=True)
 
     report = {
-        "model": MODEL,
+        "model": args.model,
         "revision": os.path.basename(e.path),
         "load_s": e.load_s,
         "audio": r_audio,
@@ -494,7 +502,7 @@ def main() -> None:
         json.dump(report, fh, ensure_ascii=False, indent=1)
     print(
         json.dumps(
-            {"event": "scored", **{k: v for k, v in report.items() if k not in ("revision",)}},
+            {"event": "scored", **{k: v for k, v in report.items() if k != "audio_rows"}},
             ensure_ascii=False,
         ),
         flush=True,

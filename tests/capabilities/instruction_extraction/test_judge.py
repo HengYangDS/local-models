@@ -295,3 +295,60 @@ def test_main_reads_the_payload_and_prints_the_answer(monkeypatch, capsys):
     answer = json.loads(capsys.readouterr().out)
     assert answer["kind"] == "constraint" and answer["reading"] == "加一条"
     assert ordered == [("ready", "http://x/api/chat", "m"), ("ask", "m")]
+
+
+def test_sidecar_abstains_instead_of_crashing():
+    record = {"items": [{"id": "C-1", "level": "constraint"}], "last_restated": None}
+    payload = {"message": {"text": "加一条"}, "record": record}
+
+    for answer in ({"kind": ["goal"]}, ["goal"], {"kind": "goal", "target": {"entry": ["C-1"]}}):
+        out = decide(payload, ask=lambda s, u, a=answer: a)
+        assert out["kind"] == "ambiguous" and out["abstain_reason"].startswith("invalid answer"), (
+            out
+        )
+
+    errors = (ValueError("bad json"), KeyError("message"), OSError("connection lost"))
+    for error in errors:
+
+        def fail(*_, error=error):
+            raise error
+
+        out = decide(payload, ask=fail)
+        assert out["kind"] == "ambiguous" and out["abstain_reason"].startswith(
+            "model call failed"
+        ), out
+
+    # The deadline is wall-clock time: a call still running after it becomes an abstention.
+    import time
+
+    def slow(system, user):
+        return judge.within(0.05, lambda: (time.sleep(0.5), {"kind": "task"})[1])
+
+    out = decide(payload, ask=slow)
+    assert out["kind"] == "ambiguous" and "deadline" in out["abstain_reason"], out
+
+
+def test_main_abstains_when_the_model_call_fails(monkeypatch, capsys):
+    payload = {"message": {"text": "加一条约束"}, "record": {"items": [], "last_restated": None}}
+    monkeypatch.setattr(judge.sys, "stdin", io.StringIO(json.dumps(payload)))
+    monkeypatch.setattr(judge, "ready", lambda url, model: None)
+
+    def boom(*args, **options):
+        raise OSError("connection reset")
+
+    monkeypatch.setattr(judge, "ask_ollama", boom)
+    assert judge.main(["--model", "m", "--url", "http://x/api/chat"]) is None
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["kind"] == "ambiguous" and "model call failed" in answer["abstain_reason"]
+
+
+def test_rendered_answers_keep_the_word_inside_a_question():
+    reply = (
+        "## 决定 1. [B] 这个决定是谁做的？ → **我** _(确认了建议)_ "
+        "2. [C] 要不要推翻上次的决定 → **推翻** _(拒绝了建议)_"
+    )
+    answers = judge.rendered_answers(reply)
+    assert [a["question"] for a in answers] == ["这个决定是谁做的？", "要不要推翻上次的决定"], (
+        answers
+    )
+    assert [a["verdict"] for a in answers] == ["confirm", "reject"]

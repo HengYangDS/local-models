@@ -49,6 +49,14 @@ AISHELL_ROOT = evidence("align") + "/real"
 OUT = f"{ROOT}/results"
 
 
+def append_row(path: str | None, row: dict) -> None:
+    """Append one finished item to the run's JSONL side file, so a later failure keeps it."""
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
 def normalise(text: str) -> str:
     """Letters and digits only, NFKC-folded, lowercased: punctuation is not an error."""
     text = unicodedata.normalize("NFKC", text).lower()
@@ -93,17 +101,18 @@ def fleurs(limit: int | None) -> list[dict]:
     audio_root = f"{ROOT}/fleurs/audio/test"
     rows = []
     with open(f"{ROOT}/fleurs/test.tsv") as fh:
-        next(fh, None)  # header row
-        for line in fh:
-            parts = line.rstrip("\n").split("\t")
-            if len(parts) < 7:
-                continue
-            path = f"{audio_root}/{parts[1]}"
-            if not os.path.exists(path):
-                continue
-            rows.append(
-                {"path": path, "expected": parts[2], "gender": parts[6], "corpus": "fleurs"}
-            )
+        lines = fh.read().splitlines()
+    # The stock FLEURS TSV has no header; skip a first line only when it names the columns.
+    if lines and ("file_name" in lines[0] or "raw_transcription" in lines[0]):
+        lines = lines[1:]
+    for line in lines:
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) < 7:
+            continue
+        path = f"{audio_root}/{parts[1]}"
+        if not os.path.exists(path):
+            continue
+        rows.append({"path": path, "expected": parts[2], "gender": parts[6], "corpus": "fleurs"})
     rows.sort(key=lambda r: r["path"])
     return rows[:limit] if limit else rows
 
@@ -130,7 +139,11 @@ def aishell(limit: int | None) -> list[dict]:
 
 
 def run(
-    model_name: str, cases: list[dict], auto: bool = False, auto_tail: list[dict] | None = None
+    model_name: str,
+    cases: list[dict],
+    auto: bool = False,
+    auto_tail: list[dict] | None = None,
+    rows_path: str | None = None,
 ) -> dict:
     # Imported here so the text rules above (normalise, edits) load in any interpreter.
     import mlx.core as mx
@@ -171,18 +184,18 @@ def run(
         totals["dels"] += dels
         totals["ins"] += ins
         totals["empty"] += not heard
-        rows.append(
-            {
-                "path": os.path.basename(case["path"]),
-                "corpus": case["corpus"],
-                "gender": case["gender"],
-                "expected": case["expected"],
-                "heard": heard,
-                "ref_chars": len(want),
-                "distance": distance,
-                "cer": round(distance / max(len(want), 1), 4),
-            }
-        )
+        row = {
+            "path": os.path.basename(case["path"]),
+            "corpus": case["corpus"],
+            "gender": case["gender"],
+            "expected": case["expected"],
+            "heard": heard,
+            "ref_chars": len(want),
+            "distance": distance,
+            "cer": round(distance / max(len(want), 1), 4),
+        }
+        rows.append(row)
+        append_row(rows_path, {"model": model_name, **row})
         if index % 25 == 0 or index == len(cases):
             print(
                 json.dumps(
@@ -209,15 +222,15 @@ def run(
             heard = model.generate(pcm, language=None, max_tokens=256).text.strip()
             auto_audio += len(pcm) / 16000
             got, want = normalise(heard), normalise(case["expected"])
-            auto_rows.append(
-                {
-                    "path": os.path.basename(case["path"]),
-                    "expected": case["expected"],
-                    "heard": heard,
-                    "ref_chars": len(want),
-                    "distance": edits(got, want)[0],
-                }
-            )
+            auto_row = {
+                "path": os.path.basename(case["path"]),
+                "expected": case["expected"],
+                "heard": heard,
+                "ref_chars": len(want),
+                "distance": edits(got, want)[0],
+            }
+            auto_rows.append(auto_row)
+            append_row(rows_path, {"model": model_name, "part": "auto", **auto_row})
             auto_ref += len(want)
         print(
             json.dumps(
@@ -282,10 +295,15 @@ def main() -> None:
     args = parser.parse_args()
 
     limit = args.limit or None
-    corpora = [c for c in args.corpora.split(",") if c]
+    corpora = [c.strip() for c in args.corpora.split(",") if c.strip()]
+    unknown = [c for c in corpora if c not in ("fleurs", "aishell")]
+    if unknown or not corpora:
+        parser.error(f"unknown corpora {unknown}; choose from fleurs, aishell")
     cases = []
     for corpus in corpora:
         cases.extend(fleurs(limit) if corpus == "fleurs" else aishell(limit))
+    if not cases:
+        raise SystemExit("no clips found for the chosen corpora")
     os.makedirs(OUT, exist_ok=True)
     print(
         json.dumps(
@@ -301,9 +319,15 @@ def main() -> None:
     )
 
     models = ["0.6b", "1.7b"] if args.model == "both" else [args.model]
+    for name in models:
+        if not os.path.exists(MODELS[name]):
+            raise SystemExit(f"model {name} is not at {MODELS[name]}")
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     tail = fleurs(args.auto_tail) if args.auto_tail else None
-    results = [run(name, cases, args.auto, tail) for name in models]
-    for result in results:
+    results = []
+    for name in models:
+        rows_path = f"{OUT}/asr_zh-{stamp}-{name}.rows.jsonl"
+        result = run(name, cases, args.auto, tail, rows_path)
         result["by_corpus"] = {}
         for corpus in corpora:
             part = [r for r in result["rows"] if r["corpus"] == corpus]
@@ -324,8 +348,9 @@ def main() -> None:
                     for group in [[r for r in part if r["gender"] == gender]]
                 },
             }
-
-    stamp = time.strftime("%H%M%S", time.gmtime())
+        with open(f"{OUT}/asr_zh-{stamp}-{name}.json", "w") as fh:
+            json.dump(result, fh, ensure_ascii=False, indent=1)
+        results.append(result)
     suffix = "-auto" if args.auto else ""
     out = f"{OUT}/asr_zh-{stamp}{suffix}.out"
     with open(out, "w") as fh:

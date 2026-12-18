@@ -41,11 +41,12 @@ import base64
 import io
 import json
 import re
-import signal
 import subprocess
 import threading
 import time
 import urllib.request
+
+from process_group import stop_group
 
 from local_models.core.host import SWAP_STOP_MIB, pressure_level, swap_used_mib
 from local_models.core.paths import derived, evidence, models, scripts
@@ -140,6 +141,24 @@ def utc() -> str:
 # ---------------------------------------------------------------- gen
 
 
+def stop_reason(row: dict) -> str | None:
+    """Why the batch stops after this clip, or None to go on."""
+    if row["killed_for_swap"]:
+        return row["kill_reason"] or "killed"
+    if row["exit"] != 0:
+        return "exit"
+    if row["swap_used_mib_after"] is None:
+        return "swap-unreadable"
+    if row["swap_used_mib_after"] >= SWAP_STOP_MIB:
+        return "swap"
+    return None
+
+
+def append_row(path: str, row: dict) -> None:
+    with open(path, "a") as out:
+        out.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
 def run_clip(
     run: dict,
     frames: int,
@@ -195,34 +214,52 @@ def run_clip(
         # host showed what a memory-sized default does to swap; 16 GB is plenty at 768x512.
         "LTX2_VAE_DECODE_BUDGET_GB": "16",
     }
+    if os.path.exists(path):
+        os.remove(path)
     swap_peak = [swap_used_mib() or 0.0]
     killed = [False]
     kill_reason = [""]
     t0 = time.perf_counter()
+    stop = threading.Event()
     with open(log, "w") as fh:
         child = subprocess.Popen(
             command, stdout=fh, stderr=subprocess.STDOUT, env=env, start_new_session=True
         )
 
         def watch() -> None:
-            while child.poll() is None:
+            while not stop.is_set() and child.poll() is None:
                 used = swap_used_mib()
                 level = pressure_level()
                 if used is not None:
                     swap_peak[0] = max(swap_peak[0], used)
                 # 32 GiB is the entry limit for new work; pressure 2 means the system is already
                 # compressing and reclaiming, which is just as unsafe midway through a clip.
-                if used is None or used >= SWAP_STOP_MIB or (level is not None and level >= 2):
-                    killed[0] = True
-                    kill_reason[0] = (
-                        "swap" if used is not None and used >= SWAP_STOP_MIB else "pressure"
-                    )
-                    os.killpg(child.pid, signal.SIGTERM)
+                if used is None:
+                    reason = "swap-unreadable"
+                elif used >= SWAP_STOP_MIB:
+                    reason = "swap"
+                elif level is not None and level >= 2:
+                    reason = "pressure"
+                else:
+                    stop.wait(5)
+                    continue
+                if child.poll() is not None:
                     return
-                time.sleep(5)
+                # stop_group waits for the child and its group, so a child that ignores SIGTERM
+                # still ends after the grace period instead of blocking child.wait() forever.
+                if stop_group(child):
+                    killed[0] = True
+                    kill_reason[0] = reason
+                return
 
-        threading.Thread(target=watch, daemon=True).start()
-        code = child.wait()
+        watcher = threading.Thread(target=watch, daemon=True)
+        watcher.start()
+        try:
+            code = child.wait()
+        finally:
+            stop.set()
+            stop_group(child)
+            watcher.join()
     wall = time.perf_counter() - t0
     with open(log) as fh:
         text = fh.read()
@@ -231,6 +268,11 @@ def run_clip(
         found = re.search(rf"^\s*(\d+)\s+{label}\s*$", text, re.M)
         return int(found.group(1)) if found else None
 
+    def gb(label: str) -> float | None:
+        value = field(label)
+        return round(value / 1e9, 2) if value is not None else None
+
+    finished = code == 0 and not killed[0] and os.path.exists(path)
     row = {
         "name": run["name"],
         "width": run["width"],
@@ -240,10 +282,10 @@ def run_clip(
         "killed_for_swap": killed[0],
         "kill_reason": kill_reason[0],
         "wall_s": round(wall, 1),
-        "peak_footprint_gb": round((field("peak memory footprint") or 0) / 1e9, 2),
-        "max_rss_gb": round((field("maximum resident set size") or 0) / 1e9, 2),
+        "peak_footprint_gb": gb("peak memory footprint"),
+        "max_rss_gb": gb("maximum resident set size"),
         "swap_peak_mib": round(swap_peak[0], 1),
-        "path": path if os.path.exists(path) else None,
+        "path": path if finished else None,
     }
     if row["path"]:
         probe = json.loads(
@@ -275,8 +317,18 @@ def generate(
     mode: str = "distilled",
     low_ram: bool = False,
 ) -> None:
-    os.makedirs(OUT, exist_ok=True)
+    if frames < 1:
+        raise SystemExit("--frames must be at least 1")
     runs = [r for r in RUNS if only is None or r["name"] == only]
+    if not runs:
+        raise SystemExit(f"unknown run {only!r}; choose from {[r['name'] for r in RUNS]}")
+    with open(f"{WEIGHTS}/manifest.json") as fh:
+        manifest = json.load(fh)
+    pack_rev = manifest[f"ltx-{pack}-mlx-q8"]["revision"]
+    gemma_rev = manifest["gemma-3-12b-it-4bit"]["revision"] if pack == "2.3" else "in-pack Gemma-4"
+    os.makedirs(OUT, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+    rows_path = f"{OUT}/gen-{stamp}.rows.jsonl"
     print(
         json.dumps(
             {
@@ -296,34 +348,26 @@ def generate(
         row = run_clip(run, frames, pack, image, mode, low_ram)
         row["swap_used_mib_after"] = swap_used_mib()
         rows.append(row)
+        append_row(rows_path, row)
         print(json.dumps({"event": "clip", **row}), flush=True)
-        if (
-            row["killed_for_swap"]
-            or row["swap_used_mib_after"] is None
-            or row["swap_used_mib_after"] >= SWAP_STOP_MIB
-            or row["exit"] != 0
-        ):
-            print(
-                json.dumps(
-                    {"event": "stopped", "reason": "swap" if row["killed_for_swap"] else "exit"}
-                ),
-                flush=True,
-            )
+        reason = stop_reason(row)
+        if reason:
+            print(json.dumps({"event": "stopped", "reason": reason}), flush=True)
             break
-    with open(f"{WEIGHTS}/manifest.json") as fh:
-        manifest = json.load(fh)
     report = {
-        "code_commit": os.popen(f"git -C {ROOT}/ltx-2-mlx rev-parse HEAD").read().strip(),
+        "code_commit": subprocess.run(
+            ["git", "-C", f"{ROOT}/ltx-2-mlx", "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+        ).stdout.strip(),
         "generation": pack,
-        "pack": manifest[f"ltx-{pack}-mlx-q8"]["revision"],
-        "gemma": manifest["gemma-3-12b-it-4bit"]["revision"]
-        if pack == "2.3"
-        else "in-pack Gemma-4",
+        "pack": pack_rev,
+        "gemma": gemma_rev,
         "pipeline": mode,
         "seed": SEED,
         "rows": rows,
     }
-    path = f"{OUT}/gen-{time.strftime('%H%M%S', time.gmtime())}.json"
+    path = f"{OUT}/gen-{stamp}.json"
     with open(path, "w") as fh:
         json.dump(report, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
@@ -400,52 +444,57 @@ def ask(image: str, question: str) -> str:
 
 
 def judge(gen_path: str) -> None:
+    path = derived(gen_path, "/gen-", "/judge-")
     with open(gen_path) as fh:
         report = json.load(fh)
     rows = [r for r in report["rows"] if r.get("path")]
     by_name = {r["name"]: r for r in RUNS}
     images = {r["name"]: grid(r["path"]) for r in rows}
-    out = []
-    for i, row in enumerate(rows):
-        questions = by_name[row["name"]]["questions"]
-        prefix = row["name"].split("-")[0]
-        # The control is the next clip of a different prompt, in run order.
-        other = next(
-            (
-                rows[(i + k) % len(rows)]
-                for k in range(1, len(rows))
-                if rows[(i + k) % len(rows)]["name"].split("-")[0] != prefix
-            ),
-            None,
+    try:
+        out = []
+        for i, row in enumerate(rows):
+            questions = by_name[row["name"]]["questions"]
+            prefix = row["name"].split("-")[0]
+            # The control is the next clip of a different prompt, in run order.
+            other = next(
+                (
+                    rows[(i + k) % len(rows)]
+                    for k in range(1, len(rows))
+                    if rows[(i + k) % len(rows)]["name"].split("-")[0] != prefix
+                ),
+                None,
+            )
+            answers = [ask(images[row["name"]], q) for q in questions]
+            control = [ask(images[other["name"]], q) for q in questions] if other else []
+            out.append(
+                {
+                    "name": row["name"],
+                    "questions": questions,
+                    "answers": answers,
+                    "control_clip": other["name"] if other else None,
+                    "control_answers": control,
+                }
+            )
+            print(json.dumps(out[-1]), flush=True)
+        own = [a for r in out for a in r["answers"]]
+        ctl = [a for r in out for a in r["control_answers"]]
+        summary = {
+            "yes_own": f"{own.count('yes')}/{len(own)}",
+            "yes_control": f"{ctl.count('yes')}/{len(ctl)}",
+        }
+        print(json.dumps(summary), flush=True)
+    finally:
+        # Unload the judge now rather than after Ollama's idle timeout, so the ticket's end frees
+        # the memory; a failed unload must not discard the answers.
+        unload = urllib.request.Request(
+            OLLAMA + "/api/generate",
+            data=json.dumps({"model": JUDGE, "keep_alive": 0}).encode(),
+            headers={"Content-Type": "application/json"},
         )
-        answers = [ask(images[row["name"]], q) for q in questions]
-        control = [ask(images[other["name"]], q) for q in questions] if other else []
-        out.append(
-            {
-                "name": row["name"],
-                "questions": questions,
-                "answers": answers,
-                "control_clip": other["name"] if other else None,
-                "control_answers": control,
-            }
-        )
-        print(json.dumps(out[-1]), flush=True)
-    own = [a for r in out for a in r["answers"]]
-    ctl = [a for r in out for a in r["control_answers"]]
-    summary = {
-        "yes_own": f"{own.count('yes')}/{len(own)}",
-        "yes_control": f"{ctl.count('yes')}/{len(ctl)}",
-    }
-    print(json.dumps(summary), flush=True)
-    # Unload the judge now rather than after Ollama's idle timeout, so the ticket's end frees the
-    # memory.
-    unload = urllib.request.Request(
-        OLLAMA + "/api/generate",
-        data=json.dumps({"model": JUDGE, "keep_alive": 0}).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    urllib.request.urlopen(unload, timeout=60).read()
-    path = derived(gen_path, "/gen-", "/judge-")
+        try:
+            urllib.request.urlopen(unload, timeout=60).read()
+        except OSError:
+            pass
     with open(path, "w") as fh:
         json.dump({"gen": gen_path, "judge": JUDGE, "rows": out, "summary": summary}, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)
@@ -455,6 +504,7 @@ def judge(gen_path: str) -> None:
 
 
 def listen(gen_path: str) -> None:
+    path = derived(gen_path, "/gen-", "/listen-")
     sys.path.insert(0, scripts("speech-recognition"))
     import asr_zh
     import numpy as np
@@ -487,7 +537,10 @@ def listen(gen_path: str) -> None:
             capture_output=True,
         ).stdout
         pcm = np.frombuffer(raw, dtype=np.float32)
-        heard = model.generate(pcm, language="English", max_tokens=128).text.strip()
+        no_audio = pcm.size == 0
+        heard = (
+            "" if no_audio else model.generate(pcm, language="English", max_tokens=128).text.strip()
+        )
         want = re.findall(r"[a-z']+", line.lower())
         got = re.findall(r"[a-z']+", heard.lower())
         out.append(
@@ -496,11 +549,11 @@ def listen(gen_path: str) -> None:
                 "asked": line,
                 "heard": heard,
                 "rms": round(float(np.sqrt((pcm**2).mean())) if pcm.size else 0.0, 4),
-                "all_words_heard": all(w in got for w in want),
+                "all_words_heard": (not no_audio) and all(w in got for w in want),
+                "no_audio": no_audio,
             }
         )
         print(json.dumps(out[-1]), flush=True)
-    path = derived(gen_path, "/gen-", "/listen-")
     with open(path, "w") as fh:
         json.dump({"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": out}, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)

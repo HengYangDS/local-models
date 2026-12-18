@@ -35,8 +35,8 @@ OPEN = (
     "such as happy, sad, angry, calm, fearful, disgusted, surprised or neutral."
 )
 SYNONYMS = {
-    "neutral": {"neutral", "flat", "monotone", "unemotional", "calm"},
-    "calm": {"calm", "relaxed", "serene", "peaceful", "neutral"},
+    "neutral": {"neutral", "flat", "monotone", "unemotional"},
+    "calm": {"calm", "relaxed", "serene", "peaceful"},
     "happy": {"happy", "joyful", "cheerful", "glad", "amused"},
     "sad": {"sad", "sorrowful", "melancholy", "upset", "unhappy"},
     "angry": {"angry", "mad", "furious", "irritated", "annoyed"},

@@ -85,7 +85,10 @@ def match(record, items, entries):
 
 
 def previous_agent_message(transcript, message_id):
-    """The last assistant turn before this message: its text blocks and AskUserQuestion prompts."""
+    """The last assistant turn before this message: its text blocks and AskUserQuestion prompts.
+
+    None when the transcript never holds this message id: another turn's context would mislabel it.
+    """
     last = None
     with transcript.open() as handle:
         for line in handle:
@@ -106,7 +109,7 @@ def previous_agent_message(transcript, message_id):
                             parts.append("[问] " + question["question"])
             if parts:
                 last = "\n".join(parts)[:LIMIT]
-    return last
+    return None
 
 
 def transcripts(root, session):
@@ -156,6 +159,9 @@ def main(argv=None):
         parser.error("--labeled and --out are required unless --check")
 
     shapes = set(args.shapes.split(","))
+    unknown = shapes - {"plain", "quote"}
+    if unknown or not shapes:
+        parser.error(f"unknown --shapes value: {', '.join(sorted(unknown)) or 'empty'}")
     home = Path(args.home)
     root = Path(args.transcripts)
     rows = load_labeled(Path(args.labeled))
@@ -180,6 +186,8 @@ def main(argv=None):
     for record, sha, item, entry, shape in candidates:
         if len(rows) >= args.size:
             break
+        if sha in have:
+            continue
         transcript = transcripts(root, entry.get("session"))
         context = (
             previous_agent_message(transcript, entry.get("message_id")) if transcript else None
@@ -206,6 +214,7 @@ def main(argv=None):
                 "context": {"previous_agent_message": context} if context else None,
             }
         )
+        have.add(sha)
         added += 1
 
     boundary(rows)

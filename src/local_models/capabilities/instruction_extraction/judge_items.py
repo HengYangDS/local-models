@@ -12,15 +12,15 @@ import time
 
 from local_models.capabilities.instruction_extraction.judge import (
     DEFAULT_MODEL,
+    DEFAULT_TIMEOUT,
+    DEFAULT_URL,
     NUM_CTX,
     RUNNER_OPTIONS,
     THINK,
     ask_ollama,
     decide,
 )
-from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
-
-URL = "http://127.0.0.1:11434/api/chat"
+from local_models.capabilities.instruction_extraction.ledgers import failed_call, read_jsonl
 
 
 def main(argv=None):
@@ -45,7 +45,7 @@ def main(argv=None):
         "--stop-after-slow",
         type=int,
         metavar="N",
-        help="stop once N answers took over 8 seconds, the sidecar's limit",
+        help=f"stop once N answers took over {DEFAULT_TIMEOUT} seconds, the sidecar's limit",
     )
     ap.add_argument(
         "--check",
@@ -82,10 +82,11 @@ def main(argv=None):
     if limit:
         rows = rows[:limit]
     # Resume: a run stopped by host pressure keeps its rows, and the next attempt adds the rest
-    # without repeating any (the file is append-only and one row per sample).
+    # without repeating any (the file is append-only and one row per sample). A row whose model
+    # call failed is not done: it is judged again.
     done = set()
     if os.path.exists(out_path):
-        done = {row["sample"]["sha256"] for row in read_jsonl(out_path)}
+        done = {row["sample"]["sha256"] for row in read_jsonl(out_path) if not failed_call(row)}
     rows = [row for row in rows if row["sha256"] not in done]
     if not rows:
         print(f"nothing left: all samples already judged in {out_path}")
@@ -106,14 +107,14 @@ def main(argv=None):
                 "record": {"items": projected["items"], "last_restated": None},
                 "context": row.get("context"),
             }
-            start = time.time()
+            start = time.monotonic()
             result = decide(
                 payload,
                 ask=lambda s, u: ask_ollama(
-                    s, u, URL, args.model, num_ctx=num_ctx, think=think, extra=extra
+                    s, u, DEFAULT_URL, args.model, num_ctx=num_ctx, think=think, extra=extra
                 ),
             )
-            result["seconds"] = round(time.time() - start, 2)
+            result["seconds"] = round(time.monotonic() - start, 2)
             result["sample"] = {
                 key: row[key]
                 for key in (
@@ -131,10 +132,12 @@ def main(argv=None):
             result["items_given"] = len(projected["items"])
             out.write(json.dumps(result, ensure_ascii=False) + "\n")
             out.flush()
-            slow += result["seconds"] > 8
+            slow += result["seconds"] > DEFAULT_TIMEOUT
             if args.stop_after_slow and slow >= args.stop_after_slow:
                 print(
-                    f"stopped: {slow} answers over 8 seconds, the rest are not judged", flush=True
+                    f"stopped: {slow} answers over {DEFAULT_TIMEOUT} seconds,"
+                    " the rest are not judged",
+                    flush=True,
                 )
                 return
             print(

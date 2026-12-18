@@ -89,7 +89,8 @@ SAMPLE = {"sound": 320, "emotion": 192}
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9']+", text.lower())
+    # An apostrophe inside a word stays (don't); quotes around a word do not ('dog' -> dog).
+    return re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)*", text.lower())
 
 
 def heard(said: list[str], option_word: str) -> bool:
@@ -116,7 +117,8 @@ def pick(answer: str, options: list[str]) -> str | None:
             found.append(option)
         elif ALIASES.get(option, set()) & set(said):
             found.append(option)
-    return max(found, key=len) if found else None
+    # Naming several options is not an answer: an echoed list or "dog or cat" is unparsed.
+    return found[0] if len(found) == 1 else None
 
 
 def edit_distance(a: list[str], b: list[str]) -> int:
@@ -162,7 +164,11 @@ def emotion_cases() -> list[dict]:
 def speech_cases() -> list[dict]:
     with open(f"{ASR}/manifest.json") as fh:
         manifest = json.load(fh)
-    return [{"path": m["path"], "expected": m["text"]} for m in manifest]
+    # The manifest's path records the old host location; the clips sit beside the manifest.
+    return [
+        {"path": os.path.join(ASR, os.path.basename(m["path"])), "expected": m["text"]}
+        for m in manifest
+    ]
 
 
 SOUND_CLOSED = (
@@ -226,7 +232,10 @@ def run_sound(model) -> dict:
 
 
 def run_emotion(model) -> dict:
-    cases, rows = emotion_cases(), []
+    cases = emotion_cases()
+    if not cases:
+        raise SystemExit(f"no RAVDESS clips under {EMO}")
+    rows = []
     for i, case in enumerate(cases, 1):
         answer, seconds = ask(model, case["path"], EMOTION_PROMPT, 8)
         chosen = pick(answer, EMOTIONS)
@@ -283,6 +292,14 @@ def run_speech(model) -> dict:
 
 
 def main() -> None:
+    # Every case list is read before the model loads, so a missing corpus fails at once.
+    for name, cases in (
+        ("ESC-50", esc_cases()),
+        ("RAVDESS", emotion_cases()),
+        ("speech", speech_cases()),
+    ):
+        if not cases:
+            raise SystemExit(f"no {name} cases found")
     print(
         json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
         flush=True,

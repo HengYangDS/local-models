@@ -19,7 +19,9 @@ import argparse
 import collections
 import importlib
 import json
+import math
 import os
+import re
 import shutil
 import sys
 import time
@@ -66,6 +68,9 @@ JUDGE_TABLE = (
     '\n[judge]\ncommand = "{python}"\n'
     'args = ["{sidecar}", "--timeout", "{timeout}"]\ntimeout_seconds = {timeout}\n'
 )
+MARKER = ".live-replay-home"
+TABLE_HEADER = re.compile(r"^\s*\[{1,2}\s*[A-Za-z0-9_.\"'-]+\s*\]{1,2}\s*(?:#.*)?$")
+JUDGE_HEADER = re.compile(r"^\s*\[{1,2}\s*judge(?:\s*\.|\s*\]|\s*\.\])")
 
 
 # The sidecar abstains while its model is not loaded, by design, and the night job unloads that
@@ -77,21 +82,21 @@ LOAD_WAIT = 180
 
 def wait_loaded():
     start = time.monotonic()
+    endpoint, body = load_request(DEFAULT_URL, DEFAULT_MODEL)
+    request = urllib.request.Request(
+        endpoint, data=body.encode(), headers={"Content-Type": "application/json"}
+    )
     while True:
         try:
             ready(DEFAULT_URL, DEFAULT_MODEL)
+            # /api/ps may list a model whose load is still running; the same load request
+            # returns at once when ready and blocks until then, so its time is not judgment.
+            urllib.request.urlopen(request, timeout=LOAD_TIMEOUT).read()
             break
         except (NotReady, OSError) as why:  # OSError: Ollama slow to answer its status
             if time.monotonic() - start > LOAD_WAIT:
                 raise SystemExit(f"model not loaded after {LOAD_WAIT} s: {why}") from None
         time.sleep(3)
-    # /api/ps may list a model whose load is still running; the same load request returns at once
-    # when the model is ready and blocks until it is, so the load time is not counted as judgment.
-    endpoint, body = load_request(DEFAULT_URL, DEFAULT_MODEL)
-    request = urllib.request.Request(
-        endpoint, data=body.encode(), headers={"Content-Type": "application/json"}
-    )
-    urllib.request.urlopen(request, timeout=LOAD_TIMEOUT).read()
     return round(time.monotonic() - start, 2)
 
 
@@ -101,13 +106,21 @@ def entries(path):
     return [row["entry"] for row in read_jsonl(path)]
 
 
-def run_ledger(day):
-    """This run's seconds ledger; a later run the same day gets the next free name."""
-    path, n = day / "seconds.jsonl", 2
+def run_path(day, name, suffix):
+    """This run's path under `day`; a later run the same day gets the next free name."""
+    path, n = day / f"{name}{suffix}", 2
     while path.exists():
-        path = day / f"seconds-{n}.jsonl"
+        path = day / f"{name}-{n}{suffix}"
         n += 1
     return path
+
+
+def run_ledger(day):
+    return run_path(day, "seconds", ".jsonl")
+
+
+def p90(times):
+    return times[math.ceil(0.9 * len(times)) - 1]
 
 
 def persons(home, today):
@@ -199,18 +212,27 @@ def slices(rows, folder):
 def scratch_home(source, target, sidecar, timeout):
     """A copy of the real home whose configuration names the judge; the original is untouched."""
     if target.exists():
+        if not (target / MARKER).is_file():
+            raise SystemExit(f"refusing to delete {target}: no replay marker {MARKER} there")
         shutil.rmtree(target)
     (target / "records").mkdir(parents=True)
+    (target / MARKER).write_text("written by instruction_extraction/live_replay.py\n")
     # the real configuration may name a judge already; the copy names only this replay's
     kept, inside = [], False
     for line in (source / "config.toml").read_text(encoding="utf-8").splitlines():
-        if line.strip().startswith("["):
-            inside = line.strip() == "[judge]"
+        if TABLE_HEADER.match(line):
+            inside = bool(JUDGE_HEADER.match(line))
         if not inside:
             kept.append(line)
     (target / "config.toml").write_text("\n".join(kept) + "\n", encoding="utf-8")
     for record in (source / "records").iterdir():
-        shutil.copytree(record, target / "records" / record.name)
+        if not record.is_dir():
+            continue
+        shutil.copytree(
+            record,
+            target / "records" / record.name,
+            ignore=shutil.ignore_patterns(".DS_Store"),
+        )
         # proposals the live hook already wrote are not this replay's: the ledger goes with its
         # chain head and any uncommitted batch, or every append here would be refused
         for name in ("proposals.jsonl", "proposals.jsonl.head", "proposals.jsonl.uncommitted"):
@@ -231,12 +253,16 @@ def main(argv=None):
         "--same-as", type=Path, help="replay exactly the messages of an earlier run's ledger"
     )
     options = parser.parse_args(argv)
+    if options.limit < 1:
+        parser.error("--limit must be at least 1")
+    if options.timeout <= 0:
+        parser.error("--timeout must be positive")
     global symphron
     symphron = Symphron()
 
     today = datetime.now(UTC).date()
     day = options.out / today.isoformat()
-    home = day / "home"
+    home = run_path(day, "home", "")
     rows = persons(options.home, today)
     if options.same_as:
         wanted = {row["message_id"] for row in read_jsonl(options.same_as)}
@@ -258,14 +284,17 @@ def main(argv=None):
     scratch_home(options.home, home, str(options.sidecar), int(options.timeout))
     table = symphron.records(home, today)
     if options.check:
+        failures = []
         for record, entry in rows:
             path = cut.get(entry["message_id"])
             try:
                 symphron.judge._payload(
                     record, entry["session"], message_of(entry), path or Path("/nonexistent")
                 )
-            except Exception as error:  # noqa: BLE001 - a check reports and goes on
-                raise SystemExit(f"payload fails for {entry['message_id']}: {error}") from error
+            except Exception as error:  # noqa: BLE001 - a check reports every failing payload
+                failures.append(f"{entry['message_id']}: {type(error).__name__}: {error}")
+        if failures:
+            raise SystemExit("payload fails:\n" + "\n".join(failures))
         print(f"check ok: every payload builds; scratch home reads {len(table)} records")
         return
 
@@ -339,10 +368,10 @@ def main(argv=None):
         times.append(row["seconds"])
     times.sort()
     p50 = times[len(times) // 2]
-    p90 = times[int(len(times) * 0.9) - 1] if len(times) > 1 else times[0]
+    p90_value = p90(times)
     over10 = sum(1 for t in times if t > 10)
     print(f"kinds: {kinds}")
-    print(f"seconds: p50 {p50} p90 {p90} max {times[-1]} over_10s {over10}/{len(times)}")
+    print(f"seconds: p50 {p50} p90 {p90_value} max {times[-1]} over_10s {over10}/{len(times)}")
     print(f"home: {home}")
     print(f"seconds: {seconds_path}")
 

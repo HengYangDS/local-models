@@ -52,12 +52,13 @@ def ps():
 
 
 def run(name, body):
+    """Ask one case; returns True when the model answered."""
     t0 = time.time()
     try:
         r = post("/api/generate", body)
     except Exception as e:
         print(f"{name}: ERROR {e}")
-        return
+        return False
     wall = time.time() - t0
     ev, ed = r.get("eval_count", 0), r.get("eval_duration", 1) / 1e9
     pe, pd = r.get("prompt_eval_count", 0), r.get("prompt_eval_duration", 1) / 1e9
@@ -70,6 +71,7 @@ def run(name, body):
     think = r.get("thinking") or ""
     if think:
         print(f"   [thinking {len(think)} chars]")
+    return True
 
 
 image_path = LOOSE / "vision-test.png"
@@ -91,6 +93,7 @@ cases = [
         [img] if img else None,
     ),
 ]
+answered = 0
 for name, prompt, think, images in cases:
     if name == "vision" and images is None:
         print(f"{name}: skipped, {image_path} not found")
@@ -105,6 +108,8 @@ for name, prompt, think, images in cases:
     }
     if images:
         body["images"] = images
-    run(name, body)
+    answered += run(name, body)
     print("   ps:", ps())
 print("ps after:", ps())
+if not answered:
+    raise SystemExit("every case failed: the model did not answer")

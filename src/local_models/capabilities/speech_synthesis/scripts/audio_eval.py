@@ -3,6 +3,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
+import json
 import re
 import time
 
@@ -33,15 +34,27 @@ def norm(s):
 
 def cer(ref, hyp):
     r, h = norm(ref), norm(hyp)
-    d = np.zeros((len(r) + 1, len(h) + 1), dtype=np.int32)
-    d[:, 0] = range(len(r) + 1)
-    d[0, :] = range(len(h) + 1)
+    previous = list(range(len(h) + 1))
     for i in range(1, len(r) + 1):
+        current = [i]
         for j in range(1, len(h) + 1):
-            d[i, j] = min(
-                d[i - 1, j] + 1, d[i, j - 1] + 1, d[i - 1, j - 1] + (r[i - 1] != h[j - 1])
+            current.append(
+                min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (r[i - 1] != h[j - 1]))
             )
-    return d[len(r), len(h)] / max(1, len(r))
+        previous = current
+    return previous[-1] / max(1, len(r))
+
+
+os.makedirs(OUT, exist_ok=True)
+stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+rows_path = f"{OUT}/audio_eval-{stamp}.rows.jsonl"
+rows = []
+
+
+def append_row(row):
+    with open(rows_path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    rows.append(row)
 
 
 t0 = time.perf_counter()
@@ -60,22 +73,35 @@ for i, text in enumerate(SENTENCES, 1):
     write_wav(p, audio, sr)
     paths.append(p)
     durs.append(dur)
+    append_row({"part": "tts", "i": i, "gen_s": round(gen, 2), "dur_s": round(dur, 2), "path": p})
     print(f"TTS {i}: {gen:.2f}s for {dur:.2f}s audio  RTF={gen / dur:.2f}  chars={len(text)}")
 
 t0 = time.perf_counter()
 asr = load_asr(ASR_MODEL)
 print(f"ASR load {time.perf_counter() - t0:.1f}s")
 
-total_c = total_n = 0
 for i, (p, dur, ref) in enumerate(zip(paths, durs, SENTENCES, strict=False), 1):
     t = time.perf_counter()
     out = asr.generate(audio=p, language="zh")
     el = time.perf_counter() - t
     hyp = out.text.strip()
     c = cer(ref, hyp)
-    total_c += c * len(norm(ref))
-    total_n += len(norm(ref))
+    append_row(
+        {
+            "part": "asr",
+            "i": i,
+            "seconds": round(el, 2),
+            "cer": round(c, 4),
+            "chars": len(norm(ref)),
+            "ref": ref,
+            "hyp": hyp,
+        }
+    )
     print(f"ASR {i}: {el:.2f}s RTF={el / dur:.2f} CER={c:.2%}")
     print(f"   ref: {ref}")
     print(f"   hyp: {hyp}")
+total_c = sum(r["cer"] * r["chars"] for r in rows if r["part"] == "asr")
+total_n = sum(r["chars"] for r in rows if r["part"] == "asr")
+if not total_n:
+    raise SystemExit("no ASR result was scored")
 print(f"overall CER = {total_c / total_n:.2%} over {total_n} chars")

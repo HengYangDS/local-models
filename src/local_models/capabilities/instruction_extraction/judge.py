@@ -18,7 +18,7 @@ import os
 import re
 import subprocess
 import sys
-import urllib.error
+import threading
 import urllib.request
 
 # qwen3.8 is the model Hindsight keeps loaded (its launchd config sets it for generation, self
@@ -110,6 +110,10 @@ DEFAULT_READING_LIMIT = 110
 # marker is machine-written, so these messages are parsed here and never sent to the model.
 VERDICT_PHRASES = {"确认了建议": "confirm", "更改了建议": "change", "拒绝了建议": "reject"}
 DECISION_ANSWER = re.compile(r"([^→\n]*?)\s*→\s*\*\*(.+?)\*\*\s*_\(([^)]{1,16})\)_")
+# The control widget renders the reply form under a Markdown heading `## 决定`, each answer
+# numbered `N. [X] question → **answer** _(verdict)_`. Only that heading is stripped: 决定 is an
+# ordinary word inside a question ("这个决定是谁做的？", "要不要推翻上次的决定").
+FORM_HEADING = re.compile(r"^[^→\n]*?#+\s*决定\s*")
 
 SYSTEM = """You decide whether a record of a person's intent should keep one message they sent to
 a coding agent, and at which level. Answer with one JSON object and nothing else:
@@ -169,9 +173,7 @@ def rendered_answers(text):
         verdict = VERDICT_PHRASES.get(match.group(3).strip())
         if not verdict:
             return []
-        question = match.group(1)
-        if "决定" in question:
-            question = question.rsplit("决定", 1)[1]
+        question = FORM_HEADING.sub("", match.group(1), count=1)
         question = re.sub(r"^\s*\d+[\.、]\s*(?:\[[A-Z]\]\s*)?", "", question)
         question = re.sub(r"\s+", " ", question).strip(" #\t")
         if not question:
@@ -401,33 +403,57 @@ def validate(answer, payload):
     return out
 
 
+def abstain(reason, evidence_span=""):
+    """The sidecar's one abstention shape: no proposal, the reason it made none."""
+    return {
+        "kind": "ambiguous",
+        "target": None,
+        "reading": None,
+        "language": "unknown",
+        "confidence": 0.0,
+        "evidence_span": evidence_span,
+        "abstain_reason": reason,
+    }
+
+
+def within(seconds, call):
+    """Run `call` and return its result, or raise TimeoutError after `seconds` of wall-clock time.
+
+    A socket timeout only bounds each send and read; this bounds the whole request, so a slow
+    stream or a stalled connect still yields the abstention inside the caller's budget.
+    """
+    done = {}
+
+    def run():
+        try:
+            done["value"] = call()
+        except BaseException as error:
+            done["error"] = error
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    thread.join(seconds)
+    if thread.is_alive():
+        raise TimeoutError(f"no answer within {seconds} seconds")
+    if "error" in done:
+        raise done["error"]
+    return done["value"]
+
+
 def decide(payload, ask):
     message = payload.get("message", {})
     if message.get("origin_class") == "relayed":
         # A relayed message is another session's or agent's text, not the person's own words; a
         # reading
         # drawn from it would put words in the person's mouth.
-        return {
-            "kind": "ambiguous",
-            "target": None,
-            "reading": None,
-            "language": "unknown",
-            "confidence": 0.0,
-            "evidence_span": (message.get("text") or "").strip()[:120],
-            "abstain_reason": "relayed text; not the person's own words",
-        }
+        return abstain(
+            "relayed text; not the person's own words",
+            (message.get("text") or "").strip()[:120],
+        )
     text = message.get("text") or ""
     own = split_quote(text)[0]  # a quoted passage is the agent's text, never the person's answer
     if not own.strip():
-        return {
-            "kind": "ambiguous",
-            "target": None,
-            "reading": None,
-            "language": "unknown",
-            "confidence": 0.0,
-            "evidence_span": "",
-            "abstain_reason": "no words of the person's own",
-        }
+        return abstain("no words of the person's own")
     answers = rendered_answers(own)
     if answers:
         # One message can answer several questions; each answer is a decision, and the caller fans
@@ -459,36 +485,17 @@ def decide(payload, ask):
     try:
         answer = ask(*build_prompt(payload))
     except NotReady as reason:
-        return {
-            "kind": "ambiguous",
-            "target": None,
-            "reading": None,
-            "language": "unknown",
-            "confidence": 0.0,
-            "evidence_span": "",
-            "abstain_reason": str(reason),
-        }
+        return abstain(str(reason))
     except TimeoutError:
-        return {
-            "kind": "ambiguous",
-            "target": None,
-            "reading": None,
-            "language": "unknown",
-            "confidence": 0.0,
-            "evidence_span": "",
-            "abstain_reason": "deadline reached; no proposal",
-        }
-    except (urllib.error.URLError, ValueError, KeyError) as error:
-        return {
-            "kind": "ambiguous",
-            "target": None,
-            "reading": None,
-            "language": "unknown",
-            "confidence": 0.0,
-            "evidence_span": "",
-            "abstain_reason": f"model call failed: {type(error).__name__}: {error}",
-        }
-    return validate(answer, payload)
+        return abstain("deadline reached; no proposal")
+    except Exception as error:
+        # The hook gets one JSON object back whatever the model or server did; a crash would leave
+        # symphron with no proposal and no way to tell why.
+        return abstain(f"model call failed: {type(error).__name__}: {error}")
+    try:
+        return validate(answer, payload)
+    except Exception as error:
+        return abstain(f"invalid answer: {type(error).__name__}: {error}")
 
 
 def main(argv=None):
@@ -512,19 +519,25 @@ def main(argv=None):
         return
 
     def ask(system, user):
-        ready(args.url, args.model)
-        return ask_ollama(
-            system,
-            user,
-            args.url,
-            args.model,
-            timeout=args.timeout,
-            keep_alive=KEEP_ALIVE,
-            think=THINK,
-            extra=RUNNER_OPTIONS,
-        )
+        def call():
+            ready(args.url, args.model)
+            return ask_ollama(
+                system,
+                user,
+                args.url,
+                args.model,
+                timeout=args.timeout,
+                keep_alive=KEEP_ALIVE,
+                think=THINK,
+                extra=RUNNER_OPTIONS,
+            )
 
-    result = decide(payload, ask=ask)
+        return within(args.timeout, call)
+
+    try:
+        result = decide(payload, ask=ask)
+    except Exception as error:
+        result = abstain(f"sidecar error: {type(error).__name__}: {error}")
     print(json.dumps(result, ensure_ascii=False))
 
 

@@ -16,6 +16,7 @@ Usage: local-models eval document-ocr pipeline <page-or-dir> <out-dir> [--config
 """
 
 import argparse
+import json
 import subprocess
 import time
 import urllib.request
@@ -32,12 +33,21 @@ def snapshot(c: catalog.Catalog) -> Path:
     return c.models["glm-ocr"].snapshot()
 
 
-def server_ready(port: int, opener=urllib.request.urlopen) -> bool:
+def server_ready(port: int, model: str, opener=urllib.request.urlopen) -> bool:
+    """True only when the server on `port` lists the snapshot this run launched."""
     try:
-        with opener(f"http://127.0.0.1:{port}/v1/models", timeout=2):
-            return True
-    except OSError:
+        with opener(f"http://127.0.0.1:{port}/v1/models", timeout=2) as answer:
+            served = json.load(answer)
+    except OSError, ValueError:
         return False
+    wanted = Path(model).expanduser().resolve()
+    entries = served.get("data", []) if isinstance(served, dict) else []
+    return any(
+        isinstance(entry, dict)
+        and isinstance(entry.get("id"), str)
+        and Path(entry["id"]).expanduser().resolve() == wanted
+        for entry in entries
+    )
 
 
 def parser() -> argparse.ArgumentParser:
@@ -84,7 +94,9 @@ def main(
     clock=time.monotonic,
 ):
     args = parser().parse_args(argv)
-    server_command, parse_command = commands(catalog.load(), args)
+    c = catalog.load()
+    server_command, parse_command = commands(c, args)
+    snap = str(snapshot(c))
     work = WORK / "glmocr"
     work.mkdir(parents=True, exist_ok=True)
     Path(args.out).mkdir(parents=True, exist_ok=True)
@@ -94,8 +106,18 @@ def main(
         server = popen(server_command, stdout=log, stderr=subprocess.STDOUT)
     try:
         start = clock()
-        while not ready(args.port):
-            if clock() - start >= READY_SECONDS or server.poll() is not None:
+        while True:
+            if server.poll() is not None:
+                tail = server_log.read_text(errors="replace").splitlines()[-20:]
+                print(
+                    f"server did not become ready: it exited with status {server.poll()}",
+                    *tail,
+                    sep="\n",
+                )
+                return 3
+            if ready(args.port, snap):
+                break
+            if clock() - start >= READY_SECONDS:
                 tail = server_log.read_text(errors="replace").splitlines()[-20:]
                 print(f"server did not become ready in {round(clock() - start)}s", *tail, sep="\n")
                 return 3

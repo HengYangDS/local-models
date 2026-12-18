@@ -15,16 +15,19 @@ Answer questions about sounds and speakers: environment, emotion. Status in the 
 
 ## Conclusion
 
-`qwen2-audio-7b` answers questions about sounds: 53.7% on 16 environment classes in English
-and 51.9% with Chinese questions (chance 6.25%). It is not a transcriber (9.6% character
-error rate, six times `qwen3-asr-0-6b` on the same audio) and its emotion answers are not
-labels: 54.2% in English, while in Chinese it answers "angry" to almost everything. No
-consumer needs this capability today.
+`qwen2-audio-7b` answers questions about sounds: 53.4% on 16 environment classes in English
+and 51.9% with Chinese questions (chance 6.25%). It is not a transcriber (word error rate
+10.87% on 73 clips; character error rate 6.41% after the "transcribed as" lead-in is
+stripped, 8.16% raw, against 1.64% for `qwen3-asr-0-6b` on the same audio) and its emotion
+answers are not labels: 54.2% in English, while in Chinese it answers "angry" to almost
+everything. No consumer needs this capability today.
 
 ## Measured on this host
 
-About 5 s to load, about 0.4 s per 5-second question, 5.12 GB resident. Questions must put
-the options first and ask for one word. Evidence: `build/evidence/audio/`.
+Loads in a few seconds, about 0.4 s per 5-second question, 6.94 GB peak memory in the
+2026-12-17 run (5.12 GB in the first). Questions must put the options first and ask for one
+word. Evidence: `build/evidence/audio/` (`audio_understanding-173550.out`,
+`audio_zh_sound-175230.out`, `emotion_control-165146.out`; re-measured on 2026-12-17).
 
 ## Run it
 
@@ -34,7 +37,8 @@ the options first and ask for one word. Evidence: `build/evidence/audio/`.
 ## Limits and unproved
 
 Its English emotion choice follows the order of the options; in Chinese it answers 「愤怒」
-("anger") almost every time. One model only was measured. The measurements used mlx-audio releases before 0.6.12, which this host now has.
+("anger") almost every time. One model only was measured. The first measurements used
+mlx-audio releases before 0.6.12; the 2026-12-17 re-run used the pinned 0.6.12.
 
 ## Research
 

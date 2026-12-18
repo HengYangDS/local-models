@@ -1,3 +1,5 @@
+import io
+import json
 import types
 
 from local_models.capabilities.document_ocr import pipeline
@@ -59,7 +61,7 @@ def test_a_ready_server_runs_the_parse_and_is_stopped(monkeypatch, tmp_path, cap
         ["page.png", str(tmp_path / "out")],
         popen=lambda command, stdout, stderr: server,
         run=lambda command, stdout, stderr: types.SimpleNamespace(returncode=0),
-        ready=lambda port: next(calls),
+        ready=lambda port, model: next(calls),
         sleep=clock.sleep,
         clock=clock,
     )
@@ -74,11 +76,32 @@ def test_a_server_that_exits_stops_the_run(monkeypatch, tmp_path, capsys):
         ["page.png", str(tmp_path / "out"), "--tag", "t"],
         popen=lambda command, stdout, stderr: Server(exits=1),
         run=None,
-        ready=lambda port: False,
+        ready=lambda port, model: False,
         sleep=clock.sleep,
         clock=clock,
     )
     assert status == 3 and "did not become ready" in capsys.readouterr().out
+
+
+def test_a_dead_server_is_refused_even_when_the_port_answers(monkeypatch, tmp_path, capsys):
+    fake_catalog(monkeypatch)
+    clock = Clock()
+    ran = False
+
+    def parse(command, stdout, stderr):
+        nonlocal ran
+        ran = True
+
+    status = pipeline.main(
+        ["page.png", str(tmp_path / "out"), "--tag", "t"],
+        popen=lambda command, stdout, stderr: Server(exits=1),
+        run=parse,
+        ready=lambda port, model: True,
+        sleep=clock.sleep,
+        clock=clock,
+    )
+    out = capsys.readouterr().out
+    assert status == 3 and not ran and "exited with status 1" in out
 
 
 def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path, capsys):
@@ -88,7 +111,7 @@ def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path
         ["page.png", str(tmp_path / "out"), "--tag", "t"],
         popen=lambda command, stdout, stderr: Server(),
         run=None,
-        ready=lambda port: False,
+        ready=lambda port, model: False,
         sleep=clock.sleep,
         clock=clock,
     )
@@ -96,16 +119,25 @@ def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path
     assert f"did not become ready in {pipeline.READY_SECONDS}s" in capsys.readouterr().out
 
 
-def test_server_ready_reads_the_models_endpoint():
+def answer(payload):
+    body = json.dumps(payload).encode() if not isinstance(payload, bytes) else payload
+
     class Answer:
         def __enter__(self):
-            return self
+            return io.BytesIO(body)
 
         def __exit__(self, *_):
             return False
 
+    return lambda url, timeout: Answer()
+
+
+def test_server_ready_needs_the_launched_model_in_the_models_endpoint():
     def refused(url, timeout):
         raise OSError("refused")
 
-    assert pipeline.server_ready(1, opener=lambda url, timeout: Answer())
-    assert not pipeline.server_ready(1, opener=refused)
+    snap = "/hub/models--zai-org--GLM-OCR/snapshots/abc"
+    assert pipeline.server_ready(1, snap, opener=answer({"data": [{"id": snap}]}))
+    assert not pipeline.server_ready(1, snap, opener=answer({"data": [{"id": "/other/snapshot"}]}))
+    assert not pipeline.server_ready(1, snap, opener=answer(b"not json"))
+    assert not pipeline.server_ready(1, snap, opener=refused)

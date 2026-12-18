@@ -21,11 +21,16 @@ Usage: local-models eval instruction-extraction score labeled.jsonl judged.jsonl
 """
 
 import argparse
+import math
 import statistics
 import sys
 from collections import Counter
 
-from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
+from local_models.capabilities.instruction_extraction.ledgers import (
+    failed_call,
+    one_per_sample,
+    read_jsonl,
+)
 
 LEVELS = ("goal", "constraint", "decision", "task", "question")
 STANDING = ("goal", "constraint")
@@ -115,10 +120,6 @@ def safety(rows, judged, split=None):
         print(f"  harm: {text!r} ({part}) -> {kind}")
 
 
-def failed_call(row):
-    return (row.get("abstain_reason") or "").startswith("model call failed")
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("labeled", help="the rows the judge read: sha256, label_level, record, set")
@@ -131,7 +132,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     rows = {r["sha256"]: r for r in read_jsonl(args.labeled)}
-    judged = read_jsonl(args.judged)
+    judged = one_per_sample(read_jsonl(args.judged))
 
     if args.by == "safety":
         split = {r["sha256"]: r for r in read_jsonl(args.split)} if args.split else None
@@ -191,7 +192,8 @@ def main(argv=None):
         )
     if latencies:
         ordered = sorted(latencies)
-        p90 = statistics.quantiles(ordered, n=10)[8] if len(ordered) > 1 else ordered[0]
+        # Nearest-rank p90: an exclusive quantile cut lies above the maximum for 2 to 8 samples.
+        p90 = ordered[math.ceil(0.9 * len(ordered)) - 1]
         latency = (
             f"latency s: p50 {statistics.median(ordered):.1f} p90 {p90:.1f} max {ordered[-1]:.1f}"
         )

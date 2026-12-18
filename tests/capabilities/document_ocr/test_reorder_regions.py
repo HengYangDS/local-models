@@ -75,11 +75,16 @@ def parse_file(tmp_path):
     return src
 
 
-def test_dry_run_prints_the_new_order_and_writes_nothing(tmp_path, capsys):
+def test_dry_run_prints_the_new_order_pairing_each_region_with_its_own_old_index(tmp_path, capsys):
+    src = tmp_path / "page.json"
+    pages = [[box(40, 300, 500, 340, index=0), box(40, 100, 500, 140, index=1)]]
+    src.write_text(json.dumps(pages), encoding="utf-8")
     out = tmp_path / "out"
-    reorder_regions.order_file(parse_file(tmp_path), out, 30, 20, dry_run=True)
+    reorder_regions.order_file(src, out, 30, 20, dry_run=True)
     text = capsys.readouterr().out
-    assert "page 0: 2 regions" in text and "new old bbox: 1 0 [40, 300, 500, 340]" in text
+    assert "page 0: 2 regions" in text
+    assert "new old bbox: 0 1 [40, 100, 500, 140]" in text
+    assert "new old bbox: 1 0 [40, 300, 500, 340]" in text
     assert not out.exists()
 
 
@@ -90,7 +95,47 @@ def test_a_real_run_writes_the_files_without_listing_every_region(tmp_path, caps
     assert "page 0: 2 regions" in text and "new old bbox:" not in text
     assert (out / "page.json").is_file()
     assert (out / "page.md").is_file()
-    assert "page0 1 0" in (out / "page-order.txt").read_text()
+    assert "page0 0 0 [40, 100, 500, 140]" in (out / "page-order.txt").read_text()
+    assert "page0 1 1 [40, 300, 500, 340]" in (out / "page-order.txt").read_text()
+
+
+def test_a_lost_region_on_any_page_stops_before_writing(tmp_path, capsys, monkeypatch):
+    src = tmp_path / "pages.json"
+    pages = [[box(40, 100, 500, 140)], [box(40, 100, 500, 140), box(40, 200, 500, 240)]]
+    src.write_text(json.dumps(pages), encoding="utf-8")
+    real = reorder_regions.ordered_regions
+    monkeypatch.setattr(
+        reorder_regions,
+        "ordered_regions",
+        lambda regions, tol=30, gap=20: (
+            real(regions, tol, gap)[:-1] if len(regions) == 2 else real(regions, tol, gap)
+        ),
+    )
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit, match="page 1: a region went missing"):
+        reorder_regions.order_file(src, out, 30, 20, dry_run=False)
+    assert not out.exists()
+
+
+def test_a_real_run_refuses_to_overwrite_its_input(tmp_path):
+    src = parse_file(tmp_path)
+    before = src.read_text()
+    with pytest.raises(SystemExit, match="refusing to overwrite"):
+        reorder_regions.order_file(src, tmp_path, 30, 20, dry_run=False)
+    assert src.read_text() == before
+
+
+def test_main_writes_beside_the_input_in_a_reordered_directory(tmp_path, capsys):
+    src = parse_file(tmp_path)
+    capsys.readouterr()
+    monkeypatch_argv = reorder_regions.sys.argv
+    try:
+        reorder_regions.sys.argv = ["reorder_regions.py", str(src)]
+        reorder_regions.main()
+    finally:
+        reorder_regions.sys.argv = monkeypatch_argv
+    assert (tmp_path / "page-reordered" / "page.json").is_file()
+    assert (tmp_path / "page-reordered" / "page.md").is_file()
 
 
 def test_main_needs_a_target_and_has_no_selftest(monkeypatch):
