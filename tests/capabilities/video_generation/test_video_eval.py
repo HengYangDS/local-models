@@ -49,7 +49,7 @@ def test_stop_group_terminates_the_whole_group():
     )
     assert alive(child.pid)
     video_eval.stop_group(child)
-    assert child.poll() is not None and not alive(child.pid)
+    assert child.poll() == -signal.SIGTERM and alive(child.pid) is False
 
 
 def test_stop_group_escalates_to_sigkill():
@@ -57,7 +57,7 @@ def test_stop_group_escalates_to_sigkill():
     child = subprocess.Popen([sys.executable, "-c", script], start_new_session=True)
     time.sleep(0.3)
     video_eval.stop_group(child, grace=0.2)
-    assert child.poll() == -signal.SIGKILL and not alive(child.pid)
+    assert child.poll() == -signal.SIGKILL and alive(child.pid) is False
 
 
 def wait_gone(pid, seconds=2.0):
@@ -121,7 +121,7 @@ def test_a_failed_clip_removes_a_stale_mp4_and_records_no_memory(monkeypatch, tm
     stale.write_bytes(b"old clip")
     fake_popen(FakeChild(1), monkeypatch)
     got = video_eval.run_clip(video_eval.RUNS[0], 97, "2.3")
-    assert not stale.exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["ocean.log"]
     assert got["path"] is None and got["exit"] == 1
     assert got["peak_footprint_gb"] is None and got["max_rss_gb"] is None
 

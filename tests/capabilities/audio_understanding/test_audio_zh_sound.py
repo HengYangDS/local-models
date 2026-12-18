@@ -68,4 +68,4 @@ def test_pick_zh_prefers_the_longest_term_it_matches(monkeypatch):
 def test_clip_tag_keeps_the_whole_stem(monkeypatch):
     clip_tag = load(monkeypatch).clip_tag
     assert clip_tag("/x/audio/1-1001-A-40_rain.wav") == "1-1001-A-40_rain"
-    assert clip_tag("a-b-c.wav") != clip_tag("a-b-d.wav")
+    assert [clip_tag(p) for p in ("a-b-c.wav", "a-b-d.wav")] == ["a-b-c", "a-b-d"]

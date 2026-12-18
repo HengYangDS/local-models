@@ -159,7 +159,7 @@ def test_server_command_sets_context_layers_port_and_projector():
     assert command[command.index("--port") + 1] == "8081"
     assert command[-2:] == ["--mmproj", "/w/mm.gguf"]
     plain = llama_smoke.server_command("/b/llama-server", Path("/w/m.gguf"), None, 8081, 8192)
-    assert "--mmproj" not in plain
+    assert plain == command[:-2]
 
 
 def test_ask_posts_a_chat_completion_with_the_thinking_flag_and_the_image():

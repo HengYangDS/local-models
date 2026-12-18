@@ -58,10 +58,12 @@ def test_interpreter_presence_and_package_version(tmp_path):
     )
     c = make(tmp_path, runtimes)
     found = doctor.runtimes(c, opener("0.40.22"))
-    assert any(line.startswith("runtimes.gone: /no/such/tool does not exist") for line in found)
-    assert not any(line.startswith("runtimes.plain") for line in found)
     real = doctor._package_version([sys.executable], "pytest")
-    assert real and f"runtimes.py: declared 0.0.1, found {real}" in found
+    assert real
+    assert found == [
+        f"runtimes.py: declared 0.0.1, found {real}",
+        "runtimes.gone: /no/such/tool does not exist",
+    ]
 
 
 def test_package_version_of_a_missing_package():
@@ -125,7 +127,6 @@ def test_one_consumer_sending_two_values_is_a_conflict(tmp_path):
     c = make(tmp_path, SERVER, consumers)
     found = doctor.consumers(c, lambda file, key: {"one": "5m", "two": "60s"}[key])
     assert found == ["runtimes.ollama: callers send different keep_alive: a='5m', a='60s'"]
-    assert not any("consumers.a" in line for line in found)
 
 
 def test_weight_records(tmp_path):

@@ -93,7 +93,8 @@ def test_the_report_names_the_model_that_ran_and_the_event_omits_the_rows(
         ["--audio-only", "--per-class", "3", "--model", "custom/model"],
     )
     assert report["model"] == "custom/model" and scored["model"] == "custom/model"
-    assert "audio_rows" in report and "audio_rows" not in scored
+    assert set(scored) == {"event"} | (set(report) - {"audio_rows"})
+    assert "audio_rows" in report
     assert report["clips"] == 6 and asked == [3]
 
 

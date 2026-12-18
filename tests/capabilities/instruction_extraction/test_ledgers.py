@@ -1,6 +1,7 @@
 """The modules that read symphron's files; none of them calls a model."""
 
 import json
+import re
 
 import pytest
 
@@ -128,7 +129,8 @@ def test_render_cards_splits_proposals(home, tmp_path, capsys):
     assert "卡片 2 张，判不了 1 条，不记（unrelated）1 条。" in text
     assert "- 指向：C-1" in text and "deadline reached" in text
     page = html.read_text(encoding="utf-8")
-    assert "__CARDS__" not in page and '"m1|"' in page
+    cards = json.loads(re.search(r"const CARDS = (.*);", page).group(1))
+    assert len(cards) == 2 and '"m1|"' in page
     render_cards.main(["--home", str(home), "--out", str(out)])
     assert "cards 2, abstained 1, unrelated 1" in capsys.readouterr().out
     assert render_cards.local_time(None) == ""

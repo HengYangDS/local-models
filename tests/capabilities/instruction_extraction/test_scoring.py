@@ -222,7 +222,7 @@ def test_project_items_refuses_an_empty_source(tmp_path):
         project_items.main([str(empty), str(out), "--check"])
     with pytest.raises(SystemExit, match="no rows to project"):
         project_items.main([str(empty), str(out)])
-    assert not out.exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["empty.jsonl"]
 
 
 def test_project_items_and_proposals_refuse_unknown_flags(tmp_path):

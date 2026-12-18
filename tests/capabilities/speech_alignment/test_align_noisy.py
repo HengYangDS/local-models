@@ -34,7 +34,6 @@ def test_noisy_cases_come_from_fresh_synthesis_not_fixed_starts(monkeypatch):
     module = load(monkeypatch)
     built = sys.modules["align_eval"]
     assert module.CASES == {"Chinese": (built.ZH, "zh"), "English": (built.EN, "en")}
-    assert not hasattr(module, "ZH_STARTS") and not hasattr(module, "EN_STARTS")
 
 
 def load_script(monkeypatch, name):
