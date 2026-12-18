@@ -143,3 +143,38 @@ reason = "This host serves no one outside; content review uses the general text 
 effect = "Speed up generation with a small draft model."
 status = "omitted"
 reason = "The mixture-of-experts model activates about 3B parameters and generated 10 to 97 tokens a second here; a draft model adds weights and a setting for a gain not measured."
+
+[speech-to-speech]
+effect = "Converse by speech, answering a spoken turn with speech."
+status = "omitted"
+reason = "No consumer holds a spoken conversation; recognition, the text model and synthesis compose for a recorded turn."
+
+[speech-translation]
+effect = "Turn speech in one language into text or speech in another."
+status = "omitted"
+reason = "No consumer translates speech; the recognition-text-synthesis chain covers a recorded clip."
+
+[image-perception]
+effect = "Detect, segment or measure objects, depth or pose in an image."
+status = "omitted"
+reason = "No consumer needs pixel-level measurement; questions about images go to visual understanding."
+
+[video-editing]
+effect = "Edit, extend or lip-sync an existing video clip."
+status = "omitted"
+reason = "The films' visuals are drawn by code; a real editing consumer reopens it."
+
+[3d-generation]
+effect = "Generate a 3D mesh or scene from text or an image."
+status = "omitted"
+reason = "No consumer needs 3D assets."
+
+[time-series-forecasting]
+effect = "Forecast the next values of a numeric series from its past."
+status = "omitted"
+reason = "No consumer forecasts a series with a learned model yet."
+
+[tabular-prediction]
+effect = "Classify or score rows of a table."
+status = "omitted"
+reason = "No consumer predicts from rows of a table with a learned model."
