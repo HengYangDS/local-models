@@ -106,9 +106,24 @@ def chunk(lst, n):
         ("3^100 的个位数字是 1，而 2187 的个位是 7。", True),
         ("3^4 的个位是 1，所以 3^100 的个位数字是 7。", False),
         ("3^1000 的个位是 1，2187 的个位是 7。", False),
+        ("3^2100 的个位是 1，2187 的个位是 7。", False),
+        ("3¹⁰⁰⁰ 的个位是 1，2187 的个位是 7。", False),
+        ("3 的第 100 次幂的个位是 1，2187 的个位是 7。", True),
+        # The base of a power and the head of a cycle list are not claims.
+        ("3^100 的个位与 3^4 的个位相同，都是 1。", True),
+        ("3¹⁰⁰ 的个位数字就等于 3⁴ 的个位数字，即 1。", True),
+        ("所以 3^100 的个位 = 3^4 的个位 = 1", True),
+        (
+            "\n100 ÷ 4 = 25，余 0，个位循环为 3、9、7、1，所以落在第 4 个。\n因此个位数字是 1。",
+            True,
+        ),
+        # A claim about no named power outranks a later check of 2187.
+        ("\n## 3¹⁰⁰ 的个位数字\n\n余数为 0，所以个位是 1。\n\n顺便验证：2187 的个位是 7。", True),
+        # A power named on an earlier line is not the subject of a later line's claim.
+        ("求 3^100 的个位。\n验证：7 ÷ 4 余 3，个位是 7。\n所以个位是 1。", True),
     ],
 )
-def test_math_reads_the_claim_that_names_the_exponent_100(text, ok):
+def test_math_reads_the_claim_about_3_to_the_100(text, ok):
     assert answer_rubric.math("3^7=2187。" + text) == {"3^7=2187": True, "units_digit=1": ok}
 
 
@@ -132,6 +147,25 @@ def chunk(lst, n):
     )
     assert answer_rubric.extract_code(quoted) == source
     assert answer_rubric.code(quoted) == dict.fromkeys(
+        ["split", "even", "short", "empty", "zero", "negative"], True
+    )
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        # A list item's quote, indented three spaces.
+        "1. 一行版本：\n   > ```python\n   > def chunk(lst, n):\n"
+        "   >     return [lst[i:i+n] for i in range(0, len(lst), n)] if lst and n > 0 else []\n"
+        "   > ```",
+        # A `>` operator at the start of an indented line is code, not a quote marker.
+        "```python\ndef chunk(lst, n):\n    if not (\n        n\n        > 0\n    ):\n"
+        "        raise ValueError(n)\n"
+        "    return [lst[i:i + n] for i in range(0, len(lst), n)]\n```",
+    ],
+)
+def test_code_reads_a_quoted_list_item_and_keeps_an_indented_operator(answer):
+    assert answer_rubric.code(answer) == dict.fromkeys(
         ["split", "even", "short", "empty", "zero", "negative"], True
     )
 

@@ -1,9 +1,9 @@
 """Deterministic checks of the four smoke answers; a score is checks passed out of the total.
 
 The checks read the saved answer text only: keyword checks for the MoE explanation and the
-chart description, the last units-digit claim about 3^100 for the math answer (3^100 = 81^25
-ends in 1), and the `chunk` function executed in a child `python -I` for the code answer, where a
-guard for `n <= 0` may return `[]` or raise its own `ValueError`. Markdown emphasis and LaTeX
+chart description, the units-digit claim about 3^100 for the math answer (3^100 = 81^25 ends in
+1), and the `chunk` function executed in a child `python -I` for the code answer, where a guard
+for `n <= 0` may return `[]` or raise its own `ValueError`. Markdown emphasis and LaTeX
 braces are removed before a pattern is matched, and Markdown quote markers before code is read.
 They are a rubric, not a human judgement.
 """
@@ -30,8 +30,14 @@ ZH_WORDS = (
 )
 MARKUP = re.compile(r"\\boxed\{|[*${}]")
 # A units-digit claim and its number; the numeral 一 is not read, because "为一个周期" would be.
-CLAIM = re.compile(r"(?:个位|末位)[^\d。\n]{0,6}?(?:是|为|＝|=|:|：)?\s*(\d+)")
-EXPONENT = re.compile(r"(?<!\d)100(?!\d)|¹⁰⁰")
+# A number that is the base of a power (3^4, 3⁴) or the first item of a cycle list is no claim.
+CLAIM = re.compile(
+    r"(?:个位|末位)[^\d。\n]{0,6}?(?:是|为|＝|=|:|：)?\s*(\d+)"
+    r"(?![\d^⁰¹²³⁴⁵⁶⁷⁸⁹]|\s*[,，、→]\s*\d\s*[,，、→])"
+)
+# A power of 3 with its exponent, or 2187 (3^7); the last one before a claim is its subject.
+POWER = re.compile(r"3\s*(?:\^\s*(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+)|的\s*第?\s*(\d+)\s*次)|(?<!\d)2187(?!\d)")
+SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 VISION_PAIRS = (("文本", "0.82"), ("图像", "0.64"), ("音频", "0.41"), ("视频", "0.27"))
 BARS = re.compile(
     r"(?<![\d.第])(?<!第\s)(?:4|四)\s*(?:根|个|条)"
@@ -39,8 +45,9 @@ BARS = re.compile(
     r"|数量\s*(?:是|为|:|：)?\s*(?:4|四)(?!\d)"
 )
 FENCE = re.compile(r"```[ \t]*[\w+-]*[ \t]*\n(.*?)```", re.S)
-# Markdown quote markers at a line start; `>>>` is a doctest prompt, not a quote.
-QUOTE = re.compile(r"^(?:[ \t]*>(?:[ \t]|$))+", re.M)
+# Markdown quote markers at a line start, each indented at most three spaces as CommonMark
+# allows; `>>>` is a doctest prompt and a deeper `>` is code, so neither is a quote.
+QUOTE = re.compile(r"^(?:[ ]{0,3}>(?:[ \t]|$))+", re.M)
 CODE_TESTS = (
     ("split", "chunk([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]"),
     ("even", "chunk([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]"),
@@ -117,21 +124,34 @@ def zh_short(content: str) -> dict[str, bool]:
     }
 
 
-def units_claims(text: str) -> list[tuple[str, bool]]:
-    """Each units-digit claim's number, and whether the exponent 100 is named since the claim
-    before it or the start of its line, whichever is later."""
+def subject(lead: str) -> str | None:
+    """The exponent of the last power of 3 in `lead` ("7" for 2187), or None when it has none."""
+    powers = list(POWER.finditer(lead))
+    if not powers:
+        return None
+    ascii_, raised, spoken = powers[-1].groups()
+    return (ascii_ or spoken or (raised or "").translate(SUPERSCRIPT)) or "7"
+
+
+def units_claims(text: str) -> list[tuple[str, str | None]]:
+    """Each units-digit claim's number and its subject, read from the text before it since the
+    claim before it or the start of its line, whichever is later."""
     claims, after = [], 0
     for match in CLAIM.finditer(text):
         lead = text[max(after, text.rfind("\n", 0, match.start()) + 1) : match.start()]
-        claims.append((match.group(1), bool(EXPONENT.search(lead))))
+        claims.append((match.group(1), subject(lead)))
         after = match.end()
     return claims
 
 
 def math(content: str) -> dict[str, bool]:
     claims = units_claims(plain(content))
-    # The claim about 3^100 decides; a later check of 3^7's units digit does not.
-    digits = [digit for digit, named in claims if named] or [digit for digit, _ in claims]
+    # A claim about 3^100 decides, then one about no named power; a check of 3^7 decides last.
+    digits = (
+        [digit for digit, power in claims if power == "100"]
+        or [digit for digit, power in claims if power is None]
+        or [digit for digit, _ in claims]
+    )
     return {
         "3^7=2187": "2187" in content,
         "units_digit=1": bool(digits) and digits[-1] == "1",
