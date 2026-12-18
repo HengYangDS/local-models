@@ -1,3 +1,8 @@
+import os
+import subprocess
+import sys
+import time
+
 from local_models.core import host
 
 
@@ -31,3 +36,18 @@ def test_unreadable_readings_are_none(monkeypatch):
     answers(monkeypatch, {SWAP: "garbage", PRESSURE: "x\n"})
     assert host.swap_used_mib() is None
     assert host.pressure_level() is None
+
+
+def test_stop_group_of_an_exited_unreaped_leader_reads_as_gone():
+    # macOS answers EPERM, not ESRCH, for a group whose only member is an exited leader that has
+    # not been reaped; the 2026-12-19 answer-score run crashed on it while llama-server exited.
+    child = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            os.killpg(child.pid, 0)
+        except PermissionError, ProcessLookupError:
+            break
+        time.sleep(0.05)
+    assert host.stop_group(child, grace=0.2) is False
+    assert child.returncode == 0

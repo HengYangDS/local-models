@@ -47,15 +47,35 @@ def memory_stop_reason(used: float | None, level: int | None) -> str:
     return ""
 
 
+def signal_group(child, signum: int) -> bool:
+    """Send `signum` (0 only checks) to the child's process group; False when no member is left.
+
+    macOS answers EPERM, not ESRCH, for a group whose only member is an exited leader that has not
+    been reaped, so the leader is reaped and the group asked once more; EPERM while the leader
+    still runs is a real refusal and is raised.
+    """
+    try:
+        os.killpg(child.pid, signum)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        if child.poll() is None:
+            raise
+    try:
+        os.killpg(child.pid, signum)
+        return True
+    except ProcessLookupError:
+        return False
+
+
 def stop_group(child, grace: float = 10.0) -> bool:
     """Stop the child's process group: SIGTERM, then SIGKILL after `grace`; False if already gone.
 
     A child stuck in a model runtime can ignore SIGTERM, and grandchildren can outlive the child,
     so wait on the group itself rather than on the child alone.
     """
-    try:
-        os.killpg(child.pid, signal.SIGTERM)
-    except ProcessLookupError:
+    if not signal_group(child, signal.SIGTERM):
         return False
     deadline = time.monotonic() + grace
     while True:
@@ -64,17 +84,12 @@ def stop_group(child, grace: float = 10.0) -> bool:
                 child.wait(timeout=max(0.0, min(0.1, deadline - time.monotonic())))
             except subprocess.TimeoutExpired:
                 pass
-        try:
-            os.killpg(child.pid, 0)
-        except ProcessLookupError:
+        if not signal_group(child, 0):
             return True
         if time.monotonic() >= deadline:
             break
         time.sleep(0.05)
-    try:
-        os.killpg(child.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
+    signal_group(child, signal.SIGKILL)
     if child.poll() is None:
         child.wait()
     return True

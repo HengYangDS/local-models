@@ -5,7 +5,7 @@ of the `llama-smoke` cases once per effort level (`xhigh`, `high`, `low`, `off` 
 `chat_template_kwargs: {"reasoning_effort": level}`, the switch the Qwen4 chat template reads
 when `enable_thinking` is absent. Each row records the reasoning and answer text, their lengths,
 token counts, rates, wall time, resident size and the deterministic score of the final answer
-(`3^7 = 2187` and units digit `7`). Rows, summary JSON and the server log are written with the
+(`3^7 = 2187` and units digit `1`). Rows, summary JSON and the server log are written with the
 UTC start time under `build/evidence/text-generation/`; the watchdog stops the server at the
 host's memory stop line.
 

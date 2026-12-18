@@ -1,8 +1,9 @@
 """Deterministic checks of the four smoke answers; a score is checks passed out of the total.
 
 The checks read the saved answer text only: keyword checks for the MoE explanation and the
-chart description, a units-digit pattern for the math answer, and the `chunk` function executed
-in a child `python -I` for the code answer. They are a rubric, not a human judgement.
+chart description, a units-digit pattern for the math answer (3^100 = 81^25 ends in 1), and the
+`chunk` function executed in a child `python -I` for the code answer, where a guard for `n <= 0`
+may return `[]` or raise its own `ValueError`. They are a rubric, not a human judgement.
 """
 
 import hashlib
@@ -26,7 +27,8 @@ ZH_WORDS = (
     "subset",
     "select",
 )
-UNITS = re.compile(r"(?:个位|末位)[^\d。\n]{0,6}?(?:是|为|＝|=|:|：)?\s*(?:7|七)(?!\d)")
+# The digit only: the numeral 一 would match "为一个周期".
+UNITS = re.compile(r"(?:个位|末位)[^\d。\n]{0,6}?(?:是|为|＝|=|:|：)?\s*1(?!\d)")
 VISION_PAIRS = (("文本", "0.82"), ("图像", "0.64"), ("音频", "0.41"), ("视频", "0.27"))
 BARS = re.compile(r"(?:4|四)\s*(?:根|个|条)|(?:根|个|条)数?\s*(?:是|为|:|：)?\s*(?:4|四)(?!\d)")
 FENCE = re.compile(r"```[a-zA-Z]*\s*\n(.*?)```", re.S)
@@ -35,11 +37,13 @@ CODE_TESTS = (
     ("even", "chunk([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]"),
     ("short", "chunk([1, 2, 3], 5) == [[1, 2, 3]]"),
     ("empty", "chunk([], 2) == []"),
-    ("zero", "chunk([1, 2], 0) == []"),
-    ("negative", "chunk([1, 2], -1) == []"),
+    ("zero", "guarded(lambda: chunk([1, 2], 0))"),
+    ("negative", "guarded(lambda: chunk([1, 2], -1))"),
 )
 # The child eval()s six fixed test expressions against the model's chunk function; the source is
-# a local model's answer to a pure list function, in a child python -I with a timeout.
+# a local model's answer to a pure list function, in a child python -I with a timeout. `guarded`
+# passes a call that returns [] or raises the function's own ValueError, not range()'s for a zero
+# step, which an unguarded slice comprehension raises.
 CODE_RUNNER = (
     "import json, sys\n"
     "ns = {}\n"
@@ -50,10 +54,15 @@ CODE_RUNNER = (
     "    raise SystemExit(0)\n"
     f"names = {json.dumps([name for name, _ in CODE_TESTS])}\n"
     f"tests = {json.dumps([test for _, test in CODE_TESTS])}\n"
+    "def guarded(call):\n"
+    "    try:\n"
+    "        return call() == []\n"
+    "    except ValueError as error:\n"
+    "        return not str(error).startswith('range()')\n"
     "out = {}\n"
     "for name, test in zip(names, tests):\n"
     "    try:\n"
-    "        out[name] = bool(eval(test, {'chunk': ns.get('chunk')}))\n"
+    "        out[name] = bool(eval(test, {'chunk': ns.get('chunk'), 'guarded': guarded}))\n"
     "    except BaseException:\n"
     "        out[name] = False\n"
     "print(json.dumps(out))\n"
@@ -86,7 +95,7 @@ def zh_short(content: str) -> dict[str, bool]:
 def math(content: str) -> dict[str, bool]:
     return {
         "3^7=2187": "2187" in content,
-        "units_digit=7": bool(UNITS.search(content)),
+        "units_digit=1": bool(UNITS.search(content)),
     }
 
 
