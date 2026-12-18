@@ -94,6 +94,55 @@ def chunk(lst, n):
     assert sorted(p.name for p in tmp_path.iterdir()) == []
 
 
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [
+        # The Qwen4 Q8 answer of 2026-12-19 22:55 UTC, cut: a check of 3^7 follows the result.
+        (
+            "**3¹⁰⁰ 的个位数字是 1**\n\n（顺便验证规律：7 ÷ 4 余 3，对应循环中第 3 个数字 7，"
+            "而 2187 的个位确实是 7 ✓）",
+            True,
+        ),
+        ("3^100 的个位数字是 1，而 2187 的个位是 7。", True),
+        ("3^4 的个位是 1，所以 3^100 的个位数字是 7。", False),
+        ("3^1000 的个位是 1，2187 的个位是 7。", False),
+    ],
+)
+def test_math_reads_the_claim_that_names_the_exponent_100(text, ok):
+    assert answer_rubric.math("3^7=2187。" + text) == {"3^7=2187": True, "units_digit=1": ok}
+
+
+def test_code_reads_a_function_fenced_inside_a_markdown_quote():
+    # The Ollama q4_K_M answer of 2026-12-19 22:55 UTC ends with this quoted one-liner.
+    quoted = """```python
+def chunk(lst, n):
+    if n <= 0:
+        raise ValueError(n)
+    return [lst[i : i + n] for i in range(0, len(lst), n)]
+```
+
+> **一行版本**（如果不需要异常处理）：
+> ```python
+> def chunk(lst, n):
+>     return [lst[i:i+n] for i in range(0, len(lst), n)] if lst and n > 0 else []
+> ```"""
+    source = (
+        "def chunk(lst, n):\n"
+        "    return [lst[i:i+n] for i in range(0, len(lst), n)] if lst and n > 0 else []\n"
+    )
+    assert answer_rubric.extract_code(quoted) == source
+    assert answer_rubric.code(quoted) == dict.fromkeys(
+        ["split", "even", "short", "empty", "zero", "negative"], True
+    )
+
+
+def test_extract_code_keeps_a_doctest_prompt():
+    doctest = '```python\ndef chunk(lst, n):\n    """\n    >>> chunk([1], 1)\n    """\n```'
+    assert answer_rubric.extract_code(doctest) == (
+        'def chunk(lst, n):\n    """\n    >>> chunk([1], 1)\n    """\n'
+    )
+
+
 def test_code_runs_the_fenced_function_in_a_child_and_passes_all_six_checks():
     correct = """说明：
 ```python
