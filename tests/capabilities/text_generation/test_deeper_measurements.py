@@ -190,28 +190,32 @@ def test_zh_short_needs_an_expert_word_and_a_sparsity_word():
     assert bad == {"names_experts": False, "explains_sparsity": False}
 
 
-def test_math_needs_2187_and_a_units_digit_of_seven():
-    assert answer_rubric.math("3 的 7 次方是 2187，3 的 100 次方的个位数字是 7。") == {
-        "3^7=2187": True,
-        "units_digit=7": True,
-    }
-    assert answer_rubric.math("3^7=2187，末位为七") == {
-        "3^7=2187": True,
-        "units_digit=7": True,
-    }
+@pytest.mark.parametrize(
+    "text",
+    [
+        "3 的 7 次方是 2187，3 的 100 次方的个位数字是 1。",
+        "3^7=2187，末位为1",
+        # The two Qwen4 answers of 2026-12-19, cut to their conclusions.
+        "所以 **3⁷ = 2187**。余数为 0，说明 3¹⁰⁰ 对应周期中的第 4 个位置，即个位为 **1**。",
+        "所以 **3⁷ = 2187**。$$\\boxed{3^{100} \\text{ 的个位数字是 } 1}$$",
+    ],
+)
+def test_math_needs_2187_and_a_units_digit_of_one(text):
+    assert answer_rubric.math(text) == {"3^7=2187": True, "units_digit=1": True}
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        "3^7=2187，个位数字是 1。",
-        "3^7=2187，个位数字循环为 3,9,7,1，所以是 1。",
-        "3^7=2187，个位依次为 3、9、7、1 循环，答案是 1。",
-        "3^7=2187，个位数字是 70。",
+        "3^7=2187，个位数字是 7。",
+        "3^7=2187，个位数字循环为 3,9,7,1，所以是 7。",
+        "3^7=2187，个位依次为 3、9、7、1 循环，答案是 7。",
+        "3^7=2187，末位数字循环为一个周期。",
+        "3^7=2187，个位数字是 10。",
     ],
 )
 def test_math_rejects_a_wrong_or_cycle_listed_units_digit(text):
-    assert answer_rubric.math(text)["units_digit=7"] is False
+    assert answer_rubric.math(text) == {"3^7=2187": True, "units_digit=1": False}
 
 
 def test_code_runs_the_fenced_function_in_a_child_and_passes_all_six_checks():
@@ -228,8 +232,22 @@ def chunk(lst, n):
     )
 
 
+def test_code_passes_a_guard_that_raises_its_own_value_error():
+    raising = """```python
+def chunk(lst, n):
+    if n <= 0:
+        raise ValueError(f"n 必须为正整数，当前值: {n}")
+    if not lst:
+        return []
+    return [lst[i:i + n] for i in range(0, len(lst), n)]
+```"""
+    assert answer_rubric.code(raising) == dict.fromkeys(
+        ["split", "even", "short", "empty", "zero", "negative"], True
+    )
+
+
 def test_code_fails_the_zero_check_for_a_function_without_a_guard():
-    # range() refuses a zero step; a negative step gives an empty range, so that check passes.
+    # range()'s own ValueError for a zero step is no guard; a negative step gives an empty range.
     missing_guard = """```python
 def chunk(lst, n):
     return [lst[i:i + n] for i in range(0, len(lst), n)]
@@ -393,7 +411,7 @@ def test_reasoning_asks_the_math_question_at_each_level_and_scores_it(tmp_path, 
 
     def fake_ask(base, model_id, prompt, image, think, **kwargs):
         calls.append({"prompt": prompt, "think": think, "image": image, **kwargs})
-        message = {"content": "3^7=2187，个位数字是7。", "reasoning_content": "先算幂"}
+        message = {"content": "3^7=2187，个位数字是1。", "reasoning_content": "先算幂"}
         return {
             "choices": [{"message": message}],
             "timings": {
@@ -423,7 +441,7 @@ def test_reasoning_asks_the_math_question_at_each_level_and_scores_it(tmp_path, 
     assert first["score"] == {
         "passed": 2,
         "total": 2,
-        "checks": {"3^7=2187": True, "units_digit=7": True},
+        "checks": {"3^7=2187": True, "units_digit=1": True},
     }
     assert first["generated_tokens"] == 50 and first["generated_per_second"] == 10.0
 
