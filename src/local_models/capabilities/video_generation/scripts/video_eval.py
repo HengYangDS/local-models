@@ -46,7 +46,13 @@ import threading
 import time
 import urllib.request
 
-from local_models.core.host import SWAP_STOP_MIB, pressure_level, stop_group, swap_used_mib
+from local_models.core.host import (
+    SWAP_STOP_MIB,
+    memory_stop_reason,
+    pressure_level,
+    stop_group,
+    swap_used_mib,
+)
 from local_models.core.paths import derived, evidence, models, scripts
 
 ROOT = evidence("video")
@@ -230,15 +236,8 @@ def run_clip(
                 level = pressure_level()
                 if used is not None:
                     swap_peak[0] = max(swap_peak[0], used)
-                # 32 GiB is the entry limit for new work; pressure 2 means the system is already
-                # compressing and reclaiming, which is just as unsafe midway through a clip.
-                if used is None:
-                    reason = "swap-unreadable"
-                elif used >= SWAP_STOP_MIB:
-                    reason = "swap"
-                elif level is not None and level >= 2:
-                    reason = "pressure"
-                else:
+                reason = memory_stop_reason(used, level)
+                if not reason:
                     stop.wait(5)
                     continue
                 if child.poll() is not None:
