@@ -12,10 +12,10 @@ reasoning and returned no answer.
 
 ## What Changes
 
-- The units-digit check reads the last claim that names the exponent 100 on its own line since
-  the previous claim, and falls back to the last claim when no claim names it.
-- Code extraction removes Markdown quote markers at line starts before it reads fenced blocks;
-  a `>>>` doctest prompt is kept.
+- The units-digit check gives each claim a subject, the last power of 3 named before it on its
+  line, and reads the last claim about 3^100 first; the base of a power is no longer a claim.
+- Code extraction removes Markdown quote markers, indented at most three spaces, before it
+  reads fenced blocks; a `>>>` doctest prompt and an indented `>` operator are kept.
 
 ## Capabilities
 
