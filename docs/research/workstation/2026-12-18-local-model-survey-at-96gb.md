@@ -24,7 +24,9 @@ and 2025 only. It is written from a sweep of Hugging Face for releases of 2026. 
 measured on this host for this page: every number from this host is quoted from the capability
 reference pages and their dated research, and every other figure is published metadata (release
 date, parameter count, licence, file size, the publisher's own benchmark) or an estimate from the
-parameter count. No chosen model changes.
+parameter count. No chosen model changes. The two tier packages on disk were loaded and
+smoke-tested later the same day, after this page was written; the record is
+[llama.cpp smoke of the two tier packages](../text-generation/2026-12-18-tier-packages-llama-smoke.md).
 
 ## How the 2026 sweep was made
 
@@ -449,7 +451,8 @@ One package per requested tier, from the newest generation that the installed `l
 loads and whose licence is open, in the GGUF files the llama.cpp maintainers' organisation
 (`ggml-org`) publishes. Both were downloaded on 2026-12-18 and are registered in
 `catalog/models.toml` (runtime `llama-cpp`) with per-file size and SHA-256 records under
-`catalog/weights/`, so `local-models verify <package>` checks them. Neither has been loaded.
+`catalog/weights/`, so `local-models verify <package>` checks them. Both were loaded and
+smoke-tested later the same day; see the paragraph below the table.
 
 | Package                                | Tier        | Source and pinned revision                                                                                 | Files and size                                                                              | Licence     |
 | -------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------- |
@@ -462,9 +465,11 @@ at higher precision and adds its vision projector, the second is the newest open
 vision-language model that fits 96 GB; and both licences are open (OpenMDW-1.1 is not
 Apache-2.0). The other candidates at the same tiers were not downloaded: Qwen3.5-122B-A10B is
 the same tier but an older Qwen line than Qwen4, Step-3.7-Flash and GLM-5.3-Flash fit only at
-1 to 3 bits, and Ling-3.2-air and Mistral-Small-4 have no `ggml-org` GGUF. The two packages are
-not measured yet: the host's memory rule keeps a GPU run out until swap use is under 32 GiB and
-memory pressure is normal.
+1 to 3 bits, and Ling-3.2-air and Mistral-Small-4 have no `ggml-org` GGUF. Both packages were
+then loaded once each with `llama-server` 1.2.0 through `local-models eval text-generation
+llama-smoke` (four prompts at an 8,192-token context): one peaked at 36.6 GiB and the other at
+68.5 GiB resident, with no watchdog stop. The conditions, numbers and limits are on
+[the llama.cpp smoke record](../text-generation/2026-12-18-tier-packages-llama-smoke.md).
 
 ## Retirement: newer supersedes older
 
@@ -516,11 +521,13 @@ there.
 By the roadmap's rule (how strongly a real project depends on it, times how thin the evidence
 is), not by list coverage:
 
-1. The two tier packages now on disk: `qwen4-35b-a3b-q8` (32 to 64 GB) and
-   `nemotron-3.5-super-vl-120b-a12b-q4-0` (64 to 96 GB). Both need a `llama-server` evaluation
-   script (smoke prompts, throughput, peak memory, the reasoning levels of Qwen4 and the vision
-   projector), run only when the host's memory rule allows, with the 32 GiB swap and pressure
-   watchdog. The script is not part of this survey change.
+1. The two tier packages now on disk, `qwen4-35b-a3b-q8` (32 to 64 GB) and
+   `nemotron-3.5-super-vl-120b-a12b-q4-0` (64 to 96 GB), were smoke-tested on 2026-12-18 with
+   `local-models eval text-generation llama-smoke`: four prompts at an 8,192-token context
+   ([record](../text-generation/2026-12-18-tier-packages-llama-smoke.md)). What remains of them:
+   longer context, Qwen4's reasoning modes, and a scored comparison with the Ollama package
+   `qwen4:35b-a3b-q4_K_M`. Each further run still happens only when the host's memory rule
+   allows a GPU run, with the 32 GiB swap and pressure watchdog.
 2. Structured document output: Qwen3-VL-32B (Q8_0 32.4 GiB) or Qwen3-VL-30B-A3B against
    GLM-OCR and Qwen4, because GLM-OCR flattens tables and columns.
 3. Audio understanding: Qwen3-Omni-30B-A3B (MLX 8-bit 38.8 GB on the hub) or
@@ -535,8 +542,9 @@ is), not by list coverage:
 
 ## Unproved
 
-- No 2026 candidate has been loaded on this host, and neither tier package has been run; the
-  96 GB ceiling on this Mac is unmeasured.
+- Of the 2026 candidates only the two tier packages have been loaded on this host, each once
+  with four smoke prompts at an 8,192-token context; the largest resident size measured is
+  68.5 GiB of the 128 GiB of unified memory, so the 96 GB ceiling on this Mac is not tested.
 - Sizes are published file sizes where the sweep read the repository, otherwise estimates from
   published parameter counts; a few GB of error per estimate is expected. Vendor-published
   benchmark figures are the publisher's own and were not re-run here.
@@ -547,5 +555,6 @@ is), not by list coverage:
   published under a licence the API reports as "other".
 - The sweep is bounded by its 95 organisations and 317 search terms; gated repositories are
   named but not enumerated, and a model outside them may exist.
-- Throughput, peak memory and quality of every candidate on this host are unknown. The runtime
-  mapping to an RTX 6000 Pro has not been exercised on that hardware.
+- Throughput, peak memory and quality on this host are unknown for every other 2026 candidate,
+  and the smoke runs left their answers unscored. The runtime mapping to an RTX 6000 Pro has
+  not been exercised on that hardware.
