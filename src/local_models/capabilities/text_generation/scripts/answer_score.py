@@ -3,12 +3,15 @@
 Each target is `ollama:<catalog model>` or `llama:<catalog model>`. Targets run in the order
 given, one after the other in one process: an Ollama target is asked through `/api/generate`
 with the same body as `smoke.py` (thinking flag, `num_ctx` set to the same context, images for
-the vision case) and unloaded (`keep_alive: 0`, waiting for `/api/ps` to drop it) before the
-next target starts; a llama.cpp target starts `llama-server` at the same context through
-`llama_smoke.serving` and asks through `/v1/chat/completions`. Every answer is saved in full and
-scored by `answer_rubric.py`; rows are appended to `answer-score-<UTC>.rows.jsonl` and the
-summary JSON is written beside it under `build/evidence/text-generation/`, with one server log
-per llama.cpp target.
+the vision case), reads the host's memory stop line before each case, and is unloaded
+(`keep_alive: 0`, waiting for `/api/ps` to drop it) before the next target starts; when it is
+still resident after the wait, no later target starts. A llama.cpp target starts `llama-server`
+at the same context through `llama_smoke.serving` and asks through `/v1/chat/completions`.
+Every answer is saved in full and scored by `answer_rubric.py`; rows are appended to
+`answer-score-<UTC>.rows.jsonl` and the summary JSON is written beside it under
+`build/evidence/text-generation/`, also when a target fails, with one server log per llama.cpp
+target. A target that answered nothing, was stopped at the memory line or failed carries an
+`error`, and the run then exits non-zero.
 
 Usage: local-models eval text-generation answer-score <target> [<target> ...] [--ctx N]
        [--max-tokens N] [--port N]
@@ -69,12 +72,7 @@ def ollama_resident(model_id: str) -> int | None:
 
 
 def ask_ollama(
-    model_id: str,
-    prompt: str,
-    image: str | None,
-    think: bool,
-    ctx: int,
-    max_tokens: int,
+    model_id: str, prompt: str, image: str | None, think: bool, ctx: int, max_tokens: int
 ):
     body = {
         "model": model_id,
@@ -103,36 +101,37 @@ def unload_ollama(model_id: str) -> bool:
         if ollama_resident(model_id) is None:
             return True
         time.sleep(1)
-    return False
+    return ollama_resident(model_id) is None
 
 
-def answer_row(
-    spec: str,
-    name: str,
-    think: bool,
-    wall: float,
-    prompt_n,
-    prompt_ps,
-    gen_n,
-    gen_ps,
-    resident,
-    answer: str,
-    reasoning: str,
-) -> dict:
+def ollama_reply(data: dict) -> dict:
+    """An Ollama /api/generate response in the fields of `llama_smoke.parsed`."""
+    ev, pe = data.get("eval_count"), data.get("prompt_eval_count")
+    ed = (data.get("eval_duration") or 0) / 1e9
+    pd = (data.get("prompt_eval_duration") or 0) / 1e9
+    thinking = data.get("thinking") or ""
+    return {
+        "prompt_tokens": pe,
+        "cached_tokens": None,
+        "prompt_per_second": round(pe / pd, 1) if pe and pd else None,
+        "generated_tokens": ev,
+        "generated_per_second": round(ev / ed, 1) if ev and ed else None,
+        "finish_reason": data.get("done_reason"),
+        "reasoning_chars": len(thinking),
+        "reasoning": thinking,
+        "answer": data.get("response") or "",
+    }
+
+
+def answer_row(spec: str, name: str, think: bool, wall: float, reply: dict, resident) -> dict:
     return {
         "target": spec,
         "name": name,
         "think": think,
         "wall_seconds": round(wall, 1),
-        "prompt_tokens": prompt_n,
-        "prompt_per_second": prompt_ps,
-        "generated_tokens": gen_n,
-        "generated_per_second": gen_ps,
+        **reply,
         "resident_bytes": resident,
-        "reasoning_chars": len(reasoning),
-        "reasoning": reasoning,
-        "answer": answer,
-        "score": answer_rubric.tally(answer_rubric.SCORERS[name](answer)),
+        "score": answer_rubric.tally(answer_rubric.SCORERS[name](reply["answer"])),
     }
 
 
@@ -142,6 +141,11 @@ def total_score(rows: list[dict]) -> dict:
         "passed": sum(score["passed"] for score in scored),
         "total": sum(score["total"] for score in scored),
     }
+
+
+def keep(record: dict, rows_path: Path, row: dict) -> None:
+    harness.append_row(rows_path, row)
+    record["cases"].append(row)
 
 
 def run_ollama(
@@ -167,7 +171,10 @@ def run_ollama(
         "cases": [],
         "score": None,
         "peak_rss_bytes": None,
-        "unloaded": False,
+        "swap_peak_mib": None,
+        "kill_reason": "",
+        # None: no request reached Ollama, so nothing was loaded.
+        "unloaded": None,
     }
     try:
         record["runtime_version"] = ollama_request("/api/version").get("version", "")
@@ -177,55 +184,52 @@ def run_ollama(
         harness.close_body(error)
         record["error"] = f"ollama not reachable: {error}"
         return finish(record)
-    for case_name, prompt, think, needs_image in harness.CASES:
-        if needs_image and image is None:
-            row = {
-                "target": spec,
-                "name": case_name,
-                "skipped": f"{harness.IMAGE} not found",
-            }
-            harness.append_row(rows_path, row)
-            record["cases"].append(row)
-            continue
-        try:
-            data, wall = ask_ollama(
-                model.id, prompt, image if needs_image else None, think, ctx, max_tokens
+    swap_peak = harness.swap_used_mib() or 0.0
+    try:
+        for case_name, prompt, think, needs_image in harness.CASES:
+            used, level = harness.swap_used_mib(), harness.pressure_level()
+            if used is not None:
+                swap_peak = max(swap_peak, used)
+            reason = harness.memory_stop_reason(used, level)
+            if reason:
+                record["kill_reason"] = reason
+                print(f"{spec}: stopped at the memory line ({reason})", flush=True)
+                break
+            if needs_image and image is None:
+                keep(
+                    record,
+                    rows_path,
+                    {"target": spec, "name": case_name, "skipped": f"{harness.IMAGE} not found"},
+                )
+                continue
+            try:
+                data, wall = ask_ollama(
+                    model.id, prompt, image if needs_image else None, think, ctx, max_tokens
+                )
+                resident = ollama_resident(model.id)
+            except Exception as error:
+                harness.close_body(error)
+                keep(record, rows_path, {"target": spec, "name": case_name, "error": str(error)})
+                print(f"{spec} {case_name}: ERROR {error}", flush=True)
+                continue
+            if record["load_seconds"] is None:
+                record["load_seconds"] = round((data.get("load_duration") or 0) / 1e9, 1)
+            row = answer_row(spec, case_name, think, wall, ollama_reply(data), resident)
+            keep(record, rows_path, row)
+            print(
+                f"{spec} {case_name}: gen={row['generated_tokens']}tok "
+                f"{harness.rate(row['generated_per_second'])}tok/s "
+                f"wall={row['wall_seconds']}s "
+                f"score={row['score']['passed']}/{row['score']['total']}",
+                flush=True,
             )
+    finally:
+        try:
+            record["unloaded"] = unload_ollama(model.id)
         except Exception as error:
             harness.close_body(error)
-            row = {"target": spec, "name": case_name, "error": str(error)}
-            harness.append_row(rows_path, row)
-            record["cases"].append(row)
-            print(f"{spec} {case_name}: ERROR {error}", flush=True)
-            continue
-        ev = data.get("eval_count")
-        ed = (data.get("eval_duration") or 0) / 1e9
-        pe = data.get("prompt_eval_count")
-        pd = (data.get("prompt_eval_duration") or 0) / 1e9
-        load = (data.get("load_duration") or 0) / 1e9
-        if record["load_seconds"] is None:
-            record["load_seconds"] = round(load, 1)
-        row = answer_row(
-            spec,
-            case_name,
-            think,
-            wall,
-            pe,
-            round(pe / pd, 1) if pe and pd else None,
-            ev,
-            round(ev / ed, 1) if ev and ed else None,
-            ollama_resident(model.id),
-            data.get("response") or "",
-            data.get("thinking") or "",
-        )
-        harness.append_row(rows_path, row)
-        record["cases"].append(row)
-        print(
-            f"{spec} {case_name}: gen={ev}tok {harness.rate(row['generated_per_second'])}tok/s "
-            f"wall={row['wall_seconds']}s score={row['score']['passed']}/{row['score']['total']}",
-            flush=True,
-        )
-    record["unloaded"] = unload_ollama(model.id)
+            record["unloaded"] = False
+        record["swap_peak_mib"] = round(swap_peak, 1)
     return finish(record)
 
 
@@ -264,20 +268,14 @@ def run_llama(
         record["server_version"] = run["server_version"]
         record["command"] = run["command"]
         record["load_seconds"] = run["load_seconds"]
-        if run["load_seconds"] is None:
-            why = run["state"]["kill_reason"] or f"exited {run['exit']}"
-            record["error"] = f"server not ready: {why}"
-        else:
+        if run["load_seconds"] is not None:
             print(
-                f"loaded {name} in {record['load_seconds']}s on {run['base']} ctx={ctx}",
-                flush=True,
+                f"loaded {name} in {record['load_seconds']}s on {run['base']} ctx={ctx}", flush=True
             )
             for case_name, prompt, think, needs_image in harness.CASES:
                 if needs_image and (image is None or target["mmproj"] is None):
                     why = "no mmproj" if target["mmproj"] is None else f"{harness.IMAGE} not found"
-                    row = {"target": spec, "name": case_name, "skipped": why}
-                    harness.append_row(rows_path, row)
-                    record["cases"].append(row)
+                    keep(record, rows_path, {"target": spec, "name": case_name, "skipped": why})
                     continue
                 try:
                     data, wall = harness.ask(
@@ -292,31 +290,16 @@ def run_llama(
                     )
                 except Exception as error:
                     harness.close_body(error)
-                    row = {"target": spec, "name": case_name, "error": str(error)}
-                    harness.append_row(rows_path, row)
-                    record["cases"].append(row)
+                    keep(
+                        record, rows_path, {"target": spec, "name": case_name, "error": str(error)}
+                    )
                     print(f"{spec} {case_name}: ERROR {error}", flush=True)
                     if run["state"]["kill_reason"] or run["child"].poll() is not None:
                         break
                     continue
-                timings = data.get("timings") or {}
-                usage = data.get("usage") or {}
-                message = ((data.get("choices") or [{}])[0]).get("message") or {}
-                row = answer_row(
-                    spec,
-                    case_name,
-                    think,
-                    wall,
-                    timings.get("prompt_n", usage.get("prompt_tokens")),
-                    timings.get("prompt_per_second"),
-                    timings.get("predicted_n", usage.get("completion_tokens")),
-                    timings.get("predicted_per_second"),
-                    harness.rss_bytes(run["child"].pid),
-                    message.get("content") or "",
-                    message.get("reasoning_content") or "",
-                )
-                harness.append_row(rows_path, row)
-                record["cases"].append(row)
+                resident = harness.rss_bytes(run["child"].pid)
+                row = answer_row(spec, case_name, think, wall, harness.parsed(data), resident)
+                keep(record, rows_path, row)
                 print(
                     f"{spec} {case_name}: gen={row['generated_tokens']}tok "
                     f"{harness.rate(row['generated_per_second'])}tok/s "
@@ -324,9 +307,13 @@ def run_llama(
                     f"score={row['score']['passed']}/{row['score']['total']}",
                     flush=True,
                 )
-        record["swap_peak_mib"] = round(run["state"]["swap_peak_mib"], 1)
-        record["kill_reason"] = run["state"]["kill_reason"]
+    # Read after the server has stopped: the watcher sets the reason once its stop returns.
+    record["swap_peak_mib"] = round(run["state"]["swap_peak_mib"], 1)
+    record["kill_reason"] = run["state"]["kill_reason"]
     record["exit"] = run["exit"]
+    if record["load_seconds"] is None:
+        why = record["kill_reason"] or f"exited {record['exit']}"
+        record["error"] = f"server not ready: {why}"
     return finish(record)
 
 
@@ -335,7 +322,18 @@ def finish(record: dict) -> dict:
     resident = [row["resident_bytes"] for row in rows if row.get("resident_bytes") is not None]
     record["peak_rss_bytes"] = max(resident) if resident else None
     record["score"] = total_score(rows)
+    if not record.get("error"):
+        if record.get("kill_reason"):
+            record["error"] = f"stopped at the memory line: {record['kill_reason']}"
+        elif record.get("unloaded") is False:
+            record["error"] = f"{record['model_id']} still resident after the unload"
+        elif not any("score" in row for row in rows):
+            record["error"] = "no case was answered"
     return record
+
+
+def failed(kind: str, name: str, error: str) -> dict:
+    return {"kind": kind, "name": name, "cases": [], "score": total_score([]), "error": error}
 
 
 def main(argv=None) -> int:
@@ -347,10 +345,7 @@ def main(argv=None) -> int:
         "targets", nargs="+", help="ollama:<catalog model> or llama:<catalog model>"
     )
     parser.add_argument(
-        "--ctx",
-        type=int,
-        default=CTX,
-        help="context size in tokens, the same for every target",
+        "--ctx", type=int, default=CTX, help="context size in tokens, the same for every target"
     )
     parser.add_argument(
         "--max-tokens", type=int, default=MAX_TOKENS, help="generation cap per answer"
@@ -389,24 +384,35 @@ def main(argv=None) -> int:
         "temperature": TEMPERATURE,
         "top_p": TOP_P,
         "image_sha256": image_sha,
-        "rubric_sha256": answer_rubric.source_sha256(),
+        "sources": harness.sources(__file__, harness.__file__, answer_rubric.__file__),
         "targets": [],
     }
-    for kind, name in parsed:
-        if kind == "ollama":
-            target = run_ollama(name, args.ctx, args.max_tokens, image, rows_path)
-        else:
-            log = harness.OUT / f"{stem}-{name}.log"
-            target = run_llama(name, args.ctx, args.max_tokens, args.port, image, rows_path, log)
-        record["targets"].append(target)
-        score = target["score"]
-        print(
-            f"{kind}:{name}: score={score['passed']}/{score['total']}"
-            + (f" error={target['error']}" if target.get("error") else ""),
-            flush=True,
-        )
-    report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
-    print(f"report={report}", flush=True)
+    try:
+        for index, (kind, name) in enumerate(parsed):
+            try:
+                if kind == "ollama":
+                    target = run_ollama(name, args.ctx, args.max_tokens, image, rows_path)
+                else:
+                    log = harness.OUT / f"{stem}-{name}.log"
+                    target = run_llama(
+                        name, args.ctx, args.max_tokens, args.port, image, rows_path, log
+                    )
+            except (Exception, SystemExit) as error:
+                target = failed(kind, name, f"{type(error).__name__}: {error}")
+            record["targets"].append(target)
+            score = target["score"]
+            print(
+                f"{kind}:{name}: score={score['passed']}/{score['total']}"
+                + (f" error={target['error']}" if target.get("error") else ""),
+                flush=True,
+            )
+            if target.get("unloaded") is False:
+                why = f"not started: ollama:{name} is still resident"
+                record["targets"] += [failed(k, n, why) for k, n in parsed[index + 1 :]]
+                break
+    finally:
+        report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+        print(f"report={report}", flush=True)
     if not any(target["score"]["total"] for target in record["targets"]):
         raise SystemExit("every target failed: no case was scored")
     if any(target.get("error") for target in record["targets"]):

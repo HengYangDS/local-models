@@ -128,16 +128,49 @@ def ready(base: str) -> bool:
         return False
 
 
-def serves_model(base: str, main_file: Path) -> bool:
-    """True when /props names our GGUF; a different server on the same port is never measured."""
+def props(base: str) -> dict:
+    """The server's /props object; {} when it cannot be read as one."""
     try:
         with urllib.request.urlopen(base + "/props", timeout=10) as response:
             data = json.load(response)
     except Exception as error:  # not a llama-server /props
         close_body(error)
-        return False
-    path = data.get("model_path") if isinstance(data, dict) else None
-    return bool(path) and Path(path).resolve() == main_file.resolve()
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def serves_model(base: str, main_file: Path) -> bool:
+    """True when /props names our GGUF; a different server on the same port is never measured."""
+    path = props(base).get("model_path")
+    return isinstance(path, str) and bool(path) and Path(path).resolve() == main_file.resolve()
+
+
+def parsed(data: dict) -> dict:
+    """The fields a row records from one chat completion."""
+    timings = data.get("timings") or {}
+    usage = data.get("usage") or {}
+    choice = (data.get("choices") or [{}])[0]
+    message = choice.get("message") or {}
+    reasoning = message.get("reasoning_content") or ""
+    return {
+        "prompt_tokens": timings.get("prompt_n", usage.get("prompt_tokens")),
+        "cached_tokens": timings.get("cache_n"),
+        "prompt_per_second": timings.get("prompt_per_second"),
+        "generated_tokens": timings.get("predicted_n", usage.get("completion_tokens")),
+        "generated_per_second": timings.get("predicted_per_second"),
+        "finish_reason": choice.get("finish_reason"),
+        "reasoning_chars": len(reasoning),
+        "reasoning": reasoning,
+        "answer": message.get("content") or "",
+    }
+
+
+def sources(*files: str | None) -> dict[str, str]:
+    """sha256 of each script, by file name, so a record binds the code that produced it."""
+    return {
+        Path(name or "").name: hashlib.sha256(Path(name or "").read_bytes()).hexdigest()
+        for name in files
+    }
 
 
 def ask(
@@ -172,6 +205,8 @@ def ask(
         "temperature": temperature,
         "top_p": top_p,
         "stream": False,
+        # Each prompt is prefilled whole; the server would otherwise reuse the previous prefix.
+        "cache_prompt": False,
         "chat_template_kwargs": {"enable_thinking": think} if template is None else template,
     }
     request = urllib.request.Request(
@@ -333,12 +368,13 @@ def serving(target: dict, ctx: int, port: int = 0, log_path: Path | None = None)
             yield run
         finally:
             stop.set()
+            # The watcher may be stopping the group itself; let it finish before stopping it here.
+            if watcher is not None:
+                watcher.join()
             child = run["child"]
             if child is not None:
                 run["exit"] = child.poll()
                 stop_group(child)
-            if watcher is not None:
-                watcher.join()
             fh.close()
 
 
@@ -378,6 +414,7 @@ def main(argv=None) -> int:
         "kill_reason": "",
         "exit": None,
         "image_sha256": None,
+        "sources": sources(__file__),
     }
     answered = 0
     with serving(target, args.ctx, args.port, log) as run:
@@ -416,16 +453,12 @@ def main(argv=None) -> int:
                         break
                     continue
                 answered += 1
-                timings = data.get("timings") or {}
-                usage = data.get("usage") or {}
-                message = ((data.get("choices") or [{}])[0]).get("message") or {}
-                prompt_n = timings.get("prompt_n", usage.get("prompt_tokens"))
-                gen_n = timings.get("predicted_n", usage.get("completion_tokens"))
-                prompt_ps = timings.get("prompt_per_second")
-                gen_ps = timings.get("predicted_per_second")
+                reply = parsed(data)
+                prompt_n, gen_n = reply["prompt_tokens"], reply["generated_tokens"]
+                prompt_ps, gen_ps = reply["prompt_per_second"], reply["generated_per_second"]
                 rss = rss_bytes(run["child"].pid)
-                text = (message.get("content") or "").replace("\n", " ")
-                thinking = message.get("reasoning_content") or ""
+                text = reply["answer"].replace("\n", " ")
+                thinking = reply["reasoning"]
                 append_row(
                     rows_path,
                     {

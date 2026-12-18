@@ -1,17 +1,17 @@
 """Deterministic checks of the four smoke answers; a score is checks passed out of the total.
 
 The checks read the saved answer text only: keyword checks for the MoE explanation and the
-chart description, a units-digit pattern for the math answer (3^100 = 81^25 ends in 1), and the
-`chunk` function executed in a child `python -I` for the code answer, where a guard for `n <= 0`
-may return `[]` or raise its own `ValueError`. They are a rubric, not a human judgement.
+chart description, the last units-digit claim for the math answer (3^100 = 81^25 ends in 1), and
+the `chunk` function executed in a child `python -I` for the code answer, where a guard for
+`n <= 0` may return `[]` or raise its own `ValueError`. Markdown emphasis and LaTeX braces are
+removed before a pattern is matched. They are a rubric, not a human judgement.
 """
 
-import hashlib
 import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+import tempfile
 
 ZH_WORDS = (
     "路由",
@@ -27,11 +27,16 @@ ZH_WORDS = (
     "subset",
     "select",
 )
-# The digit only: the numeral 一 would match "为一个周期".
-UNITS = re.compile(r"(?:个位|末位)[^\d。\n]{0,6}?(?:是|为|＝|=|:|：)?\s*1(?!\d)")
+MARKUP = re.compile(r"\\boxed\{|[*${}]")
+# A units-digit claim and its number; the numeral 一 is not read, because "为一个周期" would be.
+CLAIM = re.compile(r"(?:个位|末位)[^\d。\n]{0,6}?(?:是|为|＝|=|:|：)?\s*(\d+)")
 VISION_PAIRS = (("文本", "0.82"), ("图像", "0.64"), ("音频", "0.41"), ("视频", "0.27"))
-BARS = re.compile(r"(?:4|四)\s*(?:根|个|条)|(?:根|个|条)数?\s*(?:是|为|:|：)?\s*(?:4|四)(?!\d)")
-FENCE = re.compile(r"```[a-zA-Z]*\s*\n(.*?)```", re.S)
+BARS = re.compile(
+    r"(?<![\d.第])(?<!第\s)(?:4|四)\s*(?:根|个|条)"
+    r"|(?:根|个|条)数?\s*(?:是|为|:|：)?\s*(?:4|四)(?!\d)"
+    r"|数量\s*(?:是|为|:|：)?\s*(?:4|四)(?!\d)"
+)
+FENCE = re.compile(r"```[ \t]*[\w+-]*[ \t]*\n(.*?)```", re.S)
 CODE_TESTS = (
     ("split", "chunk([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]"),
     ("even", "chunk([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]"),
@@ -40,39 +45,51 @@ CODE_TESTS = (
     ("zero", "guarded(lambda: chunk([1, 2], 0))"),
     ("negative", "guarded(lambda: chunk([1, 2], -1))"),
 )
+MARK = "@@chunk-check@@"
+CALL_LIMIT = 1.0  # seconds for the module and for each test call
 # The child eval()s six fixed test expressions against the model's chunk function; the source is
-# a local model's answer to a pure list function, in a child python -I with a timeout. `guarded`
-# passes a call that returns [] or raises the function's own ValueError, not range()'s for a zero
-# step, which an unguarded slice comprehension raises.
+# a local model's answer to a pure list function, in a child python -I in a temporary directory,
+# with a time limit per call and for the whole child. `guarded` passes a call that returns [] or
+# raises the function's own ValueError, not range()'s for a zero step, which an unguarded slice
+# comprehension raises. Each result is printed on its own marked line as soon as it is known, so
+# a later hang or a demo print cannot lose the results before it.
 CODE_RUNNER = (
-    "import json, sys\n"
-    "ns = {}\n"
-    "try:\n"
-    "    exec(sys.stdin.read(), ns)\n"
-    "except BaseException:\n"
-    "    print('{}')\n"
-    "    raise SystemExit(0)\n"
-    f"names = {json.dumps([name for name, _ in CODE_TESTS])}\n"
-    f"tests = {json.dumps([test for _, test in CODE_TESTS])}\n"
+    "import json, signal, sys\n"
+    "class Expired(BaseException):\n"
+    "    pass\n"
+    "def expire(*_):\n"
+    "    raise Expired\n"
+    "signal.signal(signal.SIGALRM, expire)\n"
+    "def limited(call):\n"
+    f"    signal.setitimer(signal.ITIMER_REAL, {CALL_LIMIT})\n"
+    "    try:\n"
+    "        return call()\n"
+    "    finally:\n"
+    "        signal.setitimer(signal.ITIMER_REAL, 0)\n"
     "def guarded(call):\n"
     "    try:\n"
     "        return call() == []\n"
     "    except ValueError as error:\n"
     "        return not str(error).startswith('range()')\n"
-    "out = {}\n"
+    "ns = {}\n"
+    "source = sys.stdin.read()\n"
+    "try:\n"
+    "    limited(lambda: exec(source, ns))\n"
+    "except BaseException:\n"
+    "    pass\n"
+    "chunk = ns.get('chunk')\n"
+    f"names = {json.dumps([name for name, _ in CODE_TESTS])}\n"
+    f"tests = {json.dumps([test for _, test in CODE_TESTS])}\n"
     "for name, test in zip(names, tests):\n"
     "    try:\n"
-    "        out[name] = bool(eval(test, {'chunk': ns.get('chunk'), 'guarded': guarded}))\n"
+    "        ok = callable(chunk) and bool(\n"
+    "            limited(lambda: eval(test, {'chunk': chunk, 'guarded': guarded}))\n"
+    "        )\n"
     "    except BaseException:\n"
-    "        out[name] = False\n"
-    "print(json.dumps(out))\n"
+    "        ok = False\n"
+    f"    print('\\n{MARK}' + json.dumps([name, ok]), flush=True)\n"
 )
 CODE_TIMEOUT = 20
-
-
-def source_sha256() -> str:
-    """sha256 of this rubric file, so a record binds the checks that scored it."""
-    return hashlib.sha256(Path(__file__ or "").read_bytes()).hexdigest()
 
 
 def tally(checks: dict[str, bool]) -> dict:
@@ -84,6 +101,10 @@ def tally(checks: dict[str, bool]) -> dict:
     }
 
 
+def plain(content: str) -> str:
+    return MARKUP.sub("", content)
+
+
 def zh_short(content: str) -> dict[str, bool]:
     low = content.lower()
     return {
@@ -93,9 +114,10 @@ def zh_short(content: str) -> dict[str, bool]:
 
 
 def math(content: str) -> dict[str, bool]:
+    claims = CLAIM.findall(plain(content))
     return {
         "3^7=2187": "2187" in content,
-        "units_digit=1": bool(UNITS.search(content)),
+        "units_digit=1": bool(claims) and claims[-1] == "1",
     }
 
 
@@ -109,41 +131,56 @@ def extract_code(content: str) -> str | None:
     return content if "def chunk" in content else None
 
 
+def marked(stdout) -> dict[str, bool]:
+    """The results the runner printed on marked lines, from str or partial bytes output."""
+    text = stdout.decode(errors="replace") if isinstance(stdout, bytes) else stdout or ""
+    found = {}
+    for line in text.splitlines():
+        if line.startswith(MARK):
+            try:
+                name, ok = json.loads(line[len(MARK) :])
+            except ValueError:
+                continue
+            found[name] = ok is True
+    return found
+
+
 def code(content: str) -> dict[str, bool]:
     names = [name for name, _ in CODE_TESTS]
     source = extract_code(content)
     if not source:
-        return {name: False for name in names}
-    try:
-        done = subprocess.run(
-            [sys.executable, "-I", "-c", CODE_RUNNER],
-            input=source,
-            capture_output=True,
-            text=True,
-            timeout=CODE_TIMEOUT,
-        )
-        found = json.loads(done.stdout.strip().splitlines()[-1])
-    except (subprocess.TimeoutExpired, OSError, ValueError, IndexError) as error:
-        found = {"error": type(error).__name__}  # every check below reads False
+        return dict.fromkeys(names, False)
+    with tempfile.TemporaryDirectory() as scratch:
+        try:
+            done = subprocess.run(
+                [sys.executable, "-I", "-c", CODE_RUNNER],
+                input=source,
+                capture_output=True,
+                text=True,
+                timeout=CODE_TIMEOUT,
+                cwd=scratch,
+            )
+            found = marked(done.stdout)
+        except subprocess.TimeoutExpired as error:
+            found = marked(error.stdout)
+        except OSError:
+            found = {}
     return {name: bool(found.get(name)) for name in names}
 
 
-def near(content: str, label: str, value: str, window: int = 30) -> bool:
-    start = 0
-    while (index := content.find(label, start)) != -1:
-        if value in content[max(0, index - window) : index + len(label) + window]:
-            return True
-        start = index + 1
-    return False
+def first_values(content: str, label: str) -> list[str]:
+    """The first decimal number after each mention of `label`, within twelve characters."""
+    return re.findall(re.escape(label) + r"[^\d\n]{0,12}(\d+\.\d+)", content)
 
 
 def vision(content: str) -> dict[str, bool]:
+    text = plain(content)
     checks = {
-        "title": "本地模型评测" in content and "视觉测试" in content,
-        "bars_4": bool(BARS.search(content)),
+        "title": "本地模型评测" in text and "视觉测试" in text,
+        "bars_4": bool(BARS.search(text)),
     }
     for label, value in VISION_PAIRS:
-        checks[f"{label}={value}"] = near(content, label, value)
+        checks[f"{label}={value}"] = value in first_values(text, label)
     return checks
 
 

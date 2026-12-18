@@ -3,7 +3,9 @@
 Starts `llama-server` on a catalog `llama-cpp` package at 8192 tokens and sends the math question
 of the `llama-smoke` cases once per effort level (`xhigh`, `high`, `low`, `off` by default) with
 `chat_template_kwargs: {"reasoning_effort": level}`, the switch the Qwen4 chat template reads
-when `enable_thinking` is absent. Each row records the reasoning and answer text, their lengths,
+when `enable_thinking` is absent; it refuses a server whose chat template (read from `/props`)
+does not mention `reasoning_effort`, because every level would then run the template's default
+mode under four labels. Each row records the reasoning and answer text, their lengths,
 token counts, rates, wall time, resident size and the deterministic score of the final answer
 (`3^7 = 2187` and units digit `1`). Rows, summary JSON and the server log are written with the
 UTC start time under `build/evidence/text-generation/`; the watchdog stops the server at the
@@ -19,6 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import argparse
+import hashlib
 import json
 import time
 from datetime import UTC, datetime
@@ -74,7 +77,8 @@ def main(argv=None) -> int:
         "context": args.ctx,
         "max_tokens": args.max_tokens,
         "prompt": MATH_PROMPT,
-        "rubric_sha256": answer_rubric.source_sha256(),
+        "sources": harness.sources(__file__, harness.__file__, answer_rubric.__file__),
+        "chat_template_sha256": None,
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "load_seconds": None,
         "cases": [],
@@ -89,6 +93,11 @@ def main(argv=None) -> int:
         record["command"] = run["command"]
         record["load_seconds"] = run["load_seconds"]
         if run["load_seconds"] is not None:
+            template = harness.props(run["base"]).get("chat_template") or ""
+            record["chat_template_sha256"] = hashlib.sha256(template.encode()).hexdigest()
+            if "reasoning_effort" not in template:
+                record["error"] = "the chat template does not read reasoning_effort"
+        if run["load_seconds"] is not None and not record.get("error"):
             print(
                 f"loaded {args.model} in {record['load_seconds']}s on {run['base']}",
                 flush=True,
@@ -112,23 +121,13 @@ def main(argv=None) -> int:
                         break
                     continue
                 answered += 1
-                timings = data.get("timings") or {}
-                usage = data.get("usage") or {}
-                message = ((data.get("choices") or [{}])[0]).get("message") or {}
-                answer = message.get("content") or ""
-                reasoning = message.get("reasoning_content") or ""
-                score = answer_rubric.tally(answer_rubric.math(answer))
+                reply = harness.parsed(data)
+                score = answer_rubric.tally(answer_rubric.math(reply["answer"]))
                 row = {
                     "effort": effort,
                     "wall_seconds": round(wall, 1),
-                    "prompt_tokens": timings.get("prompt_n", usage.get("prompt_tokens")),
-                    "generated_tokens": timings.get("predicted_n", usage.get("completion_tokens")),
-                    "prompt_per_second": timings.get("prompt_per_second"),
-                    "generated_per_second": timings.get("predicted_per_second"),
                     "rss_bytes": harness.rss_bytes(run["child"].pid),
-                    "reasoning_chars": len(reasoning),
-                    "reasoning": reasoning,
-                    "answer": answer,
+                    **reply,
                     "score": score,
                 }
                 harness.append_row(rows_path, row)
@@ -159,6 +158,8 @@ def main(argv=None) -> int:
     if record["load_seconds"] is None:
         why = record["kill_reason"] or f"exited {record['exit']}"
         raise SystemExit(f"server not ready: {why}")
+    if record.get("error"):
+        raise SystemExit(f"{args.model}: {record['error']}")
     if not answered:
         why = f" ({record['kill_reason']})" if record["kill_reason"] else ""
         raise SystemExit(f"every case failed: the model did not answer{why}")

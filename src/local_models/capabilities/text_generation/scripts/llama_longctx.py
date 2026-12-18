@@ -40,6 +40,7 @@ MULTI_QUESTION = (
     "把找到的全部列出，每行一个，不要解释。"
 )
 CODE = re.compile(r"ZQ-[A-Za-z0-9-]+")
+PATTERN = "ZQ-Nxx-xxxx"  # the form the ten-needle question names; repeating it invents nothing
 
 
 def needle_text(filler: str, chars: int, needles: list[tuple[float, str]]) -> str:
@@ -102,6 +103,7 @@ def main(argv=None) -> int:
         "context": args.ctx,
         "window": args.ctx + HEADROOM,
         "filler_sha256": hashlib.sha256(filler.encode()).hexdigest(),
+        "sources": harness.sources(__file__, harness.__file__),
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "load_seconds": None,
         "cases": [],
@@ -147,28 +149,22 @@ def main(argv=None) -> int:
                         break
                     continue
                 answered += 1
-                timings = data.get("timings") or {}
-                usage = data.get("usage") or {}
-                message = ((data.get("choices") or [{}])[0]).get("message") or {}
-                answer = message.get("content") or ""
+                reply = harness.parsed(data)
+                answer = reply["answer"]
                 row = {
                     "name": name,
                     "position": pos,
                     "prompt_chars": len(prompt),
-                    "prompt_tokens": timings.get("prompt_n", usage.get("prompt_tokens")),
-                    "prompt_per_second": timings.get("prompt_per_second"),
-                    "generated_tokens": timings.get("predicted_n", usage.get("completion_tokens")),
-                    "generated_per_second": timings.get("predicted_per_second"),
                     "wall_seconds": round(wall, 1),
                     "rss_bytes": harness.rss_bytes(run["child"].pid),
-                    "answer": answer,
+                    **reply,
                 }
                 if pos is None:
                     found = [code for code in codes if code in answer]
                     row["codes"] = codes
                     row["found"] = len(found)
                     row["missing"] = [code for code in codes if code not in found]
-                    row["invented"] = sorted(set(CODE.findall(answer)) - set(codes))
+                    row["invented"] = sorted(set(CODE.findall(answer)) - set(codes) - {PATTERN})
                     summary = f"found={len(found)}/{len(codes)}"
                 else:
                     row["code"] = codes[0]
