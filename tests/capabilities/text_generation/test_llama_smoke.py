@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -51,7 +52,14 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.reply(503, {"error": "loading"})
         elif self.path == "/props":
-            self.reply(200, {"model_path": self.server.model_path})
+            if mode == "bad-props":
+                data = b"<html>not a llama server</html>"
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            else:
+                self.reply(200, {"model_path": self.server.model_path})
     def do_POST(self):
         self.rfile.read(int(self.headers["Content-Length"]))
         if mode == "fail-posts":
@@ -219,6 +227,12 @@ def test_llama_smoke_is_declared_heavy():
     assert cli.evaluations_of("text-generation")["llama-smoke"].heavy
 
 
+def test_a_signal_turns_into_a_nonzero_exit():
+    with pytest.raises(SystemExit) as stopped:
+        llama_smoke.exit_on_signal(signal.SIGTERM, None)
+    assert stopped.value.code == 128 + signal.SIGTERM
+
+
 def test_a_run_writes_rows_and_report_then_stops_the_server(tmp_path, monkeypatch):
     out = fake_environment(tmp_path, monkeypatch)
     image = tmp_path / "pic.png"
@@ -305,8 +319,9 @@ def test_a_server_that_exits_is_not_ready(tmp_path, monkeypatch):
     assert record["exit"] == 3 and record["cases"] == []
 
 
-def test_a_different_server_on_the_port_is_not_measured(tmp_path, monkeypatch):
-    out = fake_environment(tmp_path, monkeypatch, mode="foreign")
+@pytest.mark.parametrize("mode", ["foreign", "bad-props"])
+def test_a_different_server_on_the_port_is_not_measured(tmp_path, monkeypatch, mode):
+    out = fake_environment(tmp_path, monkeypatch, mode=mode)
     monkeypatch.setattr(llama_smoke, "LOAD_TIMEOUT", 1)
     with pytest.raises(SystemExit, match="server not ready: load-timeout"):
         llama_smoke.main(["m"])
