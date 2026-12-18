@@ -46,9 +46,7 @@ import threading
 import time
 import urllib.request
 
-from process_group import stop_group
-
-from local_models.core.host import SWAP_STOP_MIB, pressure_level, swap_used_mib
+from local_models.core.host import SWAP_STOP_MIB, pressure_level, stop_group, swap_used_mib
 from local_models.core.paths import derived, evidence, models, scripts
 
 ROOT = evidence("video")
