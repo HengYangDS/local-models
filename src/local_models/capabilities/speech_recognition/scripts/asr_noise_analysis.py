@@ -37,7 +37,8 @@ def result_file() -> str:
     found = sorted(glob.glob(evidence("asr-zh") + "/results/asr_noise-*.out"))
     if not found:
         raise SystemExit("no asr_noise-<HHMMSS>.out result file")
-    return found[-1]
+    # The name is a time of day without a date, so the newest by name can be a stale run.
+    return max(found, key=os.path.getmtime)
 
 
 def main() -> None:
@@ -68,14 +69,14 @@ def main() -> None:
             f"   clean  n={clean['n']:3}  cer={clean['cer']:.4f}  folded={clean['cer_folded']:.4f} "
             f" empty={clean['empty']}"
         )
-        print("   kind    " + "".join(f"{int(s):>9}dB" for s in report["snrs"]) + "      empty")
+        print("   kind    " + "".join(f"{f'{s:g}dB':>11}" for s in report["snrs"]) + "      empty")
         for kind in report["kinds"]:
-            row = [f"{cells[f'{kind}@{int(s)}']['cer']:>11.4f}" for s in report["snrs"]]
-            empties = sum(cells[f"{kind}@{int(s)}"]["empty"] for s in report["snrs"])
+            row = [f"{cells[f'{kind}@{s:g}']['cer']:>11.4f}" for s in report["snrs"]]
+            empties = sum(cells[f"{kind}@{s:g}"]["empty"] for s in report["snrs"])
             print(f"   {kind:7}" + "".join(row) + f"      {empties}")
         print("   folded (numerals folded to digits):")
         for kind in report["kinds"]:
-            row = [f"{cells[f'{kind}@{int(s)}']['cer_folded']:>11.4f}" for s in report["snrs"]]
+            row = [f"{cells[f'{kind}@{s:g}']['cer_folded']:>11.4f}" for s in report["snrs"]]
             print(f"   {kind:7}" + "".join(row))
 
         # Does the model transcribe what is under the speech? Length ratio, insertions and loops
@@ -97,7 +98,7 @@ def main() -> None:
                 )
                 lp = sum(1 for r in part if loops(r["heard"]))
                 parts.append(
-                    f"{int(snr)}dB {heard / max(ref, 1):.2f}x/{ins / max(ref, 1) * 100:.0f}/{lp}"
+                    f"{snr:g}dB {heard / max(ref, 1):.2f}x/{ins / max(ref, 1) * 100:.0f}/{lp}"
                 )
             print(f"   {kind:7} " + "  ".join(parts))
 
@@ -105,14 +106,14 @@ def main() -> None:
         # cell.
         for kind in report["kinds"]:
             first = next(
-                (s for s in report["snrs"] if cells[f"{kind}@{int(s)}"]["cer"] >= 2 * clean["cer"]),
+                (s for s in report["snrs"] if cells[f"{kind}@{s:g}"]["cer"] >= 2 * clean["cer"]),
                 None,
             )
-            worst = max(report["snrs"], key=lambda s: cells[f"{kind}@{int(s)}"]["cer"])
+            worst = max(report["snrs"], key=lambda s: cells[f"{kind}@{s:g}"]["cer"])
             print(
                 f"   {kind:7} doubles clean at: "
-                f"{f'{int(first)} dB' if first is not None else 'never in range'}"
-                f"; worst {int(worst)} dB -> {cells[f'{kind}@{int(worst)}']['cer']:.4f}"
+                f"{f'{first:g} dB' if first is not None else 'never in range'}"
+                f"; worst {worst:g} dB -> {cells[f'{kind}@{worst:g}']['cer']:.4f}"
             )
 
 

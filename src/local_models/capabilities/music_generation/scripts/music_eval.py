@@ -41,6 +41,7 @@ import glob
 import json
 import re
 import resource
+import subprocess
 import time
 
 from local_models.core.host import SWAP_STOP_MIB, pressure_level, swap_used_mib
@@ -83,7 +84,30 @@ def sung_text(lyrics: str) -> str:
 # ---------------------------------------------------------------- gen
 
 
+def append_row(path: str, row: dict) -> None:
+    """Append one finished item to the run's JSONL side file, so a later failure keeps it."""
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def write_report(path: str, report: dict) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=1)
+    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+
+
 def generate(per_language: int, only: str | None) -> None:
+    os.makedirs(OUT, exist_ok=True)
+    cases = examples(per_language)
+    if only:
+        cases = [c for c in cases if c["name"] == only]
+    if not cases:
+        raise SystemExit(f"no example matches --only {only!r}" if only else "no examples found")
+    with open(f"{WEIGHTS}/manifest.json") as fh:
+        weights_revision = json.load(fh)["revision"]
+    code_commit = subprocess.run(
+        ["git", "-C", ACE, "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
     os.environ.setdefault("ACESTEP_CHECKPOINTS_DIR", f"{WEIGHTS}/checkpoints")
     os.environ.setdefault("HF_HUB_OFFLINE", "1")  # the pinned weights are already here
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -104,10 +128,6 @@ def generate(per_language: int, only: str | None) -> None:
     from acestep.inference import GenerationConfig, GenerationParams, generate_music
     from acestep.llm_inference import LLMHandler
 
-    os.makedirs(OUT, exist_ok=True)
-    cases = examples(per_language)
-    if only:
-        cases = [c for c in cases if c["name"] == only]
     print(
         json.dumps(
             {
@@ -180,6 +200,8 @@ def generate(per_language: int, only: str | None) -> None:
         flush=True,
     )
 
+    stamp = time.strftime("%H%M%S", time.gmtime())
+    rows_path = f"{OUT}/gen-{stamp}.rows.jsonl"
     rows = []
     mps_peak = 0
     for case in cases:
@@ -215,6 +237,7 @@ def generate(per_language: int, only: str | None) -> None:
         row["swap_used_mib_after"] = swap_used_mib()
         row["pressure_after"] = pressure_level()
         rows.append(row)
+        append_row(rows_path, row)
         print(json.dumps({"event": "song", **row}, ensure_ascii=False), flush=True)
         # 32 GiB is the entry limit for new work, not a running safety line: at pressure level 2
         # the system is already compressing, so stop between songs there too and keep what exists.
@@ -235,10 +258,8 @@ def generate(per_language: int, only: str | None) -> None:
             )
             break
 
-    with open(f"{WEIGHTS}/manifest.json") as fh:
-        weights_revision = json.load(fh)["revision"]
     report = {
-        "code_commit": os.popen(f"git -C {ACE} rev-parse HEAD").read().strip(),
+        "code_commit": code_commit,
         "weights_revision": weights_revision,
         "dit": "acestep-v15-turbo",
         "lm": "acestep-5Hz-lm-1.7B",
@@ -248,14 +269,11 @@ def generate(per_language: int, only: str | None) -> None:
         "save_memory": os.environ["ACESTEP_SAVE_MEMORY"],
         "dit_vae_chunk_in_use": getattr(dit, "mlx_vae_chunk_size", None),
         "load_s": round(load_s, 1),
-        "mps_driver_peak_gb": round(mps_peak / 1e9, 2),
+        "mps_driver_allocated_after_song_max_gb": round(mps_peak / 1e9, 2),
         "rss_peak_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2),
         "rows": rows,
     }
-    path = f"{OUT}/gen-{time.strftime('%H%M%S', time.gmtime())}.json"
-    with open(path, "w") as fh:
-        json.dump(report, fh, ensure_ascii=False, indent=1)
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    write_report(f"{OUT}/gen-{stamp}.json", report)
     print(
         json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
         flush=True,
@@ -271,14 +289,17 @@ def transcribe(gen_path: str) -> None:
     import asr_zh
     from mlx_audio.stt.utils import load_audio, load_model
 
+    path = derived(gen_path, "/gen-", "/transcripts-")
+    rows_path = derived(gen_path, r"/gen-", "/transcripts-rows-").removesuffix(".json") + ".jsonl"
     with open(gen_path) as fh:
         report = json.load(fh)
+    playable = [row for row in report["rows"] if row.get("path")]
+    if not playable:
+        raise SystemExit(f"no generated audio in {gen_path}")
     by_name = {c["name"]: c for c in examples(100)}
     model = load_model(asr_zh.MODELS["1.7b"])
     rows = []
-    for row in report["rows"]:
-        if not row.get("path"):
-            continue
+    for row in playable:
         language = by_name[row["name"]]["language"]
         pcm = load_audio(row["path"], sr=16000)
         t0 = time.perf_counter()
@@ -293,8 +314,8 @@ def transcribe(gen_path: str) -> None:
                 "heard": heard,
             }
         )
+        append_row(rows_path, rows[-1])
         print(json.dumps({k: v for k, v in rows[-1].items() if k != "heard"}), flush=True)
-    path = derived(gen_path, "/gen-", "/transcripts-")
     with open(path, "w") as fh:
         json.dump(
             {"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": rows},
@@ -310,7 +331,7 @@ def transcribe(gen_path: str) -> None:
 # Sung syllables with no word in them. They are dropped from both sides, because a recogniser
 # writes them inconsistently or not at all: example_25 has twelve lines of "Woah-oh-oh-oh-oh-oh"
 # that the transcript leaves out while getting the Chinese verses right.
-VOCABLE = re.compile(r"o+h*|wo+a*h*|who+a*|a+h+|o+o+h*|u+h+|m+|h+m+|la+|na+|ye+a+h*|hey+|ha+|whoo+")
+VOCABLE = re.compile(r"o+h*|wo+a*h*|who+a+|a+h+|o+o+h*|u+h+|m+|h+m+|la+|na+|ye+a+h*|hey+|ha+|whoo+")
 HAN = r"\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
 
 
@@ -342,6 +363,8 @@ def lexical_units(text: str, pinyin_tagged: bool, han_to_pinyin: bool) -> list[s
                     units.extend(lazy_pinyin(run))
                 else:
                     units.extend(asr_zh_numbers.normalise_numbers(run))
+            elif run.isdigit():
+                units.extend(run)  # one unit per digit, as a folded numeral gives
             elif not VOCABLE.fullmatch(run.strip("'")):
                 units.append(run.strip("'"))
     return [u for u in units if u]
@@ -360,15 +383,20 @@ def distance(heard: list[str], want: list[str]) -> int:
 def rate(transcripts_path: str) -> None:
     """Lyric error per song from saved transcripts, with the other-song control alongside."""
     sys.path.insert(0, scripts("speech-recognition"))
+    path = derived(transcripts_path, r"/(?:score|transcripts)-", "/rated-")
     with open(transcripts_path) as fh:
         record = json.load(fh)
     by_name = {c["name"]: c for c in examples(100)}
     rows = record["rows"]
+    if not rows:
+        raise SystemExit(f"no transcripts in {transcripts_path}")
 
     def reference(case: dict) -> tuple[list[str], bool]:
         tagged = any(line.lstrip().startswith("[zh]") for line in case["lyrics"].splitlines())
+        # On a mixed lyric every Han character is compared as pinyin, so the reference must
+        # convert them the same way the transcript is converted.
         return lexical_units(
-            sung_text(case["lyrics"]), pinyin_tagged=tagged, han_to_pinyin=False
+            sung_text(case["lyrics"]), pinyin_tagged=tagged, han_to_pinyin=tagged
         ), tagged
 
     out = []
@@ -421,7 +449,6 @@ def rate(transcripts_path: str) -> None:
                 ),
                 flush=True,
             )
-    path = derived(transcripts_path, r"/(?:score|transcripts)-", "/rated-")
     with open(path, "w") as fh:
         json.dump({"transcripts": transcripts_path, "rows": out}, fh, indent=1)
     print(json.dumps({"event": "wrote", "path": path}), flush=True)

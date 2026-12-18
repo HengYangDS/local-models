@@ -221,6 +221,13 @@ def main() -> None:
     )
     parser.add_argument("--models", help="Comma-separated model names to run; default all.")
     args = parser.parse_args()
+    wanted = None
+    if args.models:
+        wanted = {name.strip() for name in args.models.split(",") if name.strip()}
+        known = {model for model, _ in VARIANTS}
+        unknown = sorted(wanted - known)
+        if unknown or not wanted:
+            parser.error(f"unknown models {unknown}; choose from {sorted(known)}")
 
     rows, sample_sha = long_tail()
     rows = rows[: args.limit] if args.limit else rows
@@ -230,6 +237,8 @@ def main() -> None:
     corpus, queries = pool(rows)
     dropped = [q for q, _, pos in queries if not pos]
     queries = [entry for entry in queries if entry[2]]
+    if not queries:
+        raise SystemExit("no scorable queries with a positive passage left; nothing to measure")
     syn_queries = QUERIES
     syn_docs = [p for _, p in PASSAGES] + DISTRACT
     syn_ids = [i for i, _ in PASSAGES] + [f"d{j:03d}" for j in range(len(DISTRACT))]
@@ -247,7 +256,6 @@ def main() -> None:
         candidates_median=statistics.median(len(c) for _, c, _ in queries),
         synonym_docs=len(syn_docs),
     )
-    wanted = set(args.models.split(",")) if args.models else None
     e5 = E5() if wanted is None or "multilingual-e5-small" in wanted else None
     results, cache = [], {}
     for model, mode in VARIANTS:

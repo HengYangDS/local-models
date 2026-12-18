@@ -44,50 +44,80 @@ const CARDS = __CARDS__;
 const LEVELS = __LEVELS__;
 const NOTE = __NOTE__;
 const KEY = "symphron-review-v2:" + __KEY__;
-let state = JSON.parse(localStorage.getItem(KEY) || '{"marks":{},"at":0}');
+const KEYS = new Set(CARDS.map(c => c.key));
+function fresh() { return {marks: {}, at: 0}; }
+function restore(raw) {
+  let stored;
+  try { stored = JSON.parse(raw || "null"); } catch (e) { return fresh(); }
+  if (!stored || typeof stored !== "object" || Array.isArray(stored) ||
+      !stored.marks || typeof stored.marks !== "object" || Array.isArray(stored.marks)) return fresh();
+  const marks = {};
+  for (const [k, m] of Object.entries(stored.marks)) {
+    if (KEYS.has(k) && m && typeof m === "object") marks[k] = m;
+  }
+  let at = Number.isInteger(stored.at) && stored.at >= 0 ? Math.min(stored.at, CARDS.length) : 0;
+  if (at >= CARDS.length) {
+    const unmarked = CARDS.findIndex(c => !marks[c.key]);
+    if (unmarked !== -1) at = unmarked;
+  }
+  return {marks, at};
+}
+let state;
+try { state = restore(localStorage.getItem(KEY)); } catch (e) { state = fresh(); }
 window.reviewState = state;
-let shownAt = 0, spent = 0;
+let shownAt = 0, spent = 0, saveFailed = false;
 
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); window.reviewState = state; }
+function save() {
+  window.reviewState = state;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; }
+  catch (e) { saveFailed = true; }
+}
 function startClock() { spent = 0; shownAt = document.hidden ? 0 : performance.now(); }
 function stopClock() { if (shownAt) { spent += performance.now() - shownAt; shownAt = 0; } return spent; }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopClock(); else if (!shownAt) shownAt = performance.now();
 });
 
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 function render() {
   const done = Object.keys(state.marks).length;
   document.getElementById("bar").style.width = (100 * done / CARDS.length) + "%";
   if (state.at >= CARDS.length) return summary();
   const c = CARDS[state.at], m = state.marks[c.key];
-  const level = m ? m.level : c.kind, reading = m ? m.reading : c.reading;
+  const kind = c.kind ?? "";
+  const level = m ? m.level : kind, reading = m ? m.reading : (c.reading ?? "");
   const known = LEVELS.includes(level);
+  const where = document.getElementById("where");
   document.getElementById("progress").textContent = `第 ${state.at + 1} / ${CARDS.length} 张 · 已标 ${done}`;
-  document.getElementById("where").textContent = `${c.record} · ${c.time}`;
-  const options = LEVELS.map(l => `<option value="${l}" ${l === level ? "selected" : ""}>${l}（${NOTE[l]}）</option>`).join("")
-    + `<option value="__other" ${known ? "" : "selected"}>其他（自己填）</option>`;
+  where.textContent = `${c.record} · ${c.time}` + (saveFailed ? " · 存储不可用，请导出结果" : "");
+  const options = LEVELS.map(l => {
+    const pick = l === level ? "selected" : "";
+    return `<option value="${l}" ${pick}>${l}（${NOTE[l]}）</option>`;
+  }).join("") + `<option value="__other" ${known ? "" : "selected"}>其他（自己填）</option>`;
+  const evidenceHtml = c.evidence ? "证据：「" + esc(c.evidence) + "」" : "";
+  const targetHtml = c.target ? " · 指向 " + esc(c.target) : "";
+  const markHtml = m ? "已标：" + esc(label(m)) + "（可改，重新点一次即覆盖）" : "直接改级别或读法，再点接受，就算「改后接受」。";
   document.getElementById("view").innerHTML = `
     <div class="card">
       <blockquote>${esc(c.text)}</blockquote>
-      <label>级别（建议 ${esc(c.kind)}，置信度 ${c.confidence}）</label>
+      <label>级别（建议 ${esc(kind)}，置信度 ${esc(c.confidence)}）</label>
       <select id="level">${options}</select>
       <input id="other" placeholder="写你认为的类型，例如 plan" style="margin-top:8px;display:${known ? "none" : "block"}" value="${known ? "" : esc(level)}">
       <label>读法</label>
       <textarea id="reading">${esc(reading)}</textarea>
-      <div class="hint">${c.evidence ? "证据：「" + esc(c.evidence) + "」" : ""}${c.target ? " · 指向 " + esc(c.target) : ""}</div>
+      <div class="hint">${evidenceHtml}${targetHtml}</div>
       <div class="actions">
         <button class="primary" id="accept">接受 <kbd>⌘↵</kbd></button>
         <button class="reject" id="reject">拒绝：不该记 <kbd>⌘⌫</kbd></button>
         <button id="back" ${state.at === 0 ? "disabled" : ""}>上一张</button>
       </div>
-      <div class="mark">${m ? "已标：" + label(m) + "（可改，重新点一次即覆盖）" : "直接改级别或读法，再点接受，就算「改后接受」。"}</div>
+      <div class="mark">${markHtml}</div>
     </div>`;
   const sel = document.getElementById("level"), other = document.getElementById("other"),
         area = document.getElementById("reading");
-  const mark = () => { sel.classList.toggle("changed", currentLevel() !== c.kind);
-                       area.classList.toggle("changed", area.value.trim() !== c.reading.trim()); };
+  const mark = () => { sel.classList.toggle("changed", currentLevel() !== kind);
+                       area.classList.toggle("changed", area.value.trim() !== reading.trim()); };
   sel.onchange = () => { other.style.display = sel.value === "__other" ? "block" : "none"; mark(); };
   other.oninput = mark; area.oninput = mark; mark();
   document.getElementById("accept").onclick = () => decide("accept");
@@ -104,20 +134,21 @@ function currentLevel() {
 function label(m) {
   if (m.verdict === "reject") return "拒绝";
   const parts = [];
-  if (m.level_changed) parts.push("改级别为 " + m.level);
+  if (m.level_changed) parts.push("改级别为 " + String(m.level ?? ""));
   if (m.reading_changed) parts.push("改读法");
   return parts.length ? "改后接受（" + parts.join("、") + "）" : "接受";
 }
 
 function decide(verdict) {
   const c = CARDS[state.at];
+  const kind = c.kind ?? "";
   const level = currentLevel(), reading = document.getElementById("reading").value.trim();
   const before = state.marks[c.key];
   state.marks[c.key] = {
     number: c.number, record: c.record, message_id: c.message_id, proposed_level: c.kind,
     verdict, level, reading,
-    level_changed: verdict === "accept" && level !== c.kind,
-    reading_changed: verdict === "accept" && reading !== c.reading.trim(),
+    level_changed: verdict === "accept" && level !== kind,
+    reading_changed: verdict === "accept" && reading !== (c.reading ?? "").trim(),
     seconds: Math.round(((before ? before.seconds * 1000 : 0) + stopClock())) / 1000,
     marked_at: new Date().toISOString(),
   };
@@ -130,11 +161,12 @@ function summary() {
   const plain = acc.filter(m => !m.level_changed && !m.reading_changed).length;
   const lvl = acc.filter(m => m.level_changed).length, rd = acc.filter(m => m.reading_changed).length;
   const secs = marks.map(m => m.seconds).sort((a, b) => a - b);
-  const med = n ? secs[Math.floor(n / 2)] : 0, total = secs.reduce((a, b) => a + b, 0);
+  const med = n ? (n % 2 ? secs[(n - 1) / 2] : (secs[n / 2 - 1] + secs[n / 2]) / 2) : 0;
+  const total = secs.reduce((a, b) => a + b, 0);
   const others = acc.filter(m => !LEVELS.includes(m.level)).map(m => m.level);
   const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
   document.getElementById("progress").textContent = `已标 ${n} / ${CARDS.length} 张`;
-  document.getElementById("where").textContent = "";
+  document.getElementById("where").textContent = saveFailed ? "存储不可用，请导出结果" : "";
   document.getElementById("view").innerHTML = `
     <div class="card">
       <h2 style="margin-top:0">审完了</h2>
@@ -155,13 +187,18 @@ function summary() {
     </div>`;
   document.getElementById("export").onclick = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], {type: "application/json"});
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url;
     a.download = "review-" + __KEY__ + ".json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   };
   document.getElementById("again").onclick = () => { state.at = 0; save(); render(); };
 }
 
 document.addEventListener("keydown", e => {
+  if (e.repeat) return;
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
   if (state.at >= CARDS.length) return;
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); decide("accept"); }
   if ((e.metaKey || e.ctrlKey) && e.key === "Backspace") { e.preventDefault(); decide("reject"); }

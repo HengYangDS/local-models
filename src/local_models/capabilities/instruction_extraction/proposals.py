@@ -9,7 +9,7 @@ Usage: local-models eval instruction-extraction proposals eval-levels.jsonl judg
 import argparse
 import sys
 
-from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
+from local_models.capabilities.instruction_extraction.ledgers import one_per_sample, read_jsonl
 
 LEVEL_NOTE = {
     "goal": "目标：要达成的结果",
@@ -58,14 +58,9 @@ def main(argv=None):
     out_path = args.out
     limit = args.limit
 
-    # A message the ledger exported twice keeps one card: same text, same judgement.
-    seen, distinct = set(), []
-    for judged_row in judged:
-        digest = judged_row["sample"]["sha256"]
-        if digest in seen:
-            continue
-        seen.add(digest)
-        distinct.append(judged_row)
+    # A message the ledger exported twice, or a failed call that was retried, keeps one row:
+    # the judge's last answer for that message.
+    distinct = one_per_sample(judged)
 
     keep = [j for j in distinct if j["kind"] in CARD_KINDS]
     unsure = [j for j in distinct if j["kind"] == "ambiguous"]

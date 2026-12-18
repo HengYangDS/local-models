@@ -133,6 +133,9 @@ def test_render_cards_splits_proposals(home, tmp_path, capsys):
     assert "cards 2, abstained 1, unrelated 1" in capsys.readouterr().out
     assert render_cards.local_time(None) == ""
     assert render_cards.entries(tmp_path / "absent.jsonl") == []
+    nested = tmp_path / "deep" / "dir" / "cards.html"
+    render_cards.main(["--home", str(home), "--out", str(out), "--html", str(nested)])
+    assert nested.exists()
 
 
 def test_render_cards_puts_each_placeholder_in_once():
@@ -141,3 +144,102 @@ def test_render_cards_puts_each_placeholder_in_once():
     assert json.dumps(cards, ensure_ascii=False).replace("</", "<\\/") in page
     assert '["goal", "constraint", "decision", "task", "question"]' in page
     assert '"__NOTE__"' in page
+
+
+def test_read_jsonl_splits_only_on_a_newline(tmp_path):
+    from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
+
+    path = tmp_path / "ledger.jsonl"
+    rows = [{"text": "a\u2028b\u2029c\u0085d"}, {"text": "second"}]
+    path.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8"
+    )
+    assert read_jsonl(path) == rows
+
+
+def test_one_per_sample_keeps_the_last_judgment_and_drops_a_stale_failure():
+    from local_models.capabilities.instruction_extraction.ledgers import one_per_sample
+
+    def row(sha, kind, failed=False):
+        extra = {"abstain_reason": "model call failed: timeout"} if failed else {}
+        return {"sample": {"sha256": sha}, "kind": kind, **extra}
+
+    failed_a, judged_a, judged_a_again = (
+        row("a", "ambiguous", True),
+        row("a", "task"),
+        row("a", "goal"),
+    )
+    failed_e = row("e", "ambiguous", True)
+    kept = one_per_sample([failed_a, judged_a, row("b", "task"), judged_a_again, failed_e])
+    assert [r["kind"] for r in kept] == ["goal", "task", "ambiguous"]
+    assert kept[0] is judged_a_again and kept[2] is failed_e
+
+
+def test_previous_agent_message_returns_none_for_an_absent_id(transcripts):
+    path = next(transcripts.glob("*/s1.jsonl"))
+    assert eval_set.previous_agent_message(path, "m2") == "[问] 现在提交？"
+    assert eval_set.previous_agent_message(path, "absent") is None
+
+
+def test_eval_set_refuses_an_unknown_shape(home, tmp_path, capsys):
+    labeled = tmp_path / "labeled.jsonl"
+    labeled.write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit) as error:
+        eval_set.main(
+            [
+                "--labeled",
+                str(labeled),
+                "--out",
+                str(tmp_path / "o.jsonl"),
+                "--home",
+                str(home),
+                "--shapes",
+                "quote,weird",
+            ]
+        )
+    assert error.value.code == 2 and "unknown --shapes" in capsys.readouterr().err
+
+
+def test_eval_set_adds_each_message_once(tmp_path):
+    root = tmp_path / "symphron"
+    for name in ("one", "two"):
+        record = root / "records" / name
+        record.mkdir(parents=True)
+        body = tmp_path / f"{name}.md"
+        body.write_text(
+            "### T-2 · task · active\n\n- Words: 「把这批改动提交了」\n", encoding="utf-8"
+        )
+        entry = {
+            "agent": "claude-code",
+            "session": "s1",
+            "message_id": "m2",
+            "sha256": "a2",
+            "timestamp": "2026-12-14T01:00:00Z",
+            "source": "own",
+            "text": "把这批改动提交了",
+        }
+        (record / "words.jsonl").write_text(
+            json.dumps({"entry": entry}, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    (root / "config.toml").write_text(
+        f'[[record]]\nname = "one"\nbody = "{tmp_path / "one.md"}"\n'
+        f'[[record]]\nname = "two"\nbody = "{tmp_path / "two.md"}"\n',
+        encoding="utf-8",
+    )
+    labeled = tmp_path / "labeled.jsonl"
+    labeled.write_text("", encoding="utf-8")
+    out = tmp_path / "eval.jsonl"
+    eval_set.main(
+        [
+            "--labeled",
+            str(labeled),
+            "--out",
+            str(out),
+            "--home",
+            str(root),
+            "--transcripts",
+            str(tmp_path / "none"),
+        ]
+    )
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [row["sha256"] for row in rows] == ["a2"]

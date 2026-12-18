@@ -100,8 +100,8 @@ def columns_of(band, tol):
     return groups
 
 
-def order_page(regions, tol=30, gap=20):
-    """The same regions in reading order, with `index` renumbered from 0."""
+def ordered_regions(regions, tol=30, gap=20):
+    """The same region dicts in reading order; the caller assigns `index`."""
     if not regions:
         return []
     cuts = band_cuts(regions, gap)
@@ -112,7 +112,12 @@ def order_page(regions, tol=30, gap=20):
             continue
         for group in columns_of(band, tol):
             ordered.extend(sorted(group, key=lambda r: (r["bbox_2d"][1], r["bbox_2d"][0])))
-    return [dict(r, index=i) for i, r in enumerate(ordered)]
+    return ordered
+
+
+def order_page(regions, tol=30, gap=20):
+    """The same regions in reading order, with `index` renumbered from 0."""
+    return [dict(r, index=i) for i, r in enumerate(ordered_regions(regions, tol, gap))]
 
 
 def markdown_of(pages):
@@ -129,26 +134,31 @@ def markdown_of(pages):
 
 def order_file(src, out_dir, tol, gap, dry_run):
     pages = json.loads(src.read_text())
-    ordered = [order_page(page, tol, gap) for page in pages]
-    for page_no, (old, new) in enumerate(zip(pages, ordered, strict=False)):
-        moved = [
-            f"{n['index']} {o['index']} {n['bbox_2d']}" for n, o in zip(new, old, strict=False)
-        ]
-        print(f"{src.name} page {page_no}: {len(new)} regions")
+    reordered, moves = [], []
+    for page_no, page in enumerate(pages):
+        kept = ordered_regions(page, tol, gap)
+        if len(kept) != len(page) or {id(r) for r in kept} != {id(r) for r in page}:
+            raise SystemExit(f"{src.name} page {page_no}: a region went missing during reorder")
+        reordered.append([dict(r, index=i) for i, r in enumerate(kept)])
+        moves.append([(i, r["index"], r["bbox_2d"]) for i, r in enumerate(kept)])
+    for page_no, (page, page_moves) in enumerate(zip(reordered, moves, strict=True)):
+        print(f"{src.name} page {page_no}: {len(page)} regions")
         if dry_run:
-            for line in moved:
-                print("  new old bbox:", line)
-        if len(pages) == 1 and len(old) != len(new):
-            raise SystemExit("a region went missing during reorder")
+            for new_index, old_index, bbox in page_moves:
+                print(f"  new old bbox: {new_index} {old_index} {bbox}")
     if dry_run:
         return
+    target = out_dir / src.name
+    if target.resolve() == src.resolve():
+        raise SystemExit(f"refusing to overwrite the input {src}; give another --out directory")
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / src.name).write_text(json.dumps(ordered, ensure_ascii=False, indent=1))
-    (out_dir / (src.stem + ".md")).write_text(markdown_of(ordered))
-    audit = []
-    for page_no, (old, new) in enumerate(zip(pages, ordered, strict=False)):
-        for n, o in zip(new, old, strict=False):
-            audit.append(f"page{page_no} {n['index']} {o['index']} {n['bbox_2d']}")
+    target.write_text(json.dumps(reordered, ensure_ascii=False, indent=1))
+    (out_dir / (src.stem + ".md")).write_text(markdown_of(reordered))
+    audit = [
+        f"page{page_no} {new_index} {old_index} {bbox}"
+        for page_no, page_moves in enumerate(moves)
+        for new_index, old_index, bbox in page_moves
+    ]
     (out_dir / (src.stem + "-order.txt")).write_text("\n".join(audit) + "\n")
 
 
@@ -157,7 +167,7 @@ def main():
     ap.add_argument("target", nargs="?", help="parse output directory or a parse JSON file")
     ap.add_argument("--tol", type=int, default=30, help="column left-edge tolerance (0-1000)")
     ap.add_argument("--gap", type=int, default=20, help="band split gap (0-1000)")
-    ap.add_argument("--out", help="write here instead of beside the input")
+    ap.add_argument("--out", help="write here instead of ./<stem>-reordered beside the input")
     ap.add_argument("--dry-run", action="store_true", help="print the order, write nothing")
     args = ap.parse_args()
 
@@ -176,7 +186,7 @@ def main():
     if not sources:
         raise SystemExit(f"no parse JSON under {target}")
     for src in sources:
-        out = Path(args.out) if args.out else src.parent
+        out = Path(args.out) if args.out else src.parent / (src.stem + "-reordered")
         order_file(src, out, args.tol, args.gap, args.dry_run)
 
 

@@ -27,6 +27,7 @@ repository's own docstrings; semble's index and search are used as they ship.
 
 import argparse
 import ast
+import collections
 import hashlib
 import json
 import os
@@ -102,11 +103,14 @@ def ts_defs(path):
     names = {(m.group(1) or m.group(2)) for m in map(DECL.match, lines) if m}
     out, i = [], 0
     while i < len(lines):
-        if lines[i].strip().startswith("/**"):
-            block, j = [], i
-            while j < len(lines) and "*/" not in lines[j]:
-                block.append(lines[j].strip().lstrip("/*").strip())
+        start = lines[i].find("/*")
+        if start >= 0 and lines[i].startswith("/**", start):
+            buf, j = lines[i][start + 3 :], i
+            while "*/" not in buf and j + 1 < len(lines):
                 j += 1
+                buf += "\n" + lines[j]
+            body = buf.split("*/", 1)[0]
+            block = [part.strip().lstrip("/*").strip() for part in body.splitlines()]
             for k in range(j + 1, min(j + 4, len(lines))):
                 match = DECL.match(lines[k])
                 if match:
@@ -126,7 +130,9 @@ def gold(root, chunks, cap):
         by_file.setdefault(chunk.file_path, []).append(chunk)
     items, symbols, seen = [], [], set()
     paths = [
-        p for p in sorted(root.rglob("*")) if p.suffix in (".py", ".ts") and not SKIP & set(p.parts)
+        p
+        for p in sorted(root.rglob("*"))
+        if p.is_file() and p.suffix in (".py", ".ts") and not SKIP & set(p.relative_to(root).parts)
     ]
     for path in paths:
         rel = path.relative_to(root).as_posix()
@@ -136,7 +142,8 @@ def gold(root, chunks, cap):
             para = " ".join(doc.strip().split("\n\n")[0].split())
             if len(para) < 25 or para in seen:
                 continue
-            if any(n.lower() in para.lower().split() for n in names):
+            # Whole word-character tokens: `foo()`, `foo.` and `(foo)` all name `foo`.
+            if set(re.findall(r"\w+", para.lower())) & {n.lower() for n in names}:
                 continue
             chunk = next((c for c in by_file[rel] if c.start_line <= line <= c.end_line), None)
             if chunk is None:
@@ -145,6 +152,11 @@ def gold(root, chunks, cap):
             items.append((para, rel, chunk.start_line))
             if name:
                 symbols.append((name, rel, chunk.start_line))
+
+    # A name defined in several places has no single gold chunk; counting it as a miss for
+    # each copy would score the retriever wrong for a legitimate answer.
+    name_counts = collections.Counter(name for name, _, _ in symbols)
+    symbols = [row for row in symbols if name_counts[row[0]] == 1]
 
     # A deterministic cap keeps a large checkout comparable in cost to this repository's run.
     def by_hash(rows):
@@ -177,13 +189,21 @@ def score(index, items, alpha, rerank, top_k=10):
         results = index.search(query, top_k=top_k, alpha=alpha, rerank=rerank)
         latency.append((time.perf_counter() - start) * 1000)
         ranks.append(rank(results, file, line))
-    n = max(len(ranks), 1)
+    if not ranks:
+        return {
+            "n": 0,
+            "hit1": None,
+            "hit5": None,
+            "mrr10": None,
+            "query_ms_p50": None,
+            "ranks": [],
+        }
     return {
         "n": len(ranks),
-        "hit1": round(sum(r == 1 for r in ranks) / n, 3),
-        "hit5": round(sum(r is not None and r <= 5 for r in ranks) / n, 3),
-        "mrr10": round(sum(1 / r for r in ranks if r) / n, 3),
-        "query_ms_p50": round(statistics.median(latency), 1) if latency else None,
+        "hit1": round(sum(r == 1 for r in ranks) / len(ranks), 3),
+        "hit5": round(sum(r is not None and r <= 5 for r in ranks) / len(ranks), 3),
+        "mrr10": round(sum(1 / r for r in ranks if r) / len(ranks), 3),
+        "query_ms_p50": round(statistics.median(latency), 1),
         "ranks": ranks,
     }
 
@@ -201,6 +221,10 @@ def main() -> None:
     )
     parser.add_argument("--tag", help="Name for the evidence file (default: blink-<root name>).")
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be at least 1")
+    if args.max_gold < 1:
+        parser.error("--max-gold must be at least 1")
     root = Path(args.root).resolve()
 
     t0 = time.perf_counter()
@@ -209,6 +233,8 @@ def main() -> None:
     items, symbols = gold(root, index.chunks, args.max_gold)
     if args.limit:
         items, symbols = items[: args.limit], symbols[: args.limit]
+    if not items:
+        raise SystemExit(f"no documented definitions under {root}; nothing to score")
     probes = probe_targets(index.chunks) if root == REPO.resolve() else []
 
     log(

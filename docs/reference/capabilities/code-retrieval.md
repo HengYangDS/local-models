@@ -15,15 +15,22 @@ Find the code that matches a description or a symbol. Status in the catalog: `ch
 ## Conclusion
 
 semble's built-in `blink-code-16m` with BM25 is what the coding agents use through semble's
-MCP server. Its default holds for symbol queries; for queries that describe behaviour,
-turning its reranking off is better (hit@1 0.829 against 0.571 on this repository). Chinese
+MCP server. Its default holds for symbol queries (hit@1 0.642 on this repository, 0.842 on
+teamai-cli); for queries that describe behaviour, turning its reranking off is better (hit@1
+0.783 against 0.383 on this repository and 0.525 against 0.325 on teamai-cli). Chinese
 queries return nothing useful, since BM25 splits only ASCII identifiers: use `rg` for them.
 
 ## Measured on this host
 
-One run each on two corpora: this repository (486 chunks) and teamai-cli (37,311
-TypeScript chunks). Indexing 0.2 to 6 s, 1 to 4 ms per query, CPU only. Evidence:
-`build/evidence/blink-*.out`.
+One run each on two corpora on 2026-12-17 with semble 0.9.1: this repository (908 chunks in
+the change's worktree, 95 symbol queries and 120 description queries) and teamai-cli (37,311
+TypeScript chunks, 120 symbol queries and 120 description queries). Indexing 0.3 s and 4.0 s;
+median query time 0.2 to 2.4 ms and 1.0 to 7.5 ms; CPU only. Re-measured after the
+`blink_eval.py` fixes: a name that appears inside a call in a docstring no longer enters the gold
+set, and a symbol query counts only names defined once in the corpus. The 2026-12-12 run on 486
+chunks gave hit@1 0.571 for the default and 0.829 without reranking on 70 description queries.
+Evidence: `build/evidence/blink-155644.out` and `blink-teamai-cli-155654.out`; the same run on
+the main checkout (783 chunks) is `blink-155530.out`.
 
 ## Run it
 
@@ -33,8 +40,8 @@ TypeScript chunks). Indexing 0.2 to 6 s, 1 to 4 ms per query, CPU only. Evidence
 
 The questions come from the first paragraph of each docstring, the same text that is
 indexed, which may overstate the scores. The MCP tool does not expose the reranking switch.
-`potion-code-16m` is not measured. The measurements used semble 0.7.4; the catalog now declares
-0.9.1, which was not measured.
+`potion-code-16m` is not measured. The 2026-12-17 measurements ran on semble 0.9.1; the
+2026-12-12 measurements used 0.7.4.
 
 ## Research
 

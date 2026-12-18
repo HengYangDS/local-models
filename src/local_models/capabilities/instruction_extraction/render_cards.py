@@ -153,6 +153,7 @@ def main(argv=None):
     options.out.parent.mkdir(parents=True, exist_ok=True)
     options.out.write_text(markdown(cards, abstentions, unrelated), encoding="utf-8")
     if options.html:
+        options.html.parent.mkdir(parents=True, exist_ok=True)
         options.html.write_text(page(cards, options.home.parent.name), encoding="utf-8")
     print(
         f"cards {len(cards)}, abstained {len(abstentions)}, unrelated {unrelated} -> {options.out}"

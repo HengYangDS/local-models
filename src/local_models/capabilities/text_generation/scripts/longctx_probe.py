@@ -62,6 +62,7 @@ def mem():
         return "?"
 
 
+answered = 0
 print(f"== edge positions, ctx={CTX}", flush=True)
 for pos in (0.0, 0.1, 0.5, 0.9, 0.99):
     code = f"ZQ-EDGE-{int(pos * 100):02d}"
@@ -70,6 +71,7 @@ for pos in (0.0, 0.1, 0.5, 0.9, 0.99):
     )
     if r is None:
         continue
+    answered += 1
     ans = (r.get("response") or "").strip()
     print(
         f"pos={pos:.2f} prompt={pe}tok prefill={pd:.1f}s hit={code in ans} "
@@ -86,6 +88,7 @@ r, wall, pe, pd = ask(
     n=200,
 )
 if r is not None:
+    answered += 1
     ans = r.get("response") or ""
     found = [c for c in codes if c in ans]
     extra = [t for t in ans.replace(",", " ").split() if t.startswith("ZQ-") and t not in codes]
@@ -93,3 +96,5 @@ if r is not None:
     print("  missing:", [c for c in codes if c not in ans])
     print("  invented:", extra[:5])
     print("  ans:", ans.replace("\n", " ")[:300])
+if not answered:
+    raise SystemExit("every model call failed")

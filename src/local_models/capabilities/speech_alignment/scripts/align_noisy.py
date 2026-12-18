@@ -1,16 +1,17 @@
-"""Measure the pinned aligner on the same recordings mixed with white noise.
+"""Measure the pinned aligner on synthesized speech mixed with white noise.
 
-The clean numbers live in align_rescore.out and align_onsets-2.out. This run
-keeps the recordings and the sentence starts unchanged, mixes white noise at a
-set of signal-to-noise ratios, and scores the same way (each sentence's first
-unit found by text, forward only), so every number here sits next to a clean
-number measured on exactly the same basis.
+Each sentence is synthesized on its own and joined with a fixed silence between
+them by align_eval.synth, so the exact start of every sentence is known before
+noise is added. This run scores the clean recording first, then mixes white
+noise at a set of signal-to-noise ratios, and scores the same way (each
+sentence's first unit found by text, forward only), so every number here sits
+next to a clean number measured on exactly the same audio.
 
 The SNR is defined against the speech level of the voiced frames, and the level
 actually achieved is read back from the gaps between sentences, where only noise
 is present.
 
-Run through the host ticket: it loads the aligner, which is model work.
+Run through the host ticket: it loads the voice and the aligner, which is model work.
 
 Surveyed before writing (2026-12-10): tool-survey "带噪录音的字幕强制对齐精度测试"
 found no installed skill, library skill or CLI covering it.
@@ -22,45 +23,34 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import json
+import math
 import resource
 import time
 import unicodedata
 
 import numpy as np
+from align_eval import EN, GAP, ZH, synth
 from mlx_audio.audio_io import read as read_wav
 from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_model
+from mlx_audio.tts.utils import load_model as load_tts
 
 from local_models.core.paths import evidence, tool_cache
 
+VOICE = tool_cache("narration-voice")
 ALIGNER = tool_cache("narration-aligner")
 OUT = evidence("align")
 NOISY = f"{OUT}/noisy"
-GAP = 0.6
 SPEECH_FLOOR_DBFS = -45.0
 SNRS = [20, 10, 5, 0]
+CASES = {"Chinese": (ZH, "zh"), "English": (EN, "en")}
+# One seed per language: len("Chinese") == len("English") gave both the same noise.
+NOISE_SEEDS = {language: index for index, language in enumerate(CASES)}
 
-ZH = [
-    "请把收货地址改成杭州市滨江区江南大道三百八十八号。",
-    "这款耳机支持IP68防水，单次充电可以续航八个小时。",
-    "我上周买的杯子到手就碎了，麻烦尽快给我退款。",
-    "会议改到明天下午三点，地点还是十二楼的大会议室。",
-    "如果你需要开发票，请在订单详情页填写公司名称和税号。",
-]
-EN = [
-    "Please change the delivery address to 388 Jiangnan Avenue in Hangzhou.",
-    "These headphones are water resistant to IP68 and last eight hours on one charge.",
-    "The cup I bought last week arrived broken, so please refund it as soon as you can.",
-    "The meeting moves to three o'clock tomorrow afternoon, still in the main room on floor "
-    "twelve.",
-    "If you need an invoice, fill in the company name and tax number on the order page.",
-]
-ZH_STARTS = [0.6, 5.92, 12.04, 16.08, 20.76]
-EN_STARTS = [0.6, 6.56, 12.68, 18.88, 24.68]
-CASES = {
-    "Chinese": (f"{OUT}/zh.wav", ZH, ZH_STARTS),
-    "English": (f"{OUT}/en.wav", EN, EN_STARTS),
-}
+
+def achieved_snr(speech: float, noise_level: float, factor: float = 1.0) -> float:
+    """The SNR of the final mix: the peak guard scales the speech level with the noise."""
+    return round(20 * math.log10(speech * factor / noise_level), 1)
 
 
 def norm(text: str) -> str:
@@ -90,28 +80,26 @@ def mix(mono: np.ndarray, rate: int, starts: list[float], snr_db: int, seed: int
     mixed = mono + noise
 
     # Keep the mix inside [-1, 1) without changing the ratio: one factor for both parts.
+    factor = 1.0
     peak = float(np.abs(mixed).max())
     if peak > 0.98:
-        mixed *= 0.98 / peak
+        factor = 0.98 / peak
+        mixed *= factor
 
     # The gaps hold noise alone, so the level there is the noise this mix achieved.
-    mixed_rms, _ = levels(mixed, rate)
+    mixed_rms, step = levels(mixed, rate)
     gaps = []
     for begin in starts:
-        i0 = int(round((begin - 0.58) / 0.01))
-        i1 = int(round((begin - 0.02) / 0.01))
+        i0 = int(round((begin - GAP + 0.02) / step))
+        i1 = int(round((begin - 0.02) / step))
         gaps.append(mixed_rms[i0:i1])
     noise_level = float(np.sqrt((np.concatenate(gaps) ** 2).mean()))
-    return mixed.astype(np.float32), round(20 * np.log10(speech / noise_level), 1)
+    return mixed.astype(np.float32), achieved_snr(speech, noise_level, factor)
 
 
-def score(aligner, path, sentences, starts, language):
+def score(aligner, path, text, sentences, starts, language):
     t0 = time.perf_counter()
-    result = aligner.generate(
-        audio=path,
-        text="".join(sentences) if language == "Chinese" else " ".join(sentences),
-        language=language,
-    )
+    result = aligner.generate(audio=path, text=text, language=language)
     elapsed = time.perf_counter() - t0
     items = [
         {"text": i.text, "start": round(i.start_time, 3), "end": round(i.end_time, 3)}
@@ -153,20 +141,54 @@ def main() -> None:
     )
 
     t0 = time.perf_counter()
+    voice = load_tts(VOICE)
+    print(
+        json.dumps({"event": "voice_loaded", "seconds": round(time.perf_counter() - t0, 1)}),
+        flush=True,
+    )
+
+    t0 = time.perf_counter()
     aligner = load_model(ALIGNER)
     print(
-        json.dumps({"event": "loaded", "seconds": round(time.perf_counter() - t0, 1)}), flush=True
+        json.dumps({"event": "aligner_loaded", "seconds": round(time.perf_counter() - t0, 1)}),
+        flush=True,
     )
 
     conditions = []
-    for language, (path, sentences, starts) in CASES.items():
+    for language, (sentences, lang_code) in CASES.items():
+        path, starts, _, text = synth(voice, sentences, lang_code, f"{NOISY}/{lang_code}-clean.wav")
+        report = score(aligner, path, text, sentences, starts, language)
+        conditions.append(
+            {
+                "language": language,
+                "requested_snr_db": None,
+                "achieved_snr_db": None,
+                "path": path,
+                **report,
+            }
+        )
+        print(
+            json.dumps(
+                {
+                    "event": "condition",
+                    "language": language,
+                    "snr": None,
+                    "achieved": None,
+                    "items": report["items"],
+                    "matched": report["matched"],
+                    "mean_ms": report["mean_abs_error_ms"],
+                    "max_ms": report["max_abs_error_ms"],
+                }
+            ),
+            flush=True,
+        )
         pcm, rate = read_wav(path)
         mono = np.asarray(pcm).reshape(-1).astype(np.float32)
         for snr in SNRS:
-            mixed, achieved = mix(mono, rate, starts, snr, seed=snr * 7 + len(language))
+            mixed, achieved = mix(mono, rate, starts, snr, seed=snr * 7 + NOISE_SEEDS[language])
             noisy_path = f"{NOISY}/{language.lower()}-{snr}dB.wav"
             write_wav(noisy_path, mixed, rate)
-            report = score(aligner, noisy_path, sentences, starts, language)
+            report = score(aligner, noisy_path, text, sentences, starts, language)
             conditions.append(
                 {
                     "language": language,

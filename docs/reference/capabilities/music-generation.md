@@ -25,7 +25,9 @@ No consumer uses it: the films are designed without music.
 
 20 of the official examples, 10 Chinese and 10 English, every length as requested. Peak
 memory 16.8 to 19.0 GB a song in MLX. The output is not
-reproducible with the same seed. Evidence: `build/evidence/music/`. The absorbed record's
+reproducible with the same seed. Re-scored on 2026-12-17 from the saved transcripts with the
+corrected `music_eval.py` rules: the medians are unchanged, and the worst songs are 30.5% and
+10.5% against 30.3% and 10.7% before. Evidence: `build/evidence/music/`. The absorbed record's
 `ACE-Step/acestep-v15-xl-turbo` candidate is a different checkpoint from `ace-step-1-5`; on
 2026-10-12 it was not downloaded (`build/evidence/local-ai-evals/`).
 

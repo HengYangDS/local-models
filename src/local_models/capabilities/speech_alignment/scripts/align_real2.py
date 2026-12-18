@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import json
+import math
 import resource
 import time
 
@@ -100,7 +101,7 @@ def align_chunks(aligner, pcm, rate, sentences, starts, language):
     return items
 
 
-def score(items, sentences, starts, onsets, language):
+def score(items, sentences, starts, onsets):
     """Item k against unit k, and each sentence's first item against its onset."""
     expected, owner = [], []
     for index, sentence in enumerate(sentences):
@@ -144,18 +145,19 @@ def score(items, sentences, starts, onsets, language):
         return {
             "n": n,
             "median_ms": round(values[n // 2]),
-            "p90_ms": round(values[min(n - 1, int(n * 0.9))]),
+            "p90_ms": round(values[math.ceil(0.9 * n) - 1]),
             "max_ms": round(values[-1]),
             "within_200ms": sum(1 for v in values if v <= 200),
             "within_500ms": sum(1 for v in values if v <= 500),
             "over_1s": sum(1 for v in values if v > 1000),
         }
 
+    compared = min(len(items), len(expected))
     return {
         "sentences": len(sentences),
         "units_expected": len(expected),
         "items": len(items),
-        "items_reading_as_expected": len(expected) - len(mismatched),
+        "items_reading_as_expected": compared - len(mismatched),
         "mismatched_positions": mismatched[:20],
         "vs_clip": summary("error_vs_clip_ms"),
         "vs_onset": summary("error_vs_onset_ms"),
@@ -189,13 +191,14 @@ def main() -> None:
             ("whole", whole_items, whole_s),
             ("chunked", chunk_items, chunk_s),
         ):
-            report = score(items, sentences, starts, onsets, language)
+            report = score(items, sentences, starts, onsets)
             report.update(
                 {
                     "language": language,
                     "kind": kind,
                     "align_s": seconds,
                     "seconds_of_audio": round(len(pcm) / rate, 1),
+                    "aligned_items": items,
                 }
             )
             reports.append(report)

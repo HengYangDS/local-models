@@ -106,6 +106,67 @@ def test_an_empty_home_is_refused(tmp_path, monkeypatch):
         live_replay.main(["--home", str(empty), "--out", str(tmp_path / "o")])
 
 
+def test_check_deletes_nothing_and_each_run_gets_its_own_home(replay, home, tmp_path, capsys):
+    live_replay.main([*base(home, tmp_path), "--limit", "1"])
+    day = next((tmp_path / "out").iterdir())
+    first = day / "home"
+    proposals = first / "records" / "demo" / "proposals.jsonl"
+    stored = proposals.read_text()
+    assert stored and (first / live_replay.MARKER).is_file()
+    live_replay.main([*base(home, tmp_path), "--check"])
+    assert proposals.read_text() == stored
+    assert (day / "home-2" / "config.toml").is_file()
+
+
+def test_a_target_without_the_marker_is_not_deleted(tmp_path):
+    source = tmp_path / "source"
+    (source / "records").mkdir(parents=True)
+    (source / "config.toml").write_text("", encoding="utf-8")
+    target = tmp_path / "target"
+    target.mkdir()
+    keep = target / "precious.txt"
+    keep.write_text("keep")
+    with pytest.raises(SystemExit, match="refusing to delete"):
+        live_replay.scratch_home(source, target, "judge.py", 5)
+    assert keep.read_text() == "keep"
+
+
+def test_scratch_home_ignores_stray_files_and_strips_judge_subtables(tmp_path):
+    source = tmp_path / "source"
+    (source / "records" / "demo").mkdir(parents=True)
+    (source / "records" / ".DS_Store").write_bytes(b"junk")
+    (source / "records" / "demo" / ".DS_Store").write_bytes(b"junk")
+    (source / "config.toml").write_text(
+        '[other]\nkeep = 1\n\n[judge] # local\ncommand = "old"\n\n[judge.env]\nX = "1"\n',
+        encoding="utf-8",
+    )
+    target = tmp_path / "target"
+    live_replay.scratch_home(source, target, "judge.py", 5)
+    config = (target / "config.toml").read_text()
+    assert "[other]" in config and "keep = 1" in config
+    assert "old" not in config and "[judge.env]" not in config
+    assert not (target / "records" / ".DS_Store").exists()
+    assert not (target / "records" / "demo" / ".DS_Store").exists()
+    assert "[judge]" in config and 'command = "' in config
+
+
+def test_bad_limit_and_timeout_are_refused(home, tmp_path, monkeypatch):
+    monkeypatch.setattr(live_replay, "Symphron", lambda: fake_symphron(tmp_path))
+    with pytest.raises(SystemExit, match="2"):
+        live_replay.main([*base(home, tmp_path), "--limit", "0"])
+    with pytest.raises(SystemExit, match="2"):
+        live_replay.main([*base(home, tmp_path), "--limit", "-1"])
+    with pytest.raises(SystemExit, match="2"):
+        live_replay.main(["--home", str(home), "--out", str(tmp_path / "out"), "--timeout", "0"])
+
+
+def test_p90_is_the_nearest_rank_value():
+    assert live_replay.p90([5.0]) == 5.0
+    assert live_replay.p90([2.0, 60.0]) == 60.0
+    assert live_replay.p90([1.0, 2.0, 3.0, 4.0, 5.0]) == 5.0
+    assert live_replay.p90([float(i) for i in range(1, 11)]) == 9.0
+
+
 def test_wait_loaded_waits_for_the_model_then_loads(monkeypatch):
     states = iter([live_replay.NotReady("loading"), None])
 

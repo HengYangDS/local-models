@@ -30,7 +30,8 @@ def result_file() -> str:
     )
     if not found:
         raise SystemExit("no audio_understanding-<HHMMSS>.out result file")
-    return found[-1]
+    # The name is a time of day without a date, so the newest by name can be a stale run.
+    return max(found, key=os.path.getmtime)
 
 
 def main() -> None:

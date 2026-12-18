@@ -25,28 +25,62 @@ def cn_run_to_number(text: str) -> str:
         if all(ch in DIGITS for ch in run):
             return "".join(str(DIGITS[ch]) for ch in run)
         return run
-    if any(ch in BIG for ch in run):
-        # 万/亿 split the run into sections that are each parsed on their own.
-        total, rest = 0, run
-        for unit, scale in (("亿", 100_000_000), ("万", 10_000)):
-            if unit in rest:
-                head, rest = rest.split(unit, 1)
-                total += _cn_section(head) * scale if head else 0
-        return str(total + _cn_section(rest)) if total or rest else run
-    return str(_cn_section(run))
+    number = _cn_number(run)
+    return run if number is None else str(number)
 
 
-def _cn_section(run: str) -> int:
-    total, digit = 0, None
+def _cn_number(run: str) -> int | None:
+    """A numeral run, or None when no well-formed number reads from it."""
+    if not any(ch in BIG for ch in run):
+        return _cn_small(run)
+    total, scale, rest = 0, 1, run
+    for unit, size in (("亿", 100_000_000), ("万", 10_000)):
+        if unit in rest:
+            head, rest = rest.split(unit, 1)
+            if not head:
+                # 万一, 万万, 万五千: a 万/亿 with nothing in front is not a numeral.
+                return None
+            value = _cn_number(head)
+            if value is None:
+                return None
+            total += value * size
+            scale = size
+    if not rest:
+        return total
+    if total and len(rest) == 1 and rest in DIGITS and DIGITS[rest]:
+        # Spoken shorthand: 三万五 is 三万 + 五千.
+        return total + DIGITS[rest] * (scale // 10)
+    low = _cn_small(rest)
+    return None if low is None else total + low
+
+
+def _cn_small(run: str) -> int | None:
+    """One unit-bearing section below 万, or None when it is not well formed."""
+    if not run:
+        return None
+    total, digit, last_unit, zero = 0, None, None, False
     for ch in run:
         if ch in DIGITS:
+            if digit is not None:
+                # Two digits in a row inside a unit run (三四, 一二…十) is not a number this
+                # parser can trust; leave the run unchanged rather than invent one.
+                return None
+            if DIGITS[ch] == 0:
+                zero = True
+                continue
             digit = DIGITS[ch]
         elif ch in UNITS:
             total += (1 if digit is None else digit) * UNITS[ch]
-            digit = None
+            digit, last_unit, zero = None, UNITS[ch], False
         else:
-            return 0
-    return total + (0 if digit is None else digit)
+            return None
+    if digit is not None:
+        if last_unit and last_unit > 10 and not zero:
+            # Spoken shorthand: 一百五 is 150, 一千二 is 1200, 两百五 is 250.
+            total += digit * (last_unit // 10)
+        else:
+            total += digit
+    return total
 
 
 def normalise_numbers(text: str) -> str:

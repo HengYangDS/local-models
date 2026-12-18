@@ -56,3 +56,16 @@ def test_pick_zh_reads_a_denial_as_silence_or_as_the_clause_it_denies(monkeypatc
     assert pick("没有雨声，有狗叫", OPTIONS) == "dog"
     assert pick("", OPTIONS) is None
     assert pick("嗯", OPTIONS) is None
+
+
+def test_pick_zh_prefers_the_longest_term_it_matches(monkeypatch):
+    pick = load(monkeypatch).pick_zh
+    # "雷雨" contains both 雷 and 雨; the longer term names the storm, not the rain.
+    assert pick("雷雨", OPTIONS + ["thunderstorm"]) == "thunderstorm"
+    assert pick("雨声", OPTIONS) == "rain"
+
+
+def test_clip_tag_keeps_the_whole_stem(monkeypatch):
+    clip_tag = load(monkeypatch).clip_tag
+    assert clip_tag("/x/audio/1-1001-A-40_rain.wav") == "1-1001-A-40_rain"
+    assert clip_tag("a-b-c.wav") != clip_tag("a-b-d.wav")

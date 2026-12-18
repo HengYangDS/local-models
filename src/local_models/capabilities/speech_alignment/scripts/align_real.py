@@ -87,7 +87,9 @@ def aishell() -> list[tuple[str, str]]:
 def librispeech() -> list[tuple[str, str]]:
     with open(f"{OUT}/manifest.json") as fh:
         man = json.load(fh)
-    return [(m["path"], m["text"]) for m in man][: MAX_CLIPS["English"]]
+    # The manifest's path records the old host location; the clips sit beside the manifest.
+    clips = [(os.path.join(OUT, os.path.basename(m["path"])), m["text"]) for m in man]
+    return clips[: MAX_CLIPS["English"]]
 
 
 def join(clips: list[tuple[str, str]], path: str):

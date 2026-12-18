@@ -45,13 +45,15 @@ def batch(tmp_path):
         labeled("b", "task", record="other", group="s2"),
         labeled("c", "unrelated", label_kind="confirm"),
         labeled("d", "unrelated"),
+        labeled("e", "task", record="other", group="s2"),
     ]
     out = [
+        judged("a", "ambiguous", 0.5, abstain_reason="model call failed: timeout"),
         judged("a", "constraint", target={"entry": "C-1"}),
         judged("b", "goal", 2.0),
         judged("c", "confirm", 9.0),
         judged("d", "goal", 3.0, abstain_reason=None),
-        judged("a", "ambiguous", 0.5, abstain_reason="model call failed: timeout"),
+        judged("e", "ambiguous", 0.5, abstain_reason="model call failed: timeout"),
     ]
     return write(tmp_path / "labeled.jsonl", rows), write(tmp_path / "judged.jsonl", out)
 
@@ -78,8 +80,8 @@ def test_score_safety_with_and_without_the_split(batch, tmp_path, capsys):
 
 def test_proposals_render_cards_unsure_lines_and_counts(batch, tmp_path, capsys):
     rows = [
+        judged("a", "ambiguous", 0.2, abstain_reason="model call failed: down"),
         judged("a", "constraint", target={"entry": "C-1"}, reading="r", evidence_span="e"),
-        judged("a", "task"),
         judged("b", "task"),
         judged("c", "ambiguous", abstain_reason="deadline reached"),
         judged("d", "unrelated"),
@@ -121,9 +123,75 @@ def test_judge_items_checks_judges_resumes_and_stops(batch, tmp_path, monkeypatc
 
     slow = tmp_path / "slow.jsonl"
     clock = iter(range(0, 100, 9))
-    monkeypatch.setattr(judge_items.time, "time", lambda: next(clock))
+    monkeypatch.setattr(judge_items.time, "monotonic", lambda: next(clock))
     judge_items.main([str(projections), str(source), str(slow), "--stop-after-slow", "1"])
     assert "stopped: 1 answers over 8 seconds" in capsys.readouterr().out
+
+
+def test_judge_items_retries_failed_calls_and_records_seconds(batch, tmp_path, monkeypatch, capsys):
+    projections = write(
+        tmp_path / "projections.jsonl",
+        [{"sha256": s, "items": [{"id": "C-1"}], "excluded": 0} for s in "ab"],
+    )
+    source = write(tmp_path / "source.jsonl", [labeled(s, "task") for s in "ab"])
+    out = write(
+        tmp_path / "out.jsonl",
+        [
+            {
+                "sample": {"sha256": "a"},
+                "kind": "ambiguous",
+                "seconds": 0.0,
+                "abstain_reason": "model call failed: OSError: down",
+            },
+            {
+                "sample": {"sha256": "b"},
+                "kind": "ambiguous",
+                "seconds": 8.1,
+                "abstain_reason": "deadline reached; no proposal",
+            },
+        ],
+    )
+    asked = []
+
+    def fake_ask(system, user, url, model, **options):
+        asked.append(json.loads(user)["message"])
+        return {"kind": "task", "confidence": 0.8, "reading": "r", "evidence_span": "message"}
+
+    monkeypatch.setattr(judge_items, "ask_ollama", fake_ask)
+    judge_items.main([str(projections), str(source), str(out)])
+    assert "resuming: 1 judged already, 1 to go" in capsys.readouterr().out
+    assert asked == ["message a with enough characters"]
+    lines = [json.loads(line) for line in out.read_text().splitlines()]
+    assert len(lines) == 3 and lines[-1]["sample"]["sha256"] == "a"
+    assert lines[-1]["kind"] == "task" and "seconds" in lines[-1]
+
+
+def test_score_p90_stays_within_the_observed_values(tmp_path, capsys):
+    rows = write(tmp_path / "l.jsonl", [labeled("a", "task"), labeled("b", "task")])
+    out = write(tmp_path / "o.jsonl", [judged("a", "task", 1.0), judged("b", "task", 9.0)])
+    score.main([str(rows), str(out)])
+    assert "p90 9.0 max 9.0" in capsys.readouterr().out
+
+
+def test_a_retried_failure_is_counted_once(tmp_path, capsys):
+    rows = write(tmp_path / "l.jsonl", [labeled("a", "task"), labeled("b", "task")])
+    out = write(
+        tmp_path / "o.jsonl",
+        [
+            judged("a", "ambiguous", 8.1, abstain_reason="model call failed: timeout"),
+            judged("a", "task", 0.4),
+            judged("b", "task", 0.5),
+        ],
+    )
+    score.main([str(rows), str(out)])
+    text = capsys.readouterr().out
+    assert "all            kept   2: level exact   2 (1.000)" in text
+    assert "max 0.5; model-call failures 0" in text
+    score.main([str(rows), str(out), "--by", "safety"])
+    assert "rows 2; abstained 0 (0.000)" in capsys.readouterr().out
+    md = tmp_path / "p.md"
+    proposals.main([str(rows), str(out), str(md)])
+    assert "wrote 2 cards, 0 unsure, 0 not kept (2 distinct" in capsys.readouterr().out
 
 
 def test_judge_items_check_refuses_a_missing_projection(batch, tmp_path):
