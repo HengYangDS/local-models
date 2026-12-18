@@ -226,7 +226,7 @@ def test_sidecar_behaviour(monkeypatch):
         "> 1. [B] DR-0029 可以按草稿落地吗？ → **可以，按草稿落** _(确认了建议)_\n\n按照建议"
     )
     out = decide({"message": {"text": form}, "record": record}, ask=too_slow)
-    assert "answers" not in out and "deadline" in out["abstain_reason"], out
+    assert set(out) == set(judge.abstain("")) and "deadline" in out["abstain_reason"], out
     assert split_quote("<!-- attach -->\n> p1\n\n> p2\n\n我的话") == ("我的话", "p1\np2"), (
         "two quoted blocks"
     )
@@ -256,12 +256,13 @@ def test_memory_check_reads_the_host_readers_verdict(monkeypatch):
     )
     assert judge.memory_check() == (True, "exit 0")
 
+    timeout = subprocess.TimeoutExpired(["reader"], 2)
+
     def hang(argv, **options):
-        raise subprocess.TimeoutExpired(argv, 2)
+        raise timeout
 
     monkeypatch.setattr(judge.subprocess, "run", hang)
-    fits, readings = judge.memory_check()
-    assert not fits and "did not answer" in readings
+    assert judge.memory_check() == (False, f"memory reader did not answer: {timeout}")
 
 
 def test_main_dry_run_prints_the_prompt_and_calls_no_model(monkeypatch, capsys):

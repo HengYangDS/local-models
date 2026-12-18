@@ -67,8 +67,8 @@ def test_main_refuses_an_unknown_variant_before_writing_anything(monkeypatch, tm
     monkeypatch.setattr(__import__("sys"), "argv", ["ocr_degraded.py", "tilt-3"])
     with pytest.raises(SystemExit, match="unknown variant"):
         module.main()
-    assert not list(tmp_path.glob("ocr*"))
-    assert "wrote" not in capsys.readouterr().out
+    assert sorted(p.name for p in tmp_path.iterdir()) == []
+    assert capsys.readouterr().out == ""
 
 
 def test_a_truncated_or_empty_reply_is_not_scored_as_a_misreading(monkeypatch):

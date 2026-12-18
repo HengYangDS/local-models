@@ -59,9 +59,16 @@ def test_a_finished_row_survives_a_failure_at_the_next_clip(asr_noise, monkeypat
     with pytest.raises(RuntimeError, match="gpu exploded"):
         asr_noise.run_model("0.6b", cases, ["white"], [20.0], str(rows_path))
     saved = [json.loads(line) for line in rows_path.read_text().splitlines()]
-    assert len(saved) == 1
-    assert saved[0]["heard"] == "你好世界" and saved[0]["ref_chars"] == 4
-    assert "path" not in saved[0]
+    assert saved == [
+        {
+            "expected": "你好世界",
+            "kind": "clean",
+            "snr": None,
+            "heard": "你好世界",
+            **asr_noise.score("你好世界", "你好世界"),
+        }
+    ]
+    assert saved[0]["ref_chars"] == 4
 
 
 def test_tables_are_derived_from_the_saved_rows(asr_noise):

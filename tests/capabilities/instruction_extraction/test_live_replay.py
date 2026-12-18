@@ -1,6 +1,7 @@
 """The live replay against a stand-in for symphron and for the loaded model."""
 
 import json
+import sys
 import types
 
 import pytest
@@ -143,11 +144,15 @@ def test_scratch_home_ignores_stray_files_and_strips_judge_subtables(tmp_path):
     target = tmp_path / "target"
     live_replay.scratch_home(source, target, "judge.py", 5)
     config = (target / "config.toml").read_text()
-    assert "[other]" in config and "keep = 1" in config
-    assert "stale-judge" not in config and "[judge.env]" not in config
-    assert not (target / "records" / ".DS_Store").exists()
-    assert not (target / "records" / "demo" / ".DS_Store").exists()
-    assert "[judge]" in config and 'command = "' in config
+    assert config == "[other]\nkeep = 1\n\n" + live_replay.JUDGE_TABLE.format(
+        python=sys.executable, sidecar="judge.py", timeout=5
+    )
+    assert sorted(str(p.relative_to(target)) for p in target.rglob("*")) == [
+        ".live-replay-home",
+        "config.toml",
+        "records",
+        "records/demo",
+    ]
 
 
 def test_bad_limit_and_timeout_are_refused(home, tmp_path, monkeypatch):

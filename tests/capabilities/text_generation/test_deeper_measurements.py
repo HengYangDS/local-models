@@ -239,11 +239,12 @@ def chunk(lst, n):
 
 
 def test_code_scores_zero_for_a_syntax_error_a_missing_function_and_a_hang(monkeypatch):
-    assert not any(answer_rubric.code("```python\ndef chunk(:\n```").values())
-    assert not any(answer_rubric.code("没有代码").values())
+    none_pass = dict.fromkeys(["split", "even", "short", "empty", "zero", "negative"], False)
+    assert answer_rubric.code("```python\ndef chunk(:\n```") == none_pass
+    assert answer_rubric.code("没有代码") == none_pass
     monkeypatch.setattr(answer_rubric, "CODE_TIMEOUT", 0.3)
     hang = "```python\ndef chunk(lst, n):\n    while True:\n        pass\n```"
-    assert not any(answer_rubric.code(hang).values())
+    assert answer_rubric.code(hang) == none_pass
 
 
 def test_extract_code_prefers_the_last_block_with_the_function():

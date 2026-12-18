@@ -57,7 +57,7 @@ def test_main_refuses_an_empty_corpus_before_loading_the_model(au, monkeypatch):
     monkeypatch.setattr(au, "load_model", lambda path: loaded.append(path))
     with pytest.raises(SystemExit, match="no ESC-50 cases found"):
         au.main()
-    assert not loaded
+    assert loaded == []
 
 
 def test_run_emotion_refuses_an_empty_corpus(au, monkeypatch):

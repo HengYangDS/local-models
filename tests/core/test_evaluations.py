@@ -20,8 +20,8 @@ def runtimes(**kinds):
 
 
 def test_ticket_is_read_from_the_environment():
-    assert evaluations.in_ticket({evaluations.TICKET_ENV: "token"})
-    assert not evaluations.in_ticket({})
+    assert evaluations.in_ticket({evaluations.TICKET_ENV: "token"}) is True
+    assert evaluations.in_ticket({}) is False
 
 
 def test_a_script_without_a_runtime_runs_in_this_python():

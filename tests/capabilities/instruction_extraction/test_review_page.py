@@ -1,7 +1,5 @@
 """The review page: every card value reaches innerHTML escaped, and the guards stay in place."""
 
-import re
-
 from local_models.capabilities.instruction_extraction import render_cards
 
 
@@ -43,19 +41,49 @@ def without_escapes(expr):
     return "".join(out)
 
 
+# What may reach innerHTML unescaped: counts, percentages, fixed labels, indices and HTML that a
+# helper built from escaped parts. A new expression fails here until it is reviewed and listed.
+UNESCAPED = {
+    "",
+    "CARDS.length",
+    "Math.round(total)",
+    "NOTE[l]",
+    "acc.length",
+    "c.record",
+    "c.time",
+    "done",
+    "evidenceHtml",
+    'known ? "" : ',
+    'known ? "" : "selected"',
+    'known ? "none" : "block"',
+    "l",
+    "lvl",
+    "markHtml",
+    "med.toFixed(1)",
+    "n",
+    "n - acc.length",
+    "options",
+    'others.length ?  : "无"',
+    "pct(acc.length, n)",
+    "pct(lvl, acc.length)",
+    "pct(rd, acc.length)",
+    "pick",
+    "plain",
+    "rd",
+    "state.at + 1",
+    'state.at === 0 ? "disabled" : ""',
+    "targetHtml",
+}
+
+
 def test_every_card_value_in_the_html_templates_is_escaped():
     page = render_cards.PAGE
     assert "function esc(s)" in page and "&lt;" in page and "&gt;" in page
-    sensitive = re.compile(
-        r"c\.(text|kind|confidence|reading|evidence|target)\b|\bm\.|label\(|\breading\b"
-        r"|\blevel\b|\bkind\b|others\.join"
-    )
     expressions = template_expressions(function("render")) + template_expressions(
         function("summary")
     )
     assert any("c.confidence" in e for e in expressions)
-    for expr in expressions:
-        assert not sensitive.search(without_escapes(expr)), expr
+    assert {without_escapes(expr) for expr in expressions} == UNESCAPED
 
 
 def test_the_page_guards_its_inputs_and_timing():

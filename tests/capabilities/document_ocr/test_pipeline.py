@@ -101,7 +101,7 @@ def test_a_dead_server_is_refused_even_when_the_port_answers(monkeypatch, tmp_pa
         clock=clock,
     )
     out = capsys.readouterr().out
-    assert status == 3 and not ran and "exited with status 1" in out
+    assert status == 3 and ran is False and "exited with status 1" in out
 
 
 def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path, capsys):
@@ -138,6 +138,7 @@ def test_server_ready_needs_the_launched_model_in_the_models_endpoint():
 
     snap = "/hub/models--zai-org--GLM-OCR/snapshots/abc"
     assert pipeline.server_ready(1, snap, opener=answer({"data": [{"id": snap}]}))
-    assert not pipeline.server_ready(1, snap, opener=answer({"data": [{"id": "/other/snapshot"}]}))
-    assert not pipeline.server_ready(1, snap, opener=answer(b"not json"))
-    assert not pipeline.server_ready(1, snap, opener=refused)
+    other = answer({"data": [{"id": "/other/snapshot"}]})
+    assert pipeline.server_ready(1, snap, opener=other) is False
+    assert pipeline.server_ready(1, snap, opener=answer(b"not json")) is False
+    assert pipeline.server_ready(1, snap, opener=refused) is False
