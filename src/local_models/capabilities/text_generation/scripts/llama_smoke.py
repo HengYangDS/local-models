@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import argparse
 import base64
+import contextlib
 import hashlib
 import json
 import signal
@@ -115,7 +116,7 @@ def ready(base: str) -> bool:
     try:
         with urllib.request.urlopen(base + "/health", timeout=10) as response:
             return response.status == 200
-    except OSError as error:  # URLError is an OSError
+    except Exception as error:  # not answering yet, or not a llama-server
         close_body(error)
         return False
 
@@ -125,7 +126,7 @@ def serves_model(base: str, main_file: Path) -> bool:
     try:
         with urllib.request.urlopen(base + "/props", timeout=10) as response:
             data = json.load(response)
-    except OSError as error:
+    except Exception as error:  # not a llama-server /props
         close_body(error)
         return False
     path = data.get("model_path") if isinstance(data, dict) else None
@@ -216,6 +217,19 @@ def exit_on_signal(signum, _frame):
     raise SystemExit(128 + signum)
 
 
+@contextlib.contextmanager
+def stop_signals():
+    """Route SIGTERM and SIGHUP to SystemExit while the server runs, then restore them."""
+    previous = {signum: signal.getsignal(signum) for signum in (signal.SIGTERM, signal.SIGHUP)}
+    for signum in previous:
+        signal.signal(signum, exit_on_signal)
+    try:
+        yield
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="llama-smoke", description="Smoke-test one llama.cpp GGUF package from the catalog."
@@ -271,19 +285,19 @@ def main(argv=None) -> int:
     }
     answered = 0
     stop = threading.Event()
-    for signum in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(signum, exit_on_signal)
-    with log.open("w") as fh:
-        try:
-            child = subprocess.Popen(
-                command, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
-            )
-        except OSError as error:
-            raise SystemExit(f"{command[0]}: cannot start: {error}") from error
+    with stop_signals(), log.open("w") as fh:
+        child = None
         watcher = None
         try:
-            watcher = threading.Thread(target=watch, args=(child, stop, state), daemon=True)
-            watcher.start()
+            try:
+                child = subprocess.Popen(
+                    command, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
+                )
+            except OSError as error:
+                raise SystemExit(f"{command[0]}: cannot start: {error}") from error
+            thread = threading.Thread(target=watch, args=(child, stop, state), daemon=True)
+            thread.start()
+            watcher = thread
             t0 = time.perf_counter()
             ok = False
             while True:
@@ -356,9 +370,10 @@ def main(argv=None) -> int:
                     if thinking:
                         print(f"   [thinking {len(thinking)} chars]", flush=True)
         finally:
-            record["exit"] = child.poll()
             stop.set()
-            stop_group(child)
+            if child is not None:
+                record["exit"] = child.poll()
+                stop_group(child)
             if watcher is not None:
                 watcher.join()
 
