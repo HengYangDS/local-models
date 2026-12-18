@@ -77,7 +77,12 @@ not gaps. Under the rule above, the measurement order is the two tier packages (
 document output (`Qwen3-VL-32B` or `Qwen3-VL-30B-A3B`), audio understanding
 (`Qwen3-Omni-30B-A3B` or `Voxtral-Mini-4B-Realtime-2602`), the Apache-licensed reranker
 (`Qwen3-VL-Reranker-8B`), a licence-clean video model (Wan2.2-Animate-2-14B) when a consumer
-needs one, and Qwen-Image-2.1.
+needs one, and Qwen-Image-2.1. Later on 2026-12-18 both tier packages were loaded once each
+with `local-models eval text-generation llama-smoke` in their own host tickets, with no watchdog
+stop: see [the llama.cpp smoke record](../research/text-generation/2026-12-18-tier-packages-llama-smoke.md).
+What remains of that order starts with deeper measurement of the tier packages (longer context,
+Qwen4's reasoning modes, a scored comparison with the Ollama package), then structured document
+output and the candidates after it.
 
 ## Why not order by the capability list
 
