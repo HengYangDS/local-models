@@ -1,12 +1,16 @@
-"""The host's memory readings as the heavy measurement scripts read them.
+"""The host's memory readings and process-group stop as the heavy measurement scripts read them.
 
 The host's entry lines for heavy work: swap in use below 32 GiB and the kernel's memory-pressure
-level normal (1). Measurement scripts import this module in their runtimes' own interpreters, so it
-stays standard library only and parseable by Python 3.11.
+level normal (1). A heavy script stops the process group it started when either line is crossed.
+Measurement scripts import this module in their runtimes' own interpreters, so it stays standard
+library only and parseable by Python 3.11.
 """
 
 import os
 import re
+import signal
+import subprocess
+import time
 
 SWAP_STOP_MIB = 32 * 1024  # the host's entry limit for heavy work
 
@@ -26,3 +30,36 @@ def pressure_level() -> int | None:
         )
     except ValueError:
         return None
+
+
+def stop_group(child, grace: float = 10.0) -> bool:
+    """Stop the child's process group: SIGTERM, then SIGKILL after `grace`; False if already gone.
+
+    A child stuck in a model runtime can ignore SIGTERM, and grandchildren can outlive the child,
+    so wait on the group itself rather than on the child alone.
+    """
+    try:
+        os.killpg(child.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return False
+    deadline = time.monotonic() + grace
+    while True:
+        if child.poll() is None:
+            try:
+                child.wait(timeout=max(0.0, min(0.1, deadline - time.monotonic())))
+            except subprocess.TimeoutExpired:
+                pass
+        try:
+            os.killpg(child.pid, 0)
+        except ProcessLookupError:
+            return True
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.05)
+    try:
+        os.killpg(child.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    if child.poll() is None:
+        child.wait()
+    return True

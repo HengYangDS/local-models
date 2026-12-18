@@ -35,8 +35,9 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
 ## Run it
 
 `ollama run qwen4:35b-a3b-q4_K_M` for direct use; llama.cpp's `llama-server` for the longest
-contexts. Evaluations: `local-models eval text-generation smoke`, `long-context` (both need a
-ticket) and `peak-rss` (samples a llama-server's resident memory).
+contexts. Evaluations: `local-models eval text-generation smoke` and `long-context` (against
+Ollama), `llama-smoke <model>` (starts `llama-server` on a catalog `llama-cpp` package; all three
+need a ticket) and `peak-rss` (samples a llama-server's resident memory).
 
 ## Limits and unproved
 
