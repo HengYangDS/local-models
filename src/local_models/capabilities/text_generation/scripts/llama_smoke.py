@@ -1,13 +1,15 @@
 """Smoke-test one llama.cpp GGUF package from the catalog: load it, ask four questions, report.
 
 Starts `llama-server` on the catalog model named on the command line (a model whose runtime is
-the `llama-cpp` command), waits for `/health`, then asks the same four questions as the Ollama
-smoke script through `/v1/chat/completions`: a short Chinese explanation, a multi-step
-arithmetic problem, a small coding task and a description of a local screenshot. It prints load
-time, prompt and generation tokens, throughput and the server's resident size after each case,
-and writes the same numbers to JSON under `build/evidence/text-generation/`. A watchdog stops
-the server's process group if swap in use reaches the host's 32 GiB stop line or the kernel's
-memory-pressure level reaches 2.
+the `llama-cpp` command), waits until `/health` is ready and `/props` names that package, then
+asks the same four questions and thinking flags as the Ollama smoke script through
+`/v1/chat/completions`: a short Chinese explanation, a multi-step arithmetic problem, a small
+coding task and a description of a local screenshot. It prints load time, prompt and generation
+tokens, throughput and the server's resident size after each case, appends one JSONL row per
+case (answered, skipped or errored) under `build/evidence/text-generation/`, and writes the
+summary JSON beside it, both named with the UTC start time. A watchdog stops the server's
+process group if swap in use reaches the host's 32 GiB stop line or the kernel's memory-pressure
+level reaches 2.
 
 Surveyed 2026-12-18 (tool-survey "llama.cpp llama-server GGUF 文本模型冒烟测量脚本"): no
 installed skill or CLI covers it; `llama-server` serves the API but prints no per-case token
@@ -23,35 +25,46 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import argparse
 import base64
+import hashlib
 import json
+import signal
 import socket
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
 from local_models.core import catalog, paths
-from local_models.core.host import SWAP_STOP_MIB, pressure_level, stop_group, swap_used_mib
+from local_models.core.host import (
+    memory_stop_reason,
+    pressure_level,
+    stop_group,
+    swap_used_mib,
+)
 
 OUT = Path(paths.evidence("text-generation"))
 CTX = 8192
 LOAD_TIMEOUT = 1800
 IMAGE = paths.LOOSE / "vision-test.png"
 
-# The same four questions as smoke.py, so the two scripts' numbers compare.
+# name, prompt, think, needs_image: the same four questions and thinking flags as smoke.py, so
+# the two scripts' numbers come from the same requests.
 CASES = [
-    ("zh-short", "用一句话解释什么是混合专家模型（MoE）。", False),
-    ("math", "3 的 7 次方是多少？请逐步计算，并说明 3 的 100 次方的个位数字。", False),
+    ("zh-short", "用一句话解释什么是混合专家模型（MoE）。", False, False),
+    ("math", "3 的 7 次方是多少？请逐步计算，并说明 3 的 100 次方的个位数字。", True, False),
     (
         "code",
         "用 Python 写一个函数 chunk(lst, n)，把列表按每 n 个切块，处理后置空 n<=0 与空列表的情况。",
+        False,
         False,
     ),
     (
         "vision",
         "描述这张图：标题是什么、有几根柱子、每根柱子的标签和数值分别是多少？",
+        False,
         True,
     ),
 ]
@@ -92,15 +105,34 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
+def close_body(error: BaseException) -> None:
+    """An HTTPError keeps its response body open until closed; close it before dropping it."""
+    if isinstance(error, urllib.error.HTTPError):
+        error.close()
+
+
 def ready(base: str) -> bool:
     try:
         with urllib.request.urlopen(base + "/health", timeout=10) as response:
             return response.status == 200
-    except OSError:  # URLError is an OSError
+    except OSError as error:  # URLError is an OSError
+        close_body(error)
         return False
 
 
-def ask(base: str, model_id: str, prompt: str, image: str | None):
+def serves_model(base: str, main_file: Path) -> bool:
+    """True when /props names our GGUF; a different server on the same port is never measured."""
+    try:
+        with urllib.request.urlopen(base + "/props", timeout=10) as response:
+            data = json.load(response)
+    except OSError as error:
+        close_body(error)
+        return False
+    path = data.get("model_path") if isinstance(data, dict) else None
+    return bool(path) and Path(path).resolve() == main_file.resolve()
+
+
+def ask(base: str, model_id: str, prompt: str, image: str | None, think: bool):
     """One chat completion; returns the response JSON and the wall time in seconds."""
     content = prompt
     if image:
@@ -115,6 +147,7 @@ def ask(base: str, model_id: str, prompt: str, image: str | None):
         "temperature": 0.7,
         "top_p": 0.8,
         "stream": False,
+        "chat_template_kwargs": {"enable_thinking": think},
     }
     request = urllib.request.Request(
         base + "/v1/chat/completions",
@@ -124,6 +157,8 @@ def ask(base: str, model_id: str, prompt: str, image: str | None):
     start = time.perf_counter()
     with urllib.request.urlopen(request, timeout=3600) as response:
         data = json.load(response)
+    if not isinstance(data, dict):
+        raise ValueError("response is not a JSON object")
     return data, time.perf_counter() - start
 
 
@@ -142,16 +177,11 @@ def watch(child, stop: threading.Event, state: dict) -> None:
         level = pressure_level()
         if used is not None:
             state["swap_peak_mib"] = max(state["swap_peak_mib"], used)
-        if used is None:
-            reason = "swap-unreadable"
-        elif used >= SWAP_STOP_MIB:
-            reason = "swap"
-        elif level is not None and level >= 2:
-            reason = "pressure"
-        else:
+        reason = memory_stop_reason(used, level)
+        if not reason:
             stop.wait(5)
             continue
-        if child.poll() is not None:
+        if stop.is_set() or child.poll() is not None:
             return
         if stop_group(child):
             state["kill_reason"] = reason
@@ -160,6 +190,30 @@ def watch(child, stop: threading.Event, state: dict) -> None:
 
 def rate(value) -> str:
     return f"{value:.1f}" if isinstance(value, (int, float)) else "?"
+
+
+def append_row(path: Path, row: dict) -> None:
+    with path.open("a") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def server_version(binary) -> str:
+    """The first line of `llama-server --version`, or "" when it cannot be read."""
+    try:
+        done = subprocess.run(
+            [str(binary), "--version"], capture_output=True, text=True, timeout=30
+        )
+    except subprocess.TimeoutExpired:
+        return ""
+    except OSError:
+        return ""
+    lines = (done.stdout or done.stderr).strip().splitlines()
+    return lines[0] if lines else ""
+
+
+def exit_on_signal(signum, _frame):
+    """Turn SIGTERM and SIGHUP into SystemExit so the finally block stops the server group."""
+    raise SystemExit(128 + signum)
 
 
 def main(argv=None) -> int:
@@ -178,22 +232,32 @@ def main(argv=None) -> int:
     runtime = loaded.runtimes.get(model.runtime)
     if runtime is None or runtime.kind != "command":
         raise SystemExit(f"{args.model}: runtime {model.runtime!r} is not a command runtime")
+    if not model.weights:
+        raise SystemExit(f"{args.model}: no weights package in catalog/models.toml")
     package = Path(paths.models("text")) / model.weights
+    if not package.is_dir():
+        raise SystemExit(f"{package}: no package directory")
     main_file, mmproj = pick_files(package, model.id)
     if main_file is None:
         raise SystemExit(f"{package}: no GGUF file starting with {model.id!r}")
     port = args.port or free_port()
     base = f"http://127.0.0.1:{port}"
-    command = server_command(runtime.path(), main_file, mmproj, port, args.ctx)
+    binary = runtime.path()
+    command = server_command(binary, main_file, mmproj, port, args.ctx)
     OUT.mkdir(parents=True, exist_ok=True)
-    log = OUT / f"llama-smoke-{args.model}.log"
-    report = OUT / f"llama-smoke-{args.model}.json"
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+    stem = f"llama-smoke-{args.model}-{stamp}"
+    log = OUT / f"{stem}.log"
+    rows_path = OUT / f"{stem}.rows.jsonl"
+    report = OUT / f"{stem}.json"
+    rows_path.write_text("")
 
     state = {"swap_peak_mib": swap_used_mib() or 0.0, "kill_reason": ""}
     record = {
         "model": args.model,
         "revision": model.revision,
         "licence": model.licence,
+        "server_version": server_version(binary),
         "command": command,
         "context": args.ctx,
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -203,23 +267,30 @@ def main(argv=None) -> int:
         "swap_peak_mib": None,
         "kill_reason": "",
         "exit": None,
+        "image_sha256": None,
     }
     answered = 0
     stop = threading.Event()
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, exit_on_signal)
     with log.open("w") as fh:
-        child = subprocess.Popen(
-            command, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
-        )
-        watcher = threading.Thread(target=watch, args=(child, stop, state), daemon=True)
-        watcher.start()
         try:
+            child = subprocess.Popen(
+                command, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
+            )
+        except OSError as error:
+            raise SystemExit(f"{command[0]}: cannot start: {error}") from error
+        watcher = None
+        try:
+            watcher = threading.Thread(target=watch, args=(child, stop, state), daemon=True)
+            watcher.start()
             t0 = time.perf_counter()
             ok = False
             while True:
-                if ready(base):
-                    ok = True
-                    break
                 if child.poll() is not None or state["kill_reason"]:
+                    break
+                if ready(base) and serves_model(base, main_file) and child.poll() is None:
+                    ok = True
                     break
                 if time.perf_counter() - t0 > LOAD_TIMEOUT:
                     state["kill_reason"] = "load-timeout"
@@ -228,15 +299,24 @@ def main(argv=None) -> int:
             if ok:
                 record["load_seconds"] = round(time.perf_counter() - t0, 1)
                 print(f"loaded {args.model} in {record['load_seconds']}s on {base}", flush=True)
-                image = base64.b64encode(IMAGE.read_bytes()).decode() if IMAGE.exists() else None
-                for name, prompt, needs_image in CASES:
+                image = None
+                if IMAGE.exists():
+                    raw = IMAGE.read_bytes()
+                    image = base64.b64encode(raw).decode()
+                    record["image_sha256"] = hashlib.sha256(raw).hexdigest()
+                for name, prompt, think, needs_image in CASES:
                     if needs_image and (image is None or mmproj is None):
                         why = "no mmproj" if mmproj is None else f"{IMAGE} not found"
+                        append_row(rows_path, {"name": name, "skipped": why})
                         print(f"{name}: skipped, {why}", flush=True)
                         continue
                     try:
-                        data, wall = ask(base, model.id, prompt, image if needs_image else None)
+                        data, wall = ask(
+                            base, model.id, prompt, image if needs_image else None, think
+                        )
                     except Exception as error:
+                        append_row(rows_path, {"name": name, "error": str(error)})
+                        close_body(error)
                         print(f"{name}: ERROR {error}", flush=True)
                         if state["kill_reason"] or child.poll() is not None:
                             break
@@ -250,18 +330,21 @@ def main(argv=None) -> int:
                     prompt_ps = timings.get("prompt_per_second")
                     gen_ps = timings.get("predicted_per_second")
                     rss = rss_bytes(child.pid)
-                    if rss is not None:
-                        record["peak_rss_bytes"] = max(record["peak_rss_bytes"] or 0, rss)
-                    record["cases"].append(
+                    text = (message.get("content") or "").replace("\n", " ")
+                    thinking = message.get("reasoning_content") or ""
+                    append_row(
+                        rows_path,
                         {
                             "name": name,
+                            "think": think,
                             "wall_seconds": round(wall, 1),
                             "prompt_tokens": prompt_n,
                             "generated_tokens": gen_n,
                             "prompt_per_second": prompt_ps,
                             "generated_per_second": gen_ps,
                             "rss_bytes": rss,
-                        }
+                            "reasoning_chars": len(thinking),
+                        },
                     )
                     memory = f" rss={rss / 2**30:.1f}GiB" if rss is not None else ""
                     print(
@@ -269,19 +352,22 @@ def main(argv=None) -> int:
                         f"{rate(gen_ps)}tok/s wall={wall:.1f}s{memory}",
                         flush=True,
                     )
-                    text = (message.get("content") or "").replace("\n", " ")
                     print("   >>", text[:200], flush=True)
-                    thinking = message.get("reasoning_content") or ""
                     if thinking:
                         print(f"   [thinking {len(thinking)} chars]", flush=True)
         finally:
+            record["exit"] = child.poll()
             stop.set()
             stop_group(child)
-            watcher.join()
+            if watcher is not None:
+                watcher.join()
 
+    rows = [json.loads(line) for line in rows_path.read_text().splitlines() if line.strip()]
+    rss_values = [row["rss_bytes"] for row in rows if row.get("rss_bytes") is not None]
+    record["cases"] = rows
+    record["peak_rss_bytes"] = max(rss_values) if rss_values else None
     record["swap_peak_mib"] = round(state["swap_peak_mib"], 1)
     record["kill_reason"] = state["kill_reason"]
-    record["exit"] = child.returncode
     report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     peak = record["peak_rss_bytes"]
     peak_text = f"{peak / 2**30:.1f}GiB" if peak is not None else "?"
@@ -295,7 +381,8 @@ def main(argv=None) -> int:
         why = record["kill_reason"] or f"exited {record['exit']}"
         raise SystemExit(f"server not ready: {why}")
     if not answered:
-        raise SystemExit("every case failed: the model did not answer")
+        why = f" ({record['kill_reason']})" if record["kill_reason"] else ""
+        raise SystemExit(f"every case failed: the model did not answer{why}")
     return 0
 
 

@@ -32,6 +32,21 @@ def pressure_level() -> int | None:
         return None
 
 
+def memory_stop_reason(used: float | None, level: int | None) -> str:
+    """Why a heavy script stops now, from one swap and pressure reading; "" when both hold.
+
+    32 GiB is the entry limit for new work; pressure 2 means the system is already compressing
+    and reclaiming, which is just as unsafe midway through a run.
+    """
+    if used is None:
+        return "swap-unreadable"
+    if used >= SWAP_STOP_MIB:
+        return "swap"
+    if level is not None and level >= 2:
+        return "pressure"
+    return ""
+
+
 def stop_group(child, grace: float = 10.0) -> bool:
     """Stop the child's process group: SIGTERM, then SIGKILL after `grace`; False if already gone.
 

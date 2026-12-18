@@ -13,14 +13,16 @@ text-generation evaluations start an Ollama request or read a running Ollama ser
 
 - Add `llama-smoke`, a heavy evaluation of the text-generation capability whose script
   `llama_smoke.py` starts the installed `llama-server` on a catalog model whose runtime is
-  `llama-cpp`: it resolves the package's GGUF files, waits for `/health`, asks the same four
-  prompts as the Ollama smoke script through `/v1/chat/completions`, prints load time, token
-  counts, throughput and resident size, writes JSON and a server log under
-  `build/evidence/text-generation/`, and stops the server's process group when swap or pressure
-  reaches the host's stop line.
-- Move `stop_group` from `video_generation/scripts/process_group.py` to
-  `local_models.core.host`, so both heavy scripts import one copy; `video_eval` imports it from
-  there and `process_group.py` is removed.
+  `llama-cpp`: it resolves the package's GGUF files, waits until `/health` is ready and `/props`
+  names that package, asks the same four prompts and thinking flags as the Ollama smoke script
+  through `/v1/chat/completions`, prints load time, token counts, throughput and resident size,
+  appends one JSONL row per case and writes a summary JSON and a server log named by the UTC
+  start time under `build/evidence/text-generation/`, and stops the server's process group when
+  swap or pressure reaches the host's stop line.
+- Move `stop_group` from `video_generation/scripts/process_group.py` and the memory stop-line
+  rule from `video_eval.py` into `local_models.core.host` as `stop_group` and
+  `memory_stop_reason`, so both heavy scripts import one copy of each; `video_eval` imports both
+  from there and `process_group.py` is removed.
 - Mention the evaluation in the text-generation capability page.
 
 ## Capabilities
