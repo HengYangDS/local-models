@@ -137,14 +137,14 @@ def test_scratch_home_ignores_stray_files_and_strips_judge_subtables(tmp_path):
     (source / "records" / ".DS_Store").write_bytes(b"junk")
     (source / "records" / "demo" / ".DS_Store").write_bytes(b"junk")
     (source / "config.toml").write_text(
-        '[other]\nkeep = 1\n\n[judge] # local\ncommand = "old"\n\n[judge.env]\nX = "1"\n',
+        '[other]\nkeep = 1\n\n[judge] # local\ncommand = "stale-judge"\n\n[judge.env]\nX = "1"\n',
         encoding="utf-8",
     )
     target = tmp_path / "target"
     live_replay.scratch_home(source, target, "judge.py", 5)
     config = (target / "config.toml").read_text()
     assert "[other]" in config and "keep = 1" in config
-    assert "old" not in config and "[judge.env]" not in config
+    assert "stale-judge" not in config and "[judge.env]" not in config
     assert not (target / "records" / ".DS_Store").exists()
     assert not (target / "records" / "demo" / ".DS_Store").exists()
     assert "[judge]" in config and 'command = "' in config
