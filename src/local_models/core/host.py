@@ -52,16 +52,19 @@ def signal_group(child, signum: int) -> bool:
 
     macOS answers EPERM, not ESRCH, for a group whose only member is an exited leader that has not
     been reaped, so the leader is reaped and the group asked once more; EPERM while the leader
-    still runs is a real refusal and is raised.
+    still runs is a real refusal and is raised. The reap waits up to a second rather than polls,
+    because `poll()` reads None while another thread holds the child's wait lock.
     """
     try:
         os.killpg(child.pid, signum)
         return True
     except ProcessLookupError:
         return False
-    except PermissionError:
-        if child.poll() is None:
-            raise
+    except PermissionError as error:
+        try:
+            child.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            raise error from None
     try:
         os.killpg(child.pid, signum)
         return True

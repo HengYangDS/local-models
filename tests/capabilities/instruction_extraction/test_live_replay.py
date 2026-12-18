@@ -144,8 +144,11 @@ def test_scratch_home_ignores_stray_files_and_strips_judge_subtables(tmp_path):
     target = tmp_path / "target"
     live_replay.scratch_home(source, target, "judge.py", 5)
     config = (target / "config.toml").read_text()
-    assert config == "[other]\nkeep = 1\n\n" + live_replay.JUDGE_TABLE.format(
-        python=sys.executable, sidecar="judge.py", timeout=5
+    assert config == (
+        "[other]\nkeep = 1\n\n\n[judge]\n"
+        f'command = "{sys.executable}"\n'
+        'args = ["judge.py", "--timeout", "5"]\n'
+        "timeout_seconds = 5\n"
     )
     assert sorted(str(p.relative_to(target)) for p in target.rglob("*")) == [
         ".live-replay-home",

@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+import threading
 import time
 
 from local_models.core import host
@@ -50,4 +51,16 @@ def test_stop_group_of_an_exited_unreaped_leader_reads_as_gone():
             break
         time.sleep(0.05)
     assert host.stop_group(child, grace=0.2) is False
+    assert child.returncode == 0
+
+
+def test_signal_group_reaps_a_leader_while_another_thread_holds_its_wait_lock():
+    # poll() reads None while another thread holds the lock, as when the main thread waits on the
+    # child and the watcher stops it; the group must still read as gone once the leader exits.
+    child = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
+    time.sleep(0.5)
+    lock = child._waitpid_lock  # CPython's lock around waitpid
+    lock.acquire()
+    threading.Timer(0.3, lock.release).start()
+    assert host.signal_group(child, 0) is False
     assert child.returncode == 0

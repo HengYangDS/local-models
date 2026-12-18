@@ -13,7 +13,12 @@ from pathlib import Path
 import pytest
 
 from local_models import cli
-from local_models.capabilities.text_generation.scripts import llama_smoke
+from local_models.capabilities.text_generation.scripts import (
+    answer_score,
+    llama_longctx,
+    llama_reasoning,
+    llama_smoke,
+)
 from local_models.core import catalog, host
 
 FAKE_SERVER = """
@@ -191,6 +196,7 @@ def test_ask_posts_a_chat_completion_with_the_thinking_flag_and_the_image():
         assert seen[0][0] == "/v1/chat/completions"
         assert body["model"] == "M-Q4" and body["messages"][0]["content"] == "hello"
         assert body["chat_template_kwargs"] == {"enable_thinking": True}
+        assert body["cache_prompt"] is False
         llama_smoke.ask(base, "M-Q4", "look", "QUJD", False)
         body = seen[1][1]
         content = body["messages"][0]["content"]
@@ -339,3 +345,23 @@ def test_when_every_case_errors_it_exits_nonzero_with_rows_kept(tmp_path, monkey
         "name": "vision",
         "skipped": f"{tmp_path / 'missing.png'} not found",
     }
+
+
+def test_sources_hash_each_named_script(tmp_path):
+    script = tmp_path / "one.py"
+    script.write_bytes(b"print(1)\n")
+    assert llama_smoke.sources(str(script)) == {"one.py": hashlib.sha256(b"print(1)\n").hexdigest()}
+
+
+def test_the_three_deeper_evaluations_are_declared_heavy():
+    declared = cli.evaluations_of("text-generation")
+    for name in ("llama-long-context", "llama-reasoning", "answer-score"):
+        assert declared[name].heavy
+
+
+def test_the_scripts_share_one_harness_and_one_rubric_module():
+    assert (
+        llama_reasoning.harness is llama_longctx.harness
+        and answer_score.harness is llama_longctx.harness
+    )
+    assert llama_reasoning.answer_rubric is answer_score.answer_rubric
