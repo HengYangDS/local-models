@@ -40,12 +40,15 @@ The catalog also lists capabilities whose status is `untested`: `streaming-speec
 (a model is installed, no measurement yet) and `computer-use`, which no consumer needs. It
 also lists those this host deliberately does without (code completion, translation, voice
 activity detection, source separation, sound effects, image editing, safety filtering,
-speculative drafting), each with its reason. They have no reference page: the reason in the
-catalog is the whole record. For `computer-use`, the 2026-10-12
-[Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first
-action of `fara-1-5-4b` and does not qualify it. The 2026-12-12
+speculative drafting, speech-to-speech, speech translation, image perception, video editing,
+3D generation, time-series forecasting, tabular prediction), each with its reason. They have
+no reference page: the reason in the catalog is the whole record. For `computer-use`, the
+2026-10-12 [Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records
+one first action of `fara-1-5-4b` and does not qualify it. The 2026-12-12
 [coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the
-candidates that were considered for each.
+candidates that were considered for each, and the 2026-12-18
+[local model survey at 96 GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md)
+lists the candidates at most 96 GB per scenario, including the new omitted ones.
 
 ## Reading the numbers
 

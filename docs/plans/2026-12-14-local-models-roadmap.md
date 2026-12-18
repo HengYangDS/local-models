@@ -58,6 +58,20 @@ Of the 15 governed projects, only four groups really need generative models: fil
 - The coverage table is reread whenever a model or a consumer changes; the 「公开资料」 ("public sources") entries are checked one by one.
 - The rules for tickets and evidence are unchanged (`AGENTS.md`).
 
+## Status (12-18): survey scope widened to 96 GB
+
+The survey now covers every scenario at most 96 GB of device memory, what runs smoothly on this
+host and what a single RTX 6000 Pro card can run, and maps what crosses from this Mac's MLX
+runtimes to CUDA: [Local model survey at 96 GB](../research/workstation/2026-12-18-local-model-survey-at-96gb.md).
+Seven surveyed scenarios with no consumer were added to the catalog as `omitted`: speech-to-speech,
+speech translation, image perception, video editing, 3D generation, time-series forecasting and
+tabular prediction. No chosen model changed; the larger candidates are challengers, not gaps.
+Under the rule above, the measurement order is the 32 to 64 GB text tier (`gpt-oss-120b`,
+`GLM-4.5-Air`), structured document output (`Qwen3-VL-32B` or `Qwen2.5-VL-72B`), audio
+understanding (`Qwen3-Omni-30B-A3B` or Voxtral), the Apache-licensed reranker
+(`Qwen3-Reranker-8B`), a licence-clean video model (Wan 2.2) when a consumer needs one, and
+Qwen-Image.
+
 ## Why not order by the capability list
 
 Most gaps in the capability list (music, video, web classification) are needed by no real project; ordering by gaps would spend the time on "being complete". Ordering by strength of dependence does first the places that have a consumer and the thinnest evidence.
