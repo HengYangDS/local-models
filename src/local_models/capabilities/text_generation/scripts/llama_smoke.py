@@ -11,6 +11,8 @@ summary JSON beside it, both named with the UTC start time. A watchdog stops the
 process group if swap in use reaches the host's 32 GiB stop line or the kernel's memory-pressure
 level reaches 2.
 
+`resolve` and `serving` are the one server lifecycle the other llama.cpp evaluations import.
+
 Surveyed 2026-12-18 (tool-survey "llama.cpp llama-server GGUF 文本模型冒烟测量脚本"): no
 installed skill or CLI covers it; `llama-server` serves the API but prints no per-case token
 counts or resident readings.
@@ -55,7 +57,12 @@ IMAGE = paths.LOOSE / "vision-test.png"
 # the two scripts' numbers come from the same requests.
 CASES = [
     ("zh-short", "用一句话解释什么是混合专家模型（MoE）。", False, False),
-    ("math", "3 的 7 次方是多少？请逐步计算，并说明 3 的 100 次方的个位数字。", True, False),
+    (
+        "math",
+        "3 的 7 次方是多少？请逐步计算，并说明 3 的 100 次方的个位数字。",
+        True,
+        False,
+    ),
     (
         "code",
         "用 Python 写一个函数 chunk(lst, n)，把列表按每 n 个切块，处理后置空 n<=0 与空列表的情况。",
@@ -133,22 +140,39 @@ def serves_model(base: str, main_file: Path) -> bool:
     return bool(path) and Path(path).resolve() == main_file.resolve()
 
 
-def ask(base: str, model_id: str, prompt: str, image: str | None, think: bool):
-    """One chat completion; returns the response JSON and the wall time in seconds."""
+def ask(
+    base: str,
+    model_id: str,
+    prompt: str,
+    image: str | None,
+    think: bool,
+    *,
+    max_tokens: int = 700,
+    temperature: float = 0.7,
+    top_p: float = 0.8,
+    template: dict | None = None,
+):
+    """One chat completion; returns the response JSON and the wall time in seconds.
+
+    `template` replaces the default `{"enable_thinking": think}` chat-template arguments.
+    """
     content = prompt
     if image:
         content = [
             {"type": "text", "text": prompt},
-            {"type": "image_url", "image_url": {"url": "data:image/png;base64," + image}},
+            {
+                "type": "image_url",
+                "image_url": {"url": "data:image/png;base64," + image},
+            },
         ]
     body = {
         "model": model_id,
         "messages": [{"role": "user", "content": content}],
-        "max_tokens": 700,
-        "temperature": 0.7,
-        "top_p": 0.8,
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+        "top_p": top_p,
         "stream": False,
-        "chat_template_kwargs": {"enable_thinking": think},
+        "chat_template_kwargs": {"enable_thinking": think} if template is None else template,
     }
     request = urllib.request.Request(
         base + "/v1/chat/completions",
@@ -230,34 +254,107 @@ def stop_signals():
             signal.signal(signum, handler)
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="llama-smoke", description="Smoke-test one llama.cpp GGUF package from the catalog."
-    )
-    parser.add_argument("model", help="catalog model name whose runtime is llama-cpp")
-    parser.add_argument("--port", type=int, default=0, help="port to serve on; default a free one")
-    parser.add_argument("--ctx", type=int, default=CTX, help="context size in tokens")
-    args = parser.parse_args(argv)
-
+def resolve(name: str) -> dict:
+    """The catalog model, runtime, package, main GGUF and projector of a llama-cpp model."""
     loaded = catalog.load()
-    if args.model not in loaded.models:
-        raise SystemExit(f"no model {args.model!r} in catalog/models.toml")
-    model = loaded.models[args.model]
+    if name not in loaded.models:
+        raise SystemExit(f"no model {name!r} in catalog/models.toml")
+    model = loaded.models[name]
     runtime = loaded.runtimes.get(model.runtime)
     if runtime is None or runtime.kind != "command":
-        raise SystemExit(f"{args.model}: runtime {model.runtime!r} is not a command runtime")
+        raise SystemExit(f"{name}: runtime {model.runtime!r} is not a command runtime")
     if not model.weights:
-        raise SystemExit(f"{args.model}: no weights package in catalog/models.toml")
+        raise SystemExit(f"{name}: no weights package in catalog/models.toml")
     package = Path(paths.models("text")) / model.weights
     if not package.is_dir():
         raise SystemExit(f"{package}: no package directory")
     main_file, mmproj = pick_files(package, model.id)
     if main_file is None:
         raise SystemExit(f"{package}: no GGUF file starting with {model.id!r}")
-    port = args.port or free_port()
+    return {
+        "model": model,
+        "runtime": runtime,
+        "package": package,
+        "main_file": main_file,
+        "mmproj": mmproj,
+    }
+
+
+@contextlib.contextmanager
+def serving(target: dict, ctx: int, port: int = 0, log_path: Path | None = None):
+    """Start llama-server on a resolved package; yield the run and stop its group on exit.
+
+    The yielded dict holds model, base, port, command, server_version, child, load_seconds (None
+    when the server never became ready), state (swap_peak_mib, kill_reason) and exit.
+    """
+    model = target["model"]
+    main_file = target["main_file"]
+    port = port or free_port()
     base = f"http://127.0.0.1:{port}"
-    binary = runtime.path()
-    command = server_command(binary, main_file, mmproj, port, args.ctx)
+    binary = target["runtime"].path()
+    command = server_command(binary, main_file, target["mmproj"], port, ctx)
+    state = {"swap_peak_mib": swap_used_mib() or 0.0, "kill_reason": ""}
+    run = {
+        "model": model,
+        "base": base,
+        "port": port,
+        "command": command,
+        "server_version": server_version(binary),
+        "child": None,
+        "load_seconds": None,
+        "state": state,
+        "exit": None,
+    }
+    stop = threading.Event()
+    watcher = None
+    with stop_signals():
+        fh = log_path.open("w") if log_path is not None else open(os.devnull, "w")
+        try:
+            try:
+                child = subprocess.Popen(
+                    command, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
+                )
+            except OSError as error:
+                raise SystemExit(f"{command[0]}: cannot start: {error}") from error
+            run["child"] = child
+            watcher = threading.Thread(target=watch, args=(child, stop, state), daemon=True)
+            watcher.start()
+            t0 = time.perf_counter()
+            while True:
+                if child.poll() is not None or state["kill_reason"]:
+                    break
+                if ready(base) and serves_model(base, main_file) and child.poll() is None:
+                    run["load_seconds"] = round(time.perf_counter() - t0, 1)
+                    break
+                if time.perf_counter() - t0 > LOAD_TIMEOUT:
+                    state["kill_reason"] = "load-timeout"
+                    break
+                time.sleep(1)
+            yield run
+        finally:
+            stop.set()
+            child = run["child"]
+            if child is not None:
+                run["exit"] = child.poll()
+                stop_group(child)
+            if watcher is not None:
+                watcher.join()
+            fh.close()
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="llama-smoke",
+        description="Smoke-test one llama.cpp GGUF package from the catalog.",
+    )
+    parser.add_argument("model", help="catalog model name whose runtime is llama-cpp")
+    parser.add_argument("--port", type=int, default=0, help="port to serve on; default a free one")
+    parser.add_argument("--ctx", type=int, default=CTX, help="context size in tokens")
+    args = parser.parse_args(argv)
+
+    target = resolve(args.model)
+    model = target["model"]
+    mmproj = target["mmproj"]
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     stem = f"llama-smoke-{args.model}-{stamp}"
@@ -266,13 +363,12 @@ def main(argv=None) -> int:
     report = OUT / f"{stem}.json"
     rows_path.write_text("")
 
-    state = {"swap_peak_mib": swap_used_mib() or 0.0, "kill_reason": ""}
     record = {
         "model": args.model,
         "revision": model.revision,
         "licence": model.licence,
-        "server_version": server_version(binary),
-        "command": command,
+        "server_version": "",
+        "command": [],
         "context": args.ctx,
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "load_seconds": None,
@@ -284,105 +380,83 @@ def main(argv=None) -> int:
         "image_sha256": None,
     }
     answered = 0
-    stop = threading.Event()
-    with stop_signals(), log.open("w") as fh:
-        child = None
-        watcher = None
-        try:
-            try:
-                child = subprocess.Popen(
-                    command, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
+    with serving(target, args.ctx, args.port, log) as run:
+        record["server_version"] = run["server_version"]
+        record["command"] = run["command"]
+        record["load_seconds"] = run["load_seconds"]
+        if run["load_seconds"] is not None:
+            print(
+                f"loaded {args.model} in {record['load_seconds']}s on {run['base']}",
+                flush=True,
+            )
+            image = None
+            if IMAGE.exists():
+                raw = IMAGE.read_bytes()
+                image = base64.b64encode(raw).decode()
+                record["image_sha256"] = hashlib.sha256(raw).hexdigest()
+            for name, prompt, think, needs_image in CASES:
+                if needs_image and (image is None or mmproj is None):
+                    why = "no mmproj" if mmproj is None else f"{IMAGE} not found"
+                    append_row(rows_path, {"name": name, "skipped": why})
+                    print(f"{name}: skipped, {why}", flush=True)
+                    continue
+                try:
+                    data, wall = ask(
+                        run["base"],
+                        model.id,
+                        prompt,
+                        image if needs_image else None,
+                        think,
+                    )
+                except Exception as error:
+                    append_row(rows_path, {"name": name, "error": str(error)})
+                    close_body(error)
+                    print(f"{name}: ERROR {error}", flush=True)
+                    if run["state"]["kill_reason"] or run["child"].poll() is not None:
+                        break
+                    continue
+                answered += 1
+                timings = data.get("timings") or {}
+                usage = data.get("usage") or {}
+                message = ((data.get("choices") or [{}])[0]).get("message") or {}
+                prompt_n = timings.get("prompt_n", usage.get("prompt_tokens"))
+                gen_n = timings.get("predicted_n", usage.get("completion_tokens"))
+                prompt_ps = timings.get("prompt_per_second")
+                gen_ps = timings.get("predicted_per_second")
+                rss = rss_bytes(run["child"].pid)
+                text = (message.get("content") or "").replace("\n", " ")
+                thinking = message.get("reasoning_content") or ""
+                append_row(
+                    rows_path,
+                    {
+                        "name": name,
+                        "think": think,
+                        "wall_seconds": round(wall, 1),
+                        "prompt_tokens": prompt_n,
+                        "generated_tokens": gen_n,
+                        "prompt_per_second": prompt_ps,
+                        "generated_per_second": gen_ps,
+                        "rss_bytes": rss,
+                        "reasoning_chars": len(thinking),
+                    },
                 )
-            except OSError as error:
-                raise SystemExit(f"{command[0]}: cannot start: {error}") from error
-            thread = threading.Thread(target=watch, args=(child, stop, state), daemon=True)
-            thread.start()
-            watcher = thread
-            t0 = time.perf_counter()
-            ok = False
-            while True:
-                if child.poll() is not None or state["kill_reason"]:
-                    break
-                if ready(base) and serves_model(base, main_file) and child.poll() is None:
-                    ok = True
-                    break
-                if time.perf_counter() - t0 > LOAD_TIMEOUT:
-                    state["kill_reason"] = "load-timeout"
-                    break
-                time.sleep(1)
-            if ok:
-                record["load_seconds"] = round(time.perf_counter() - t0, 1)
-                print(f"loaded {args.model} in {record['load_seconds']}s on {base}", flush=True)
-                image = None
-                if IMAGE.exists():
-                    raw = IMAGE.read_bytes()
-                    image = base64.b64encode(raw).decode()
-                    record["image_sha256"] = hashlib.sha256(raw).hexdigest()
-                for name, prompt, think, needs_image in CASES:
-                    if needs_image and (image is None or mmproj is None):
-                        why = "no mmproj" if mmproj is None else f"{IMAGE} not found"
-                        append_row(rows_path, {"name": name, "skipped": why})
-                        print(f"{name}: skipped, {why}", flush=True)
-                        continue
-                    try:
-                        data, wall = ask(
-                            base, model.id, prompt, image if needs_image else None, think
-                        )
-                    except Exception as error:
-                        append_row(rows_path, {"name": name, "error": str(error)})
-                        close_body(error)
-                        print(f"{name}: ERROR {error}", flush=True)
-                        if state["kill_reason"] or child.poll() is not None:
-                            break
-                        continue
-                    answered += 1
-                    timings = data.get("timings") or {}
-                    usage = data.get("usage") or {}
-                    message = ((data.get("choices") or [{}])[0]).get("message") or {}
-                    prompt_n = timings.get("prompt_n", usage.get("prompt_tokens"))
-                    gen_n = timings.get("predicted_n", usage.get("completion_tokens"))
-                    prompt_ps = timings.get("prompt_per_second")
-                    gen_ps = timings.get("predicted_per_second")
-                    rss = rss_bytes(child.pid)
-                    text = (message.get("content") or "").replace("\n", " ")
-                    thinking = message.get("reasoning_content") or ""
-                    append_row(
-                        rows_path,
-                        {
-                            "name": name,
-                            "think": think,
-                            "wall_seconds": round(wall, 1),
-                            "prompt_tokens": prompt_n,
-                            "generated_tokens": gen_n,
-                            "prompt_per_second": prompt_ps,
-                            "generated_per_second": gen_ps,
-                            "rss_bytes": rss,
-                            "reasoning_chars": len(thinking),
-                        },
-                    )
-                    memory = f" rss={rss / 2**30:.1f}GiB" if rss is not None else ""
-                    print(
-                        f"{name}: prompt={prompt_n}tok {rate(prompt_ps)}tok/s gen={gen_n}tok "
-                        f"{rate(gen_ps)}tok/s wall={wall:.1f}s{memory}",
-                        flush=True,
-                    )
-                    print("   >>", text[:200], flush=True)
-                    if thinking:
-                        print(f"   [thinking {len(thinking)} chars]", flush=True)
-        finally:
-            stop.set()
-            if child is not None:
-                record["exit"] = child.poll()
-                stop_group(child)
-            if watcher is not None:
-                watcher.join()
+                memory = f" rss={rss / 2**30:.1f}GiB" if rss is not None else ""
+                print(
+                    f"{name}: prompt={prompt_n}tok {rate(prompt_ps)}tok/s gen={gen_n}tok "
+                    f"{rate(gen_ps)}tok/s wall={wall:.1f}s{memory}",
+                    flush=True,
+                )
+                print("   >>", text[:200], flush=True)
+                if thinking:
+                    print(f"   [thinking {len(thinking)} chars]", flush=True)
+    record["swap_peak_mib"] = round(run["state"]["swap_peak_mib"], 1)
+    record["kill_reason"] = run["state"]["kill_reason"]
+    record["exit"] = run["exit"]
 
     rows = [json.loads(line) for line in rows_path.read_text().splitlines() if line.strip()]
     rss_values = [row["rss_bytes"] for row in rows if row.get("rss_bytes") is not None]
     record["cases"] = rows
     record["peak_rss_bytes"] = max(rss_values) if rss_values else None
-    record["swap_peak_mib"] = round(state["swap_peak_mib"], 1)
-    record["kill_reason"] = state["kill_reason"]
     report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     peak = record["peak_rss_bytes"]
     peak_text = f"{peak / 2**30:.1f}GiB" if peak is not None else "?"
