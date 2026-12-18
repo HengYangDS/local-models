@@ -48,7 +48,8 @@ one first action of `fara-1-5-4b` and does not qualify it. The 2026-12-12
 [coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the
 candidates that were considered for each, and the 2026-12-18
 [local model survey at 96 GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md)
-lists the candidates at most 96 GB per scenario, including the new omitted ones.
+lists the 2026 candidates up to 96 GB for every one of the 33 catalog capabilities, including the
+omitted ones, and the two tier packages on disk.
 
 ## Reading the numbers
 
