@@ -1,0 +1,5 @@
+runtime/models/text/nemotron-3.5-super-vl-120b-a12b-q4-0/.gitattributes	2406	ae783b708416e8b7148e683e1551dcd778e290ee0ac7176ace7a5c8961197727
+runtime/models/text/nemotron-3.5-super-vl-120b-a12b-q4-0/.src_sha	146	55b76b67427fb16b589ce06c5d6d5f7d13bff7a6550f360c00e0f97a0a071eda
+runtime/models/text/nemotron-3.5-super-vl-120b-a12b-q4-0/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q4_0.gguf	72101548000	fe82c76e29a4af50ea8ebe577c6736fddeac9ec403eed303b688bccc4e372c4b
+runtime/models/text/nemotron-3.5-super-vl-120b-a12b-q4-0/README.md	693	576b22ce019bd4888b93f093b0b206056df24dc2f5f852979b322e966e6f9ca0
+runtime/models/text/nemotron-3.5-super-vl-120b-a12b-q4-0/mmproj-NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16.gguf	1733696768	1ce431097d6579f17097ec92282ef8007838ec24dfda60c27a5bd34bb5642c43

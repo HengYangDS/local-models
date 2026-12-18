@@ -65,12 +65,19 @@ host and what a single RTX 6000 Pro card can run, and maps what crosses from thi
 runtimes to CUDA: [Local model survey at 96 GB](../research/workstation/2026-12-18-local-model-survey-at-96gb.md).
 Seven surveyed scenarios with no consumer were added to the catalog as `omitted`: speech-to-speech,
 speech translation, image perception, video editing, 3D generation, time-series forecasting and
-tabular prediction. No chosen model changed; the larger candidates are challengers, not gaps.
-Under the rule above, the measurement order is the 32 to 64 GB text tier (`gpt-oss-120b`,
-`GLM-4.5-Air`), structured document output (`Qwen3-VL-32B` or `Qwen2.5-VL-72B`), audio
-understanding (`Qwen3-Omni-30B-A3B` or Voxtral), the Apache-licensed reranker
-(`Qwen3-Reranker-8B`), a licence-clean video model (Wan 2.2) when a consumer needs one, and
-Qwen-Image.
+tabular prediction. The survey page was then rewritten from a sweep of Hugging Face for 2026
+releases (95 organisations, 317 search terms); the 2026 generation supersedes the 2025
+candidates in every family, and the two 2025 packages first downloaded for the tiers
+(`gpt-oss-120b`, `GLM-4.5-Air`) were retired to the Trash under the supersession rule. One 2026
+package per tier is on disk and registered with a pinned revision and weight records:
+`qwen4-35b-a3b-q8` (32 to 64 GB, Apache-2.0) and `nemotron-3.5-super-vl-120b-a12b-q4-0`
+(64 to 96 GB, OpenMDW-1.1). No chosen model changed; the larger candidates are challengers,
+not gaps. Under the rule above, the measurement order is the two tier packages (`qwen4-35b-a3b-q8`,
+`nemotron-3.5-super-vl-120b-a12b-q4-0`, once the host memory rule allows a GPU run), structured
+document output (`Qwen3-VL-32B` or `Qwen3-VL-30B-A3B`), audio understanding
+(`Qwen3-Omni-30B-A3B` or `Voxtral-Mini-4B-Realtime-2602`), the Apache-licensed reranker
+(`Qwen3-VL-Reranker-8B`), a licence-clean video model (Wan2.2-Animate-2-14B) when a consumer
+needs one, and Qwen-Image-2.1.
 
 ## Why not order by the capability list
 

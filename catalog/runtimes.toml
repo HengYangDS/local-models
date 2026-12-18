@@ -87,6 +87,11 @@ version = "0.24.0"
 package = "mflux"
 module = "mflux"
 
+[llama-cpp]
+# llama.cpp's server binary from Homebrew; models are GGUF files named by `id` under build/.
+kind = "command"
+location = "/opt/homebrew/bin/llama-server"
+
 [pypinyin]
 # The lyric rating of music generation compares in pinyin; pypinyin 0.55.0 through uvx, as above.
 kind = "interpreter"

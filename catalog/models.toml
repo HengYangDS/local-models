@@ -1,6 +1,7 @@
-# Every model this repository measured or depends on. `id` is the name the runtime and the consumers
-# use; `source` is where it comes from (`ollama:` for Ollama's library, `hf:` for Hugging Face);
-# `weights` names a per-file record under catalog/weights/ when this repository downloaded the files.
+# Every model this repository measured, depends on, or holds weights to measure. `id` is the name
+# the runtime and the consumers use; `source` is where it comes from (`ollama:` for Ollama's
+# library, `hf:` for Hugging Face); `weights` names a per-file record under catalog/weights/ when
+# this repository downloaded the files.
 
 [qwen4-35b-a3b]
 id = "qwen4:35b-a3b-q4_K_M"
@@ -193,3 +194,21 @@ runtime = "mlx-vlm"
 source = "hf:microsoft/Fara1.5-4B"
 revision = "776a33ae5b2ad503796a97ae20fdc66f61d2feea"
 licence = "MIT"
+
+[qwen4-35b-a3b-q8]
+# 32 to 64 GB tier package; the text generation model at Q8_0 plus its vision projector.
+id = "Qwen4-35B-A3B-Q8_0"
+runtime = "llama-cpp"
+source = "hf:ggml-org/Qwen4-35B-A3B-GGUF"
+revision = "3491e7cd686ae33d406931faf76db98fc6cb9c06"
+weights = "qwen4-35b-a3b-q8"
+licence = "Apache-2.0"
+
+["nemotron-3.5-super-vl-120b-a12b-q4-0"]
+# 64 to 96 GB tier package: 124.5B total, 12B active, vision-language.
+id = "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q4_0"
+runtime = "llama-cpp"
+source = "hf:ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF"
+revision = "03fd362d2386de0887ed9755f9ea61c8e2b41e81"
+weights = "nemotron-3.5-super-vl-120b-a12b-q4-0"
+licence = "OpenMDW-1.1"
