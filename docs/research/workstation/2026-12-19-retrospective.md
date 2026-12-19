@@ -142,10 +142,10 @@ this host has no such card.
    rest stayed staged. A reviewer found it; `d0ab4a3` holds it all. After a blocked commit I now
    read `git show --stat` of the retry before reporting it. The admission slip recurred within
    the hour: at about 13:40 I wrote this page and its Change into the new lane before the lane's
-   first `ethos lane prewrite` (it passed when run). A rule that depends on remembering failed
-   twice in one day, so the correction belongs in a tool: a commit hook that refuses paths with no
-   passing admission. That hook is ETHOS's, outside this repository; it is recorded here and not
-   built.
+   first `ethos lane prewrite` (it passed when run). What lands is still guarded: ETHOS's
+   pre-commit hook evaluates `lane.prewrite` for the staged paths and blocked one of my commits
+   at about 13:40 for a missing actor, so no unadmitted path can be committed. What is unguarded
+   is the edit before the commit, which only the rule covers; no correction beyond following it.
 5. **A review worktree blocks a lane.** A reviewer started with `isolation: "worktree"` gets
    its worktree under `.claude/worktrees/` in the main checkout. ETHOS then refuses
    `lane start` (`lane_start_requires_clean_accepted_root`) until the review ends. This page was
