@@ -125,6 +125,7 @@ def fake_environment(tmp_path, monkeypatch):
         monkeypatch.setattr(harness, "IMAGE", tmp_path / "missing.png")
         monkeypatch.setattr(harness, "swap_used_mib", lambda: 100.0)
         monkeypatch.setattr(harness, "pressure_level", lambda: 1)
+        monkeypatch.setattr(harness, "available_mib", lambda: 10.0 * 2**20)
         monkeypatch.setenv("FAKE_MODE", mode)
         monkeypatch.setenv("FAKE_TEMPLATE", "{%- set effort = reasoning_effort or 'high' -%}")
         # As Qwen4's template does, it reads both switches.

@@ -33,10 +33,25 @@ def test_pressure_level_reads_sysctl(monkeypatch):
     assert host.pressure_level() == 1
 
 
+VM_STAT = """Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                  3400971.
+Pages active:                                1461763.
+Pages purgeable:                               90125.
+File-backed pages:                            654730.
+Anonymous pages:                             2371800.
+"""
+
+
+def test_available_memory_is_free_file_backed_and_purgeable_pages(monkeypatch):
+    answers(monkeypatch, {"/usr/bin/vm_stat": VM_STAT})
+    assert host.available_mib() == (3400971 + 654730 + 90125) * 16384 / 2**20
+
+
 def test_unreadable_readings_are_none(monkeypatch):
-    answers(monkeypatch, {SWAP: "garbage", PRESSURE: "x\n"})
+    answers(monkeypatch, {SWAP: "garbage", PRESSURE: "x\n", "/usr/bin/vm_stat": "Pages free: 1."})
     assert host.swap_used_mib() is None
     assert host.pressure_level() is None
+    assert host.available_mib() is None
 
 
 def test_stop_group_of_an_exited_unreaped_leader_reads_as_gone():

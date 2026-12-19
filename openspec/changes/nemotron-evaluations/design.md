@@ -12,7 +12,9 @@ small beside its 67.1 GiB GGUF and 1.6 GiB vision projector.
 ## Goals / Non-Goals
 
 **Goals:** a long-context prompt holds `--ctx` tokens of the model it is sent to; the reasoning
-evaluation measures the thinking switch each template has, and refuses what it cannot measure.
+evaluation measures the thinking switch each template has, and refuses what it cannot measure; a
+llama.cpp load starts only when it fits beside what the host already holds, as the owner set for
+this host (other work runs on it, so a GPU task does not take all of its memory).
 
 **Non-Goals:** rerunning the Qwen4 long-context run under the new sizing; its record keeps its
 114,400-token figure and says what it rests on.
@@ -38,6 +40,16 @@ evaluation measures the thinking switch each template has, and refuses what it c
   earlier switch was passed over. Adding a switch is one entry. Requested levels are parsed
   before the server starts, so an empty `--efforts` costs no load, and checked against the switch
   once it is chosen.
+- **A load that does not fit is not started.** `llama_smoke.serving` compares the package's
+  GGUF files plus `LOAD_MARGIN_MIB` (8 GiB) with `host.available_mib()`: free, file-backed and
+  purgeable pages from `vm_stat`, the memory a load can take without the kernel compressing or
+  swapping another process. A refused run yields no child and a `kill_reason` that names both
+  figures, so every llama.cpp evaluation reports it as "server not ready". The pressure
+  watchdog stays for what grows during a run; it samples every five seconds, and the 12:19 run
+  shows a load of this size outruns it. Surveyed first: `tool-survey` found no skill or CLI for
+  it; `llama-server --fit` fits unset arguments to the device's working set, which on unified
+  memory does not count other processes, and the harness sets `-c` and `-ngl` itself. At 13:10
+  the reading was 62,088 MiB: Qwen4 Q8 (46.2 GiB of files) fits, Nemotron (68.7 GiB) does not.
 - **One POST helper.** `llama_smoke.post` sends a JSON body and returns the response object;
   `ask`, the `/tokenize` count and `/apply-template` use it.
 
@@ -46,6 +58,9 @@ evaluation measures the thinking switch each template has, and refuses what it c
 - A later Qwen4 long-context run fills 131,072 tokens, about 15 % more than the run of
   2026-12-19, so the two are not the same measurement; the record of that run says it filled
   about 114,400 tokens.
+- The margin is one figure for every model; a model whose key-value cache at its window exceeds
+  it would need its cache counted. File-backed pages include some in active use, so the reading
+  can overstate what a load gets; the watchdog still stops a run that pushes pressure to 2.
 - A switch is judged by the prompt rendered for one user message. A template that reads a switch
   only for another shape of conversation (a system message, tools) would have it passed over;
   `passed_over` in the record names it.
