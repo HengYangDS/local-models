@@ -57,6 +57,6 @@ Downloads pin a revision. After downloading or replacing a package, update its r
 - Run `mise run check` before committing: lock, formatting, lint, the suite with coverage,
   OpenSpec and Prettier on all Markdown. After adding a table column, let Prettier realign it.
 - Read a third-party tool's own source or configuration once before writing a conclusion about
-  how it behaves.
+  how it behaves, or a request or an input that depends on how it behaves.
 - A command written into this file is first run here once along a path with no side effects
   (a refusal, `--help`, a dry run).
