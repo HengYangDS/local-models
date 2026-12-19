@@ -13,5 +13,5 @@
 ## 2. Checks
 
 - [ ] 2.1 Run `mise run check` on the change; done when it exits 0.
-- [ ] 2.2 Have the change reviewed by a reviewer that has not seen it; done when each finding
+- [x] 2.2 Have the change reviewed by a reviewer that has not seen it; done when each finding
       is answered in code or in the design.
