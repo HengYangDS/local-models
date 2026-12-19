@@ -91,13 +91,18 @@ def pick_files(package: Path, model_id: str) -> tuple[Path | None, Path | None]:
     return main, mmproj
 
 
-def headroom_reason(package: Path) -> str:
-    """Why the package's GGUF files would not fit in memory now; "" when they fit.
+def headroom_reason(target: dict) -> str:
+    """Why the files the server loads would not fit in memory now; "" when they fit.
 
-    The pressure watchdog samples every five seconds, and a load of tens of gigabytes can page
-    other processes out between two samples, so a load that does not fit is not started.
+    They are the main GGUF's shards (the files named for the model id) and the projector, not
+    every GGUF in the package directory. The pressure watchdog samples every five seconds, and a
+    load of tens of gigabytes can page other processes out between two samples, so a load that
+    does not fit is not started.
     """
-    needed = sum(gguf.stat().st_size for gguf in package.glob("*.gguf")) / 2**20 + LOAD_MARGIN_MIB
+    model_id = target["model"].id
+    files = [gguf for gguf in target["package"].glob("*.gguf") if gguf.name.startswith(model_id)]
+    files += [target["mmproj"]] if target["mmproj"] is not None else []
+    needed = sum(gguf.stat().st_size for gguf in files) / 2**20 + LOAD_MARGIN_MIB
     free = available_mib()
     if free is None:
         return "memory-unreadable"
@@ -137,6 +142,20 @@ def close_body(error: BaseException) -> None:
     """An HTTPError keeps its response body open until closed; close it before dropping it."""
     if isinstance(error, urllib.error.HTTPError):
         error.close()
+
+
+def error_text(error: BaseException) -> str:
+    """The error, with an HTTP error's response body (the server's own message); closes it."""
+    text = str(error)
+    if isinstance(error, urllib.error.HTTPError):
+        try:
+            body = error.read().decode(errors="replace").strip()
+        except Exception:  # the body cannot be read; the status line is still the error
+            body = ""
+        if body:
+            text += f": {body}"
+    close_body(error)
+    return text
 
 
 def ready(base: str) -> bool:
@@ -366,7 +385,7 @@ def serving(target: dict, ctx: int, port: int = 0, log_path: Path | None = None)
         "state": state,
         "exit": None,
     }
-    state["kill_reason"] = headroom_reason(target["package"])
+    state["kill_reason"] = headroom_reason(target)
     if state["kill_reason"]:
         yield run
         return

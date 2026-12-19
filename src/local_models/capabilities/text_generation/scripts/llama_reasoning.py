@@ -61,6 +61,8 @@ def switch(base: str) -> tuple[str | None, dict, dict]:
     """The first switch whose levels the server renders as distinct prompts, with those prompts.
 
     Also returns why each switch before it was passed over; the name is None when none qualifies.
+    A switch whose level the server refuses to render ends the search: the template reads it, so
+    falling through to a poorer switch would measure less than the template offers.
     """
     passed = {}
     for name, (levels, _arguments) in SWITCHES.items():
@@ -78,9 +80,8 @@ def switch(base: str) -> tuple[str | None, dict, dict]:
                 for level in levels
             }
         except Exception as error:  # the template refuses a level, or the server cannot render
-            harness.close_body(error)
-            passed[name] = f"/apply-template: {error}"
-            continue
+            passed[name] = f"/apply-template: {harness.error_text(error)}"
+            return None, {}, passed
         if len(set(prompts.values())) == len(prompts):
             return name, prompts, passed
         passed[name] = "two levels render the same prompt"
@@ -110,6 +111,10 @@ def main(argv=None) -> int:
     parser.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="generation cap")
     args = parser.parse_args(argv)
     requested = efforts(args.efforts) if args.efforts is not None else None
+    known = {level for levels, _arguments in SWITCHES.values() for level in levels}
+    unknown = [level for level in requested or [] if level not in known]
+    if unknown:
+        raise SystemExit(f"--efforts: {', '.join(unknown)} is a level of no thinking switch")
 
     target = harness.resolve(args.model)
     model = target["model"]

@@ -16,9 +16,11 @@ def test_efforts_parses_a_comma_list_and_refuses_an_empty_one():
     assert llama_reasoning.efforts("high, low ,off") == ["high", "low", "off"]
     with pytest.raises(SystemExit, match="no level given"):
         llama_reasoning.efforts(" , ")
-    # An empty --efforts is refused before any model is resolved or loaded.
+    # An empty --efforts, or a level no switch has, is refused before any model is loaded.
     with pytest.raises(SystemExit, match="no level given"):
         llama_reasoning.main(["m", "--efforts", ""])
+    with pytest.raises(SystemExit, match="foo is a level of no thinking switch"):
+        llama_reasoning.main(["m", "--efforts", "high,foo"])
 
 
 def test_reasoning_asks_the_math_question_at_each_level_and_scores_it(
@@ -98,6 +100,21 @@ def test_reasoning_refuses_a_template_that_only_mentions_a_switch(
     record = one_report(out, "llama-reasoning-m")
     same = "two levels render the same prompt"
     assert record["passed_over"] == dict.fromkeys(llama_reasoning.SWITCHES, same)
+    assert record["switch"] is None and record["cases"] == []
+
+
+def test_reasoning_refuses_a_template_that_refuses_one_of_its_levels(
+    tmp_path, monkeypatch, fake_environment, one_report
+):
+    # The template reads reasoning_effort but will not render xhigh: measuring only on and off
+    # would report less than the template offers, so the run is refused.
+    out = fake_environment(mode="refuse-xhigh")
+    with pytest.raises(SystemExit, match="no thinking switch"):
+        llama_reasoning.main(["m"])
+    record = one_report(out, "llama-reasoning-m")
+    body = '{"error": {"message": "xhigh is not a level"}}'
+    refused = f"/apply-template: HTTP Error 400: Bad Request: {body}"
+    assert record["passed_over"] == {"reasoning_effort": refused}
     assert record["switch"] is None and record["cases"] == []
 
 

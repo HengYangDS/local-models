@@ -1,8 +1,9 @@
 """The host's memory readings and process-group stop as the heavy measurement scripts read them.
 
-The host's entry lines for heavy work: swap in use below 32 GiB and the kernel's memory-pressure
-level normal (1). A heavy script stops the process group it started when either line is crossed,
-and reads the memory available to a new load before it starts one.
+The readings for entry to heavy work are the host's rule 9, which this repository does not copy.
+During a run a heavy script stops the process group it started at this repository's stop lines,
+32 GiB of swap in use or the kernel's memory-pressure level 2, and it reads the memory available
+to a new load before it starts one.
 Measurement scripts import this module in their runtimes' own interpreters, so it stays standard
 library only and parseable by Python 3.11.
 """
@@ -13,7 +14,7 @@ import signal
 import subprocess
 import time
 
-SWAP_STOP_MIB = 32 * 1024  # the host's entry limit for heavy work
+SWAP_STOP_MIB = 32 * 1024  # the swap stop line during a run
 
 
 def swap_used_mib() -> float | None:
@@ -24,10 +25,12 @@ def swap_used_mib() -> float | None:
 
 
 def available_mib() -> float | None:
-    """Memory a new load can take without paging other processes out, from vm_stat.
+    """An upper estimate of the memory a new load can take without paging others out, from vm_stat.
 
     Free, file-backed (the page cache, which the kernel drops rather than writes to swap) and
-    purgeable pages; None when vm_stat cannot be read.
+    purgeable pages; None when vm_stat cannot be read. It can overstate: file-backed pages
+    include running processes' active files, and the kernel may compress anonymous pages before
+    it drops file pages.
     """
     text = os.popen("/usr/bin/vm_stat").read()
     size = re.search(r"page size of (\d+) bytes", text)
@@ -53,8 +56,8 @@ def pressure_level() -> int | None:
 def memory_stop_reason(used: float | None, level: int | None) -> str:
     """Why a heavy script stops now, from one swap and pressure reading; "" when both hold.
 
-    32 GiB is the entry limit for new work; pressure 2 means the system is already compressing
-    and reclaiming, which is just as unsafe midway through a run.
+    32 GiB of swap is the stop line during a run; pressure 2 means the system is already
+    compressing and reclaiming, which is just as unsafe midway through a run.
     """
     if used is None:
         return "swap-unreadable"
