@@ -1,11 +1,11 @@
 ## 1. Record
 
-- [ ] 1.1 Write `docs/research/workstation/2026-12-20-retrospective.md` and list it in
+- [x] 1.1 Write `docs/research/workstation/2026-12-20-retrospective.md` and list it in
       `docs/research/workstation/README.md`; done when each reported state names its evidence
       and its time.
 
 ## 2. Checks
 
-- [ ] 2.1 Have the page read against its evidence by a reader who has not seen it; done when
+- [x] 2.1 Have the page read against its evidence by a reader who has not seen it; done when
       each finding is answered on the page.
-- [ ] 2.2 Run `mise run check` on the change; done when it exits 0.
+- [x] 2.2 Run `mise run check` on the change; done when it exits 0.
