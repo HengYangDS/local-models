@@ -56,6 +56,9 @@ class Handler(BaseHTTPRequestHandler):
             # The prompt shows the arguments the template is declared to read, and no others.
             reads = [name for name in os.environ.get("FAKE_READS", "").split(",") if name]
             kwargs = body.get("chat_template_kwargs", {})
+            if mode == "refuse-xhigh" and kwargs.get("reasoning_effort") == "xhigh":
+                self.reply(400, {"error": {"message": "xhigh is not a level"}})
+                return
             seen = {name: kwargs[name] for name in reads if name in kwargs}
             prompt = body["messages"][-1]["content"] + json.dumps(seen, sort_keys=True)
             self.reply(200, {"prompt": prompt})

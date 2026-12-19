@@ -8,7 +8,7 @@ a fixed 1.45 characters a token, a ratio that does not hold for either tokenizer
 `llama-tokenize` counts one 23,806-character prompt as 14,317 Qwen4 tokens (1.66 a token) and
 23,284 Nemotron tokens (1.02 a token), so the Qwen4 run of 2026-12-19 filled about 114,400
 tokens, not 131,072, and a Nemotron run would hold a different number of tokens again. And a
-load of its 68.7 GiB of GGUF files can page the host's other processes out before the pressure
+load of its 68.8 GiB of GGUF files can page the host's other processes out before the pressure
 watchdog stops it: the scored run of 2026-12-19 12:19 took swap from 4.8 GB to 18.5 GB.
 
 ## What Changes
@@ -20,8 +20,8 @@ watchdog stops it: the scored run of 2026-12-19 12:19 took swap from 4.8 GB to 1
   `reasoning_effort` as before; `on`, `medium` and `off` for Nemotron's `medium_effort` with
   `enable_thinking`; `on` and `off` for `enable_thinking` alone. It refuses a template with no
   such switch, and a level that the switch lacks.
-- The llama.cpp harness does not start a package whose GGUF files and a margin do not fit in the
-  memory the host has available, read from `vm_stat`; the run records why.
+- The llama.cpp harness does not start a package whose loaded files and a margin do not fit in
+  the memory the host has available, read from `vm_stat`; the run records why.
 
 ## Capabilities
 

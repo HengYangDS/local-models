@@ -315,18 +315,27 @@ def test_the_watchdog_stops_the_server_at_the_memory_stop_line(
 
 def test_a_package_that_does_not_fit_in_free_memory_is_not_started(tmp_path, monkeypatch):
     out = fake_environment(tmp_path, monkeypatch)
-    package_mib = 36 / 2**20  # the two fake GGUF files, 16 and 20 bytes
+    package = tmp_path / "models" / "pkg"
+    # Another quantisation in the package directory is not loaded, so it is not counted.
+    (package / "Other-Q8.gguf").write_bytes(b"x" * 2**20)
+    loaded_mib = 36 / 2**20  # the two files the server loads, 16 and 20 bytes
     monkeypatch.setattr(llama_smoke, "available_mib", lambda: 8191.0)
     with pytest.raises(SystemExit, match="server not ready: headroom: needs 8,192 MiB, 8,191"):
         llama_smoke.main(["m"])
     record = one_report(out)
     assert record["cases"] == [] and record["exit"] is None
     assert not (tmp_path / "server.pid").exists()
-    # At the margin exactly, the package fits.
-    monkeypatch.setattr(llama_smoke, "available_mib", lambda: 8192.0 + package_mib)
-    assert llama_smoke.headroom_reason(tmp_path / "models" / "pkg") == ""
-    monkeypatch.setattr(llama_smoke, "available_mib", lambda: None)
-    assert llama_smoke.headroom_reason(tmp_path / "models" / "pkg") == "memory-unreadable"
+    target = llama_smoke.resolve("m")
+    readings = {
+        8192.0 + loaded_mib: "",  # the margin and the loaded files exactly
+        8192.0 + loaded_mib / 2: "headroom: needs 8,192 MiB, 8,192 MiB available",
+        None: "memory-unreadable",
+    }
+    reasons = {}
+    for reading in readings:
+        monkeypatch.setattr(llama_smoke, "available_mib", lambda reading=reading: reading)
+        reasons[reading] = llama_smoke.headroom_reason(target)
+    assert reasons == readings
 
 
 def test_a_server_never_ready_is_stopped_at_the_load_timeout(tmp_path, monkeypatch):
