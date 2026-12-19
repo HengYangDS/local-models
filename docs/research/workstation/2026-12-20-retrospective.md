@@ -10,8 +10,10 @@ relations: {}
 This is the daily retrospective written on 2026-12-20. It covers the period since the
 [retrospective of 2026-12-19](2026-12-19-retrospective.md), written in commits `f57a244` and
 `37eb9ee` at 13:39 and 13:41 on 12-19, up to about 04:50 on 12-20. Times are local (UTC+8)
-unless a quoted record says otherwise; commit times are those of `git log` on `dev` unless a
-lane is named.
+unless a quoted record says otherwise; commit times are author dates from `git log` on `dev`
+except where a committer date is given. The commits `f57a244`, `37eb9ee`, `cd3545b` and
+`594289d` were rebased onto the new `candidate/dev` at 16:53 on 12-19, so their committer dates
+are 16:53 and their author dates are the ones shown.
 
 ## Goal and result
 
@@ -36,7 +38,9 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
   of 32 GiB and 80 % of the swap total, which is 0 when the total is 0, so it refused every
   ticket. I reported it to the keeper, who owns the helper; commit `e97fd71` (15:17) in the
   notes repository, "rule 9: a swap total of zero passes the swap clause", changed
-  `libexec/queue-ticket.py` and its test. The same check exits 0 now (read at 04:36 on 12-20).
+  `libexec/queue-ticket.py` and `libexec/test_queue_ticket.py`, `rules/AGENTS.md` (the swap
+  clause now says a swap total of zero passes), and `hindsight-ext/hindsight-night.py` with its
+  test. The same check exits 0 now (read at 04:36 on 12-20).
   The swap total of 0 followed a host boot: uptime read 3:02 at 18:01 on 12-19; I did not read
   what cleared the swap.
 - **12-19 15:30 and 15:34, the two measured checks.** Host rule 3 asks for the first run of a
@@ -50,7 +54,10 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
   - `mise run check` in the `daily-retrospectives` lane started at 15:34:18 (load 15.52):
     exit 0; 42.27 s real over a 45.3 s wall, 0.24 cores; peak `ps` sample 95.9 %.
   - Logs: `build/runtime/work/light/check-nemotron.{log,time}` and
-    `check-retro.{log,time}`.
+    `check-retro.{log,time}` hold the test results and the `/usr/bin/time -l` readings; the
+    gate reading, wall time and `ps` samples are in `measure-light-check-nemotron.out` and
+    `measure-light-check-retro.out` in the same directory, the output of
+    `build/runtime/work/scripts/measure-light.py`.
 - **12-19 15:38 to 17:43, proofs and landings.** Logs and results under
   `build/runtime/work/proof-20261219/`.
   - `nemotron-evaluations`: the first full proof ran at `3856cdf` (queued 15:38:51, admitted
@@ -77,14 +84,22 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
 - **12-19 17:48 to 12-20 04:36, waiting for headroom.** The guard in `llama_smoke.py` refuses
   a package whose files plus 8 GiB exceed the available memory (`vm_stat` free, file-backed and
   purgeable pages). For Nemotron that is 70,414.8 MiB of weights plus 8,192 MiB, 78,607 MiB.
-  - Readings: 51,583 and 38,648 (17:48), 40,009 (17:50), 50,493 (18:04), 32,225 (20:33),
-    35,076 (00:34), 30,665 (04:35), 31,502 (04:36).
-  - The desktop app restarted at 19:14; the background waiter was killed with no result. I read
-    its output file, the queue snapshot (three tickets, none of this session), the running
-    processes (none of this session) and the `dev` and lane states, then started the waiter
-    again at 19:15. It timed out at 00:34:31; the waiter started at 00:34 timed out at 04:35:52.
-  - At 04:36: swap total 1,024 MiB, used 0.25 MiB, pressure level 1, load average 13.33, AC
-    power; `--memory-check` exit 0.
+  - Readings from 17:48 to 20:33 on 12-19 were taken by this session and are in its record,
+    not in a saved file: 51,583 and 38,648 (17:48), 40,009 (17:50), 50,493 (18:04), 32,225
+    (20:33). The later readings are in `build/runtime/work/headroom/`: 35,076 at the timeout
+    of `waiter-2-timeout.out` (00:34:31), 30,665 at the timeout of `waiter-3-timeout.out`
+    (04:35:52); 31,502 at 04:36 was read by this session.
+  - The waiter is a loop of 480 iterations, each one available-memory reading and one
+    `--memory-check`, then a 30 s sleep. The desktop app restarted at 19:14; the waiter was
+    killed with no result (`waiter-1-killed.out` holds `[killed]`). I read its output file, the
+    queue snapshot (three tickets, none of this session), the running processes (none of this
+    session) and the `dev` and lane states, then started the waiter again at about 19:15; that
+    start time is from this session's record, not from a file. It timed out at 00:34:31; the
+    waiter started at 00:34 timed out at 04:35:52. The second waiter's span of about 4 h 2 min
+    matches 480 iterations with their overhead; the first span, about 5 h 19 min, is longer
+    than the loop alone, and I kept no record that accounts for the difference.
+  - At 04:36, read by this session: swap total 1,024 MiB, used 0.25 MiB, pressure level 1,
+    load average 13.33, AC power; `--memory-check` exit 0.
 
 ## The earlier pages' risks, read again
 
@@ -92,7 +107,13 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
   12-20 reports two differences: `runtimes.ollama: declared 0.40.22, found 0.40.24`, and the
   callers' `keep_alive` values `hindsight='15m'`, `'5m'` three times and `'60s'` against
   `symphron='30m'`. The Ollama version difference was not on the 12-19 page.
-- 12-17 risk 4, `docs/reference/consumers.md` against the catalog: not read again.
+- 12-17 risk 4, `docs/reference/consumers.md` against the catalog: read again at about 05:36
+  on 12-20; still open. The page says "Only four need a generative model at product run time":
+  filmkit, architecture-publisher, symphron, and the writing group of rethinking-work and
+  guidelines. `catalog/consumers.toml` declares six consumers: hindsight, symphron, opencode,
+  filmkit, semble and rethinking-work. The catalog declares three (hindsight, opencode, semble)
+  that the page does not name, and the page names one (architecture-publisher) that the catalog
+  does not declare.
 - 12-17 risk 5, the evaluation virtual environments under `build/evidence/`: still there,
   `mmembed`, `music/ACE-Step-1.5` and `video/ltx-2-mlx`; `build/evidence` is 17 GB (read about
   04:45 on 12-20).
@@ -115,13 +136,32 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
    check; the practice it confirms is to refresh the base after another lane lands. No file
    changed.
 3. **A waiter that did not outlive the desktop app.** The waiter was a background shell of
-   this session; the restart at 19:14 killed it. The host rules allow a waiter started as a
-   launchd Interactive job to outlive the app; none was started, because the owner has not
-   asked for a persistent job. After a restart the check order is the output file, the queue
-   snapshot, the processes and the repository state. No tracked file changed.
+   this session; the restart at 19:14 killed it. The host rules let a command started as a
+   launchd Interactive job outlive the app, but that rule is written for an `ethos host run`
+   ticket; applying it to a memory waiter is my inference. None was started, because the owner
+   has not asked for a persistent job. After a restart the check order is the output file, the
+   queue snapshot, the processes and the repository state. No tracked file changed.
 4. **`--memory-check` refused with a swap total of zero.** This is the helper defect of 12-19
    15:10, corrected by the keeper in `e97fd71` in the notes repository with its test. I
    reported it rather than working around rule 9, and rule 9's readings were not eased here.
+   The 12-19 page recorded the swap reading but not this helper defect.
+
+None of these four is recorded as a cause in the 12-17 or 12-19 pages; I searched both pages
+for waiter, launchd, swap total, `candidate_base_stale`, archive commit and `memory-check`.
+
+## What worked
+
+- Both measured checks were accepted as light: 0.21 and 0.24 cores, peak `ps` samples under
+  200 %, and the readings went to the keeper.
+- The second `nemotron-evaluations` proof at the archive head, the `refresh-base` recovery and
+  the second `daily-retrospectives` proof each passed on the first attempt, and both closeouts
+  reported `accepted_validated`.
+- The retire preview's refusal named the residue; moving it to trash and previewing again let
+  both lanes retire at 17:57.
+- Reporting the `--memory-check` defect to the keeper brought a fix in the notes repository
+  seven minutes later (15:10 to 15:17).
+- After the desktop restart the check order above avoided starting a duplicate waiter or a
+  duplicate ticket.
 
 ## Decisions taken under delegation
 
@@ -131,7 +171,9 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
   Its design records that the Nemotron scored answers are not a back-to-back comparison and
   that the Qwen4 figures are cited from the earlier batch.
 - The 12-20 retrospective lane is named `work/20261219-retrospective-1220`: the name
-  `retrospective` alone would have reused the retired branch `work/20261219-retrospective`.
+  `retrospective` alone would have reused the retired branch `work/20261219-retrospective`,
+  and ETHOS takes the lane prefix from the UTC date, which at 04:41 CST on 12-20 was still
+  2026-12-19.
 - The waiter was restarted after each stop with the same condition, 78,607 MiB available and
   `--memory-check` exit 0.
 
@@ -140,12 +182,16 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
 1. **The headroom blocks the Nemotron measurement (high).** In about eleven hours of waiting
    the available memory stayed between 30,665 and 51,583 MiB, against 78,607 MiB. Unless other
    sessions release memory or the owner chooses a window, the three measurements wait.
-2. **The waiter depends on the session staying alive (medium).** A loop of 480 checks of 30 s
-   ends with a timeout message; the two timeouts above were 00:34:31 and 04:35:52. A desktop
-   restart kills it between its start and its timeout.
+2. **The waiter depends on the session staying alive (medium).** The loop is 480 iterations
+   of two checks and a 30 s sleep and ends with a timeout message; the two timeouts above were
+   00:34:31 and 04:35:52. A desktop restart kills it between its start and its timeout.
 3. **The record Change waits in an open lane (medium).** `work/20261219-nemotron-record` is
-   open with commit `95fcf7c`; it lands after the measurements.
-4. **`/apply-template` as the switch test is proved on a fake server only (low).** Unchanged
+   open with commit `95fcf7c`; it lands after the measurements. Its proposal and design said
+   the three evaluations were run on 12-19; they were not, and the wording is corrected in
+   that lane before it lands.
+4. **`docs/reference/consumers.md` still disagrees with the catalog (low to medium).**
+   Unchanged from 12-17; the disagreement is listed above.
+5. **`/apply-template` as the switch test is proved on a fake server only (low).** Unchanged
    from 12-19.
 
 ## Waiting on the owner
@@ -173,3 +219,4 @@ guard needs. Nothing has been measured for the 96 GB card, because this host has
    it read by an independent reader, run `mise run check`, archive, prove, land, close out and
    retire the lane.
 3. Ask the owner on publishing `dev`.
+4. Reconcile `docs/reference/consumers.md` with `catalog/consumers.toml` in a later Change.
