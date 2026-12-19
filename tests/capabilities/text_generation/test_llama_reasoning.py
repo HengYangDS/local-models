@@ -47,6 +47,7 @@ def test_reasoning_asks_the_math_question_at_each_level_and_scores_it(
         == hashlib.sha256(b"{%- set effort = reasoning_effort or 'high' -%}").hexdigest()
     )
     assert [case["effort"] for case in record["cases"]] == ["high", "off"]
+    assert record["switch"] == "reasoning_effort"
     # llama-server passes enable_thinking itself, so each level sends the value it needs.
     assert [call["template"] for call in calls] == [
         {"enable_thinking": True, "reasoning_effort": "high"},
@@ -86,10 +87,42 @@ def test_reasoning_refuses_a_template_that_ignores_reasoning_effort(
 ):
     out = fake_environment()
     monkeypatch.setenv("FAKE_TEMPLATE", "{{ messages }}")
-    with pytest.raises(SystemExit, match="does not read reasoning_effort"):
+    with pytest.raises(SystemExit, match="reads neither"):
         llama_reasoning.main(["m", "--efforts", "low"])
     record = one_report(out, "llama-reasoning-m")
-    assert record["error"] == "the chat template does not read reasoning_effort"
+    assert record["error"] == "the chat template reads neither reasoning_effort nor enable_thinking"
+    assert record["switch"] is None and record["cases"] == []
+
+
+def test_reasoning_asks_an_enable_thinking_template_on_and_off(
+    tmp_path, monkeypatch, fake_environment, one_report
+):
+    # Nemotron's template reads enable_thinking only, so its two levels are on and off.
+    out = fake_environment()
+    monkeypatch.setenv("FAKE_TEMPLATE", "{%- if enable_thinking %}<think>{% endif %}")
+    calls = []
+
+    def fake_ask(base, model_id, prompt, image, think, **kwargs):
+        calls.append(kwargs["template"])
+        return {"choices": [{"message": {"content": "3^7=2187，个位数字是1。"}}]}, 0.5
+
+    monkeypatch.setattr(harness, "ask", fake_ask)
+    assert llama_reasoning.main(["m"]) == 0
+    record = one_report(out, "llama-reasoning-m")
+    assert record["switch"] == "enable_thinking"
+    assert [case["effort"] for case in record["cases"]] == ["on", "off"]
+    assert calls == [{"enable_thinking": True}, {"enable_thinking": False}]
+
+
+def test_reasoning_refuses_a_level_the_switch_does_not_have(
+    tmp_path, monkeypatch, fake_environment, one_report
+):
+    out = fake_environment()
+    monkeypatch.setenv("FAKE_TEMPLATE", "{%- if enable_thinking %}<think>{% endif %}")
+    with pytest.raises(SystemExit, match="not a level of enable_thinking"):
+        llama_reasoning.main(["m", "--efforts", "high,off"])
+    record = one_report(out, "llama-reasoning-m")
+    assert record["error"] == "high not a level of enable_thinking (on, off)"
     assert record["cases"] == []
 
 

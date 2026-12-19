@@ -2,9 +2,10 @@
 
 Builds the Ollama `long-context` probe's prompts for `--ctx` tokens (131072 by default, the 128K
 point the 2026-12-09 Ollama long-context record measured) from
-`fixtures/long-context-filler.json`: a body of `int(ctx * 1.45)` characters with a sentence per
-needle, five single needles at 0, 10, 50, 90 and 99 percent of the text, then ten needles spread
-evenly and a question asking for all of them. As the probe does, the server's window is
+`fixtures/long-context-filler.json`: a body of `ctx` tokens of the model's own tokenizer, sized
+from the characters per token that the server's `/tokenize` gives for the filler, with a sentence
+per needle, five single needles at 0, 10, 50, 90 and 99 percent of the text, then ten needles
+spread evenly and a question asking for all of them. As the probe does, the server's window is
 `ctx + 32768` tokens, so the prompt, the chat template and the answer fit.
 Each prompt is a user message on `/v1/chat/completions` with thinking off and temperature 0.
 Rows are appended to a stamped JSONL file under `build/evidence/text-generation/` and the
@@ -24,6 +25,7 @@ import hashlib
 import json
 import re
 import time
+import urllib.request
 from datetime import UTC, datetime
 
 import llama_smoke as harness
@@ -31,7 +33,6 @@ import llama_smoke as harness
 from local_models.core import fixtures
 
 CTX = 131072
-CHARS_PER_TOKEN = 1.45
 HEADROOM = 32768  # the probe's num_ctx is CTX + 32768
 EDGE_POSITIONS = (0.0, 0.1, 0.5, 0.9, 0.99)
 EDGE_QUESTION = "上面这段文字里提到的仓库编号是什么？只输出编号本身。"
@@ -52,9 +53,23 @@ def needle_text(filler: str, chars: int, needles: list[tuple[float, str]]) -> st
     return body
 
 
-def cases(filler: str, ctx: int):
+def chars_per_token(base: str, filler: str) -> float:
+    """Characters per token of the filler in the served model's tokenizer, from `/tokenize`."""
+    sample = filler * 100
+    body = json.dumps({"content": sample}).encode()
+    request = urllib.request.Request(
+        base + "/tokenize", data=body, headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        tokens = json.load(response).get("tokens")
+    if not isinstance(tokens, list) or not tokens:
+        raise ValueError("no tokens returned")
+    return len(sample) / len(tokens)
+
+
+def cases(filler: str, ctx: int, per_token: float):
     """Each case: name, position (None for ten needles), prompt text, codes, question, cap."""
-    chars = int(ctx * CHARS_PER_TOKEN)
+    chars = int(ctx * per_token)
     for pos in EDGE_POSITIONS:
         code = f"ZQ-EDGE-{int(pos * 100):02d}"
         text = needle_text(filler, chars, [(pos, code)])
@@ -103,6 +118,7 @@ def main(argv=None) -> int:
         "context": args.ctx,
         "window": args.ctx + HEADROOM,
         "filler_sha256": hashlib.sha256(filler.encode()).hexdigest(),
+        "chars_per_token": None,
         "sources": harness.sources(__file__, harness.__file__),
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "load_seconds": None,
@@ -118,11 +134,19 @@ def main(argv=None) -> int:
         record["command"] = run["command"]
         record["load_seconds"] = run["load_seconds"]
         if run["load_seconds"] is not None:
+            try:
+                record["chars_per_token"] = chars_per_token(run["base"], filler)
+            except Exception as error:
+                harness.close_body(error)
+                record["error"] = f"/tokenize: {error}"
+        if run["load_seconds"] is not None and not record.get("error"):
             print(
-                f"loaded {args.model} in {record['load_seconds']}s on {run['base']} ctx={args.ctx}",
+                f"loaded {args.model} in {record['load_seconds']}s on {run['base']} ctx={args.ctx} "
+                f"chars/token={record['chars_per_token']:.3f}",
                 flush=True,
             )
-            for name, pos, text, codes, question, max_tokens in cases(filler, args.ctx):
+            per_token = record["chars_per_token"]
+            for name, pos, text, codes, question, max_tokens in cases(filler, args.ctx, per_token):
                 prompt = text + "\n\n" + question
                 try:
                     data, wall = harness.ask(
@@ -197,6 +221,8 @@ def main(argv=None) -> int:
     if record["load_seconds"] is None:
         why = record["kill_reason"] or f"exited {record['exit']}"
         raise SystemExit(f"server not ready: {why}")
+    if record.get("error"):
+        raise SystemExit(f"{args.model}: {record['error']}")
     if not answered:
         why = f" ({record['kill_reason']})" if record["kill_reason"] else ""
         raise SystemExit(f"every case failed: the model did not answer{why}")
