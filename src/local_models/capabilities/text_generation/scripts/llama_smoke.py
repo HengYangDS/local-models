@@ -209,17 +209,21 @@ def ask(
         "cache_prompt": False,
         "chat_template_kwargs": {"enable_thinking": think} if template is None else template,
     }
-    request = urllib.request.Request(
-        base + "/v1/chat/completions",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
-    )
     start = time.perf_counter()
-    with urllib.request.urlopen(request, timeout=3600) as response:
+    data = post(base, "/v1/chat/completions", body, 3600)
+    return data, time.perf_counter() - start
+
+
+def post(base: str, path: str, body: dict, timeout: float) -> dict:
+    """POST a JSON body to one of the server's endpoints; returns the response JSON object."""
+    request = urllib.request.Request(
+        base + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         data = json.load(response)
     if not isinstance(data, dict):
         raise ValueError("response is not a JSON object")
-    return data, time.perf_counter() - start
+    return data
 
 
 def rss_bytes(pid: int) -> int | None:

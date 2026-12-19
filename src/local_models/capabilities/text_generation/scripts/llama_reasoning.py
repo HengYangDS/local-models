@@ -1,17 +1,19 @@
 """Ask one llama.cpp GGUF package the smoke's math question at each level of its thinking switch.
 
-Starts `llama-server` on a catalog `llama-cpp` package at 8192 tokens, reads the chat template
-from `/props` and sends the math question of the `llama-smoke` cases once per level of the switch
-the template reads. A template that reads `reasoning_effort` (Qwen4) is asked at `xhigh`, `high`,
-`low` and `off` with `chat_template_kwargs: {"enable_thinking": level != "off",
-"reasoning_effort": level}`: both are sent because llama-server's default `--reasoning auto`
-passes `enable_thinking: true` itself, and the Qwen4 template refuses `true` with `off` and
-`false` with any other level. A template that reads only `enable_thinking` (Nemotron) is asked
-at `on` and `off`. A template that reads neither is refused, because no level would then change
-what the model is asked, and so is a level the template's switch does. Each row records the
-reasoning and answer
-text, their lengths, token counts, rates, wall time, resident size and the deterministic score of
-the final answer (`3^7 = 2187` and units digit `1`). Rows, summary JSON and the server log are
+Starts `llama-server` on a catalog `llama-cpp` package at 8192 tokens and sends the math question
+of the `llama-smoke` cases once per level of the chat template's thinking switch. The switch is
+the first of `SWITCHES` whose levels the server's `/apply-template` renders as distinct prompts,
+so a name the template mentions without reading picks nothing. `reasoning_effort` (Qwen4) is
+asked at `xhigh`, `high`, `low` and `off` with `chat_template_kwargs: {"enable_thinking": level
+!= "off", "reasoning_effort": level}`: both are sent because llama-server's default `--reasoning
+auto` passes `enable_thinking: true` itself, and the Qwen4 template refuses `true` with `off` and
+`false` with any other level. `medium_effort` (Nemotron) is asked at `on`, `medium` (thinking
+with the template's "reasoning effort: efficient" line) and `off`; `enable_thinking` alone at
+`on` and `off`. A template with no such switch is refused, and so is a level the switch does not
+have. The record keeps the prompt rendered at each level and why each earlier switch was passed
+over. Each row records the reasoning and answer text, their lengths, token counts, rates, wall
+time, resident size and the deterministic score of the final answer (`3^7 = 2187` and units
+digit `1`). Rows, summary JSON and the server log are
 written with the UTC start time under `build/evidence/text-generation/`; the watchdog stops the
 server at the host's memory stop line.
 
@@ -33,11 +35,16 @@ from datetime import UTC, datetime
 import answer_rubric
 import llama_smoke as harness
 
-# Each thinking switch a chat template may read: its levels and the arguments of one level.
+# Each thinking switch a chat template may read, the richer first: its levels and the arguments
+# of one level.
 SWITCHES = {
     "reasoning_effort": (
         ("xhigh", "high", "low", "off"),
         lambda level: {"enable_thinking": level != "off", "reasoning_effort": level},
+    ),
+    "medium_effort": (
+        ("on", "medium", "off"),
+        lambda level: {"enable_thinking": level != "off", "medium_effort": level == "medium"},
     ),
     "enable_thinking": (("on", "off"), lambda level: {"enable_thinking": level == "on"}),
 }
@@ -45,14 +52,39 @@ MAX_TOKENS = 2048
 MATH_PROMPT = next(prompt for name, prompt, _think, _image in harness.CASES if name == "math")
 
 
-def switch(template: str) -> str | None:
-    """The thinking switch the chat template reads, the richer one first; None for neither."""
-    return next((name for name in SWITCHES if name in template), None)
-
-
 def template_arguments(name: str, level: str) -> dict:
     """The chat-template arguments of one level of the named switch."""
     return SWITCHES[name][1](level)
+
+
+def switch(base: str) -> tuple[str | None, dict, dict]:
+    """The first switch whose levels the server renders as distinct prompts, with those prompts.
+
+    Also returns why each switch before it was passed over; the name is None when none qualifies.
+    """
+    passed = {}
+    for name, (levels, _arguments) in SWITCHES.items():
+        try:
+            prompts = {
+                level: harness.post(
+                    base,
+                    "/apply-template",
+                    {
+                        "messages": [{"role": "user", "content": MATH_PROMPT}],
+                        "chat_template_kwargs": template_arguments(name, level),
+                    },
+                    60,
+                )["prompt"]
+                for level in levels
+            }
+        except Exception as error:  # the template refuses a level, or the server cannot render
+            harness.close_body(error)
+            passed[name] = f"/apply-template: {error}"
+            continue
+        if len(set(prompts.values())) == len(prompts):
+            return name, prompts, passed
+        passed[name] = "two levels render the same prompt"
+    return None, {}, passed
 
 
 def efforts(text: str) -> list[str]:
@@ -70,14 +102,14 @@ def main(argv=None) -> int:
     parser.add_argument("model", help="catalog model name whose runtime is llama-cpp")
     parser.add_argument(
         "--efforts",
-        default="",
+        default=None,
         help="comma-separated levels of the template's switch (default all of them)",
     )
     parser.add_argument("--ctx", type=int, default=harness.CTX, help="context size in tokens")
     parser.add_argument("--port", type=int, default=0, help="port to serve on; default a free one")
     parser.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="generation cap")
     args = parser.parse_args(argv)
-    requested = efforts(args.efforts) if args.efforts else None
+    requested = efforts(args.efforts) if args.efforts is not None else None
 
     target = harness.resolve(args.model)
     model = target["model"]
@@ -101,6 +133,8 @@ def main(argv=None) -> int:
         "sources": harness.sources(__file__, harness.__file__, answer_rubric.__file__),
         "chat_template_sha256": None,
         "switch": None,
+        "rendered": {},
+        "passed_over": {},
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "load_seconds": None,
         "cases": [],
@@ -117,10 +151,10 @@ def main(argv=None) -> int:
         if run["load_seconds"] is not None:
             template = harness.props(run["base"]).get("chat_template") or ""
             record["chat_template_sha256"] = hashlib.sha256(template.encode()).hexdigest()
-            record["switch"] = switch(template)
+            record["switch"], record["rendered"], record["passed_over"] = switch(run["base"])
             if record["switch"] is None:
-                record["error"] = (
-                    "the chat template reads neither reasoning_effort nor enable_thinking"
+                record["error"] = "no thinking switch: " + "; ".join(
+                    f"{name}: {why}" for name, why in record["passed_over"].items()
                 )
             else:
                 accepted = SWITCHES[record["switch"]][0]

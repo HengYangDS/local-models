@@ -52,6 +52,14 @@ class Handler(BaseHTTPRequestHandler):
                              "chat_template": os.environ.get("FAKE_TEMPLATE", "")})
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])) or b"{}")
+        if self.path == "/apply-template":
+            # The prompt shows the arguments the template is declared to read, and no others.
+            reads = [name for name in os.environ.get("FAKE_READS", "").split(",") if name]
+            kwargs = body.get("chat_template_kwargs", {})
+            seen = {name: kwargs[name] for name in reads if name in kwargs}
+            prompt = body["messages"][-1]["content"] + json.dumps(seen, sort_keys=True)
+            self.reply(200, {"prompt": prompt})
+            return
         if self.path == "/tokenize":
             # Two characters a token, so a run's prompt sizes are known exactly.
             if mode == "no-tokenize":
@@ -119,6 +127,8 @@ def fake_environment(tmp_path, monkeypatch):
         monkeypatch.setattr(harness, "pressure_level", lambda: 1)
         monkeypatch.setenv("FAKE_MODE", mode)
         monkeypatch.setenv("FAKE_TEMPLATE", "{%- set effort = reasoning_effort or 'high' -%}")
+        # As Qwen4's template does, it reads both switches.
+        monkeypatch.setenv("FAKE_READS", "reasoning_effort,enable_thinking")
         monkeypatch.setenv("FAKE_PIDFILE", str(tmp_path / "server.pid"))
         return out
 

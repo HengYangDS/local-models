@@ -1,11 +1,12 @@
 """Long-context needle test of one llama.cpp GGUF package through llama-server.
 
-Builds the Ollama `long-context` probe's prompts for `--ctx` tokens (131072 by default, the 128K
-point the 2026-12-09 Ollama long-context record measured) from
-`fixtures/long-context-filler.json`: a body of `ctx` tokens of the model's own tokenizer, sized
-from the characters per token that the server's `/tokenize` gives for the filler, with a sentence
-per needle, five single needles at 0, 10, 50, 90 and 99 percent of the text, then ten needles
-spread evenly and a question asking for all of them. As the probe does, the server's window is
+Builds needle prompts as the Ollama `long-context` probe does, for `--ctx` tokens (131072 by
+default, the 128K point the 2026-12-09 Ollama long-context record measured), from
+`fixtures/long-context-filler.json`. Unlike the probe, which sizes at a fixed ratio, the body
+holds `ctx` tokens of the model's own tokenizer, sized from the characters per token that the
+server's `/tokenize` gives for the filler, with a sentence per needle, five single needles at 0,
+10, 50, 90 and 99 percent of the text, then ten needles spread evenly and a question asking for
+all of them. As the probe does, the server's window is
 `ctx + 32768` tokens, so the prompt, the chat template and the answer fit.
 Each prompt is a user message on `/v1/chat/completions` with thinking off and temperature 0.
 Rows are appended to a stamped JSONL file under `build/evidence/text-generation/` and the
@@ -25,7 +26,6 @@ import hashlib
 import json
 import re
 import time
-import urllib.request
 from datetime import UTC, datetime
 
 import llama_smoke as harness
@@ -56,12 +56,7 @@ def needle_text(filler: str, chars: int, needles: list[tuple[float, str]]) -> st
 def chars_per_token(base: str, filler: str) -> float:
     """Characters per token of the filler in the served model's tokenizer, from `/tokenize`."""
     sample = filler * 100
-    body = json.dumps({"content": sample}).encode()
-    request = urllib.request.Request(
-        base + "/tokenize", data=body, headers={"Content-Type": "application/json"}
-    )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        tokens = json.load(response).get("tokens")
+    tokens = harness.post(base, "/tokenize", {"content": sample}, 60).get("tokens")
     if not isinstance(tokens, list) or not tokens:
         raise ValueError("no tokens returned")
     return len(sample) / len(tokens)

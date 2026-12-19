@@ -6,7 +6,7 @@
       `tests/capabilities/text_generation/conftest.py` and cases in
       `tests/capabilities/text_generation/test_llama_longctx.py`; done when the tests pass.
 - [x] 1.2 Ask `src/local_models/capabilities/text_generation/scripts/llama_reasoning.py` at the
-      levels of the template's switch, with cases in
+      levels of the switch whose levels `/apply-template` renders distinctly, with cases in
       `tests/capabilities/text_generation/test_llama_reasoning.py` and the "Run it" text of
       `docs/reference/capabilities/text-generation.md`; done when the tests pass.
 
