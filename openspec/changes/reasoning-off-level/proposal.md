@@ -26,3 +26,4 @@ None.
 
 - `src/local_models/capabilities/text_generation/scripts/llama_reasoning.py`
 - `tests/capabilities/text_generation/test_llama_reasoning.py`
+- `tests/capabilities/text_generation/test_llama_smoke.py`

@@ -6,11 +6,11 @@ of the `llama-smoke` cases once per effort level (`xhigh`, `high`, `low`, `off` 
 sent because llama-server's default `--reasoning auto` passes `enable_thinking: true` itself, and
 the Qwen4 template refuses `true` with `off` and `false` with any other level. It refuses a
 server whose chat template (read from `/props`) does not mention `reasoning_effort`, because
-every level would then run the template's default mode under four labels. Each row records the
-reasoning and answer text, their lengths, token counts, rates, wall time, resident size and the
-deterministic score of the final answer (`3^7 = 2187` and units digit `1`). Rows, summary JSON
-and the server log are written with the UTC start time under `build/evidence/text-generation/`;
-the watchdog stops the server at the host's memory stop line.
+the levels would then not select different efforts. Each row records the reasoning and answer
+text, their lengths, token counts, rates, wall time, resident size and the deterministic score of
+the final answer (`3^7 = 2187` and units digit `1`). Rows, summary JSON and the server log are
+written with the UTC start time under `build/evidence/text-generation/`; the watchdog stops the
+server at the host's memory stop line.
 
 Usage: local-models eval text-generation llama-reasoning <model> [--efforts xhigh,high,low,off]
        [--ctx N] [--port N] [--max-tokens N]

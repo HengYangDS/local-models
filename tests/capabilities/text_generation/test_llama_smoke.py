@@ -203,6 +203,10 @@ def test_ask_posts_a_chat_completion_with_the_thinking_flag_and_the_image():
         assert content[0] == {"type": "text", "text": "look"}
         assert content[1]["image_url"]["url"] == "data:image/png;base64,QUJD"
         assert body["chat_template_kwargs"] == {"enable_thinking": False}
+        # A template argument set is sent whole, whatever `think` says.
+        pair = {"enable_thinking": False, "reasoning_effort": "off"}
+        llama_smoke.ask(base, "M-Q4", "x", None, True, template=pair)
+        assert seen[2][1]["chat_template_kwargs"] == pair
     finally:
         server.shutdown()
         server.server_close()
