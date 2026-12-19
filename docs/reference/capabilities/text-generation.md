@@ -8,6 +8,7 @@ relations:
     - ../../research/text-generation/2026-10-12-generation-shortlist.md
     - ../../research/text-generation/2026-12-09-qwen4-measurements.md
     - ../../research/text-generation/2026-12-18-tier-packages-llama-smoke.md
+    - ../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md
     - ../../research/workstation/2026-12-09-local-model-survey.md
 ---
 
@@ -40,6 +41,21 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
   GiB peak resident, 17.3 to 32.3 tokens a second generated; the math answer hit the 700-token
   cap. Evidence:
   `build/evidence/text-generation/llama-smoke-nemotron-3.5-super-vl-120b-a12b-q4-0-20261218-133938.json`.
+- `qwen4-35b-a3b-q8` against the chosen `qwen4:35b-a3b-q4_K_M`, back to back in one ticket:
+  both passed all 16 checks of the four scored smoke answers. The q4_K_M package generated 30
+  to 42 % more tokens a second on the three longer answers but wrote longer answers, so the Q8
+  package finished the math and vision answers sooner. Q8 peaked at 36.7 GiB resident (`ps`);
+  Ollama reported 20.4 GiB for q4_K_M (`/api/ps`), a different measure. The rubric is at its
+  ceiling on both, so it does not separate the two packages. Evidence:
+  `build/evidence/text-generation/answer-score-20261218-235034.json`.
+- `qwen4-35b-a3b-q8` at about 114,400 prompt tokens in a 163,840-token window: a single needle
+  found at five positions and ten of ten needles, 1,649 to 1,708 tokens a second prefilled, 42.6
+  GiB peak resident. Evidence:
+  `build/evidence/text-generation/llama-longctx-qwen4-35b-a3b-q8-20261219-000416.json`.
+- `qwen4-35b-a3b-q8` on the math question at each `reasoning_effort` level: `high`, `low` and
+  `off` answered correctly, `off` in 5.7 s with no reasoning; `xhigh` used the whole 6,144-token
+  budget once without answering and answered correctly in an earlier run. Evidence:
+  `build/evidence/text-generation/llama-reasoning-qwen4-35b-a3b-q8-20261219-013240.json`.
 
 ## Run it
 
@@ -55,13 +71,18 @@ need a ticket. `peak-rss` samples a llama-server's resident memory.
 ## Limits and unproved
 
 The Ollama measurements are one batch on 2026-12-09 and 2026-12-10; the two `llama-server`
-runs are one smoke run per tier package on 2026-12-18, four prompts at an 8,192-token context
-with the answers unscored, each in its own host ticket. Wall-clock numbers vary with the disk
-cache and with other models loaded; compare only runs made back to back in one ticket.
+smoke runs are one run per tier package on 2026-12-18, four prompts at an 8,192-token context
+with the answers unscored, each in its own host ticket. The deeper measurements of 2026-12-19
+cover `qwen4-35b-a3b-q8`, and in the scored answers also the chosen Ollama package, with one
+counted run per evaluation; the long-context and reasoning-level results have no Ollama
+counterpart in that batch. The Nemotron package has not been measured beyond the smoke.
+Wall-clock numbers vary with the disk cache and with other models loaded; compare only runs
+made back to back in one ticket.
 
 ## Research
 
 - [2026-10-12-generation-shortlist](../../research/text-generation/2026-10-12-generation-shortlist.md)
 - [2026-12-09-qwen4-measurements](../../research/text-generation/2026-12-09-qwen4-measurements.md)
 - [2026-12-18-tier-packages-llama-smoke](../../research/text-generation/2026-12-18-tier-packages-llama-smoke.md)
+- [2026-12-19-tier-packages-deeper-measurements](../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md)
 - [2026-12-09-local-model-survey](../../research/workstation/2026-12-09-local-model-survey.md)
