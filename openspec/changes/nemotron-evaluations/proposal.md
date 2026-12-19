@@ -3,11 +3,12 @@
 The owner asked on 2026-12-19 for the Nemotron 120B tier package
 (`nemotron-3.5-super-vl-120b-a12b-q4-0`) to be measured as the Qwen4 tier package was. Two of the
 three evaluations cannot run it as written. `llama-reasoning` refuses its chat template, which
-reads `enable_thinking` and `medium_effort` and no `reasoning_effort`. `llama-long-context` sizes its prompts at
-a fixed 1.45 characters a token, a ratio that does not hold for either tokenizer:
-`llama-tokenize` counts one 23,806-character prompt as 14,317 Qwen4 tokens (1.66 a token) and
-23,284 Nemotron tokens (1.02 a token), so the Qwen4 run of 2026-12-19 filled about 114,400
-tokens, not 131,072, and a Nemotron run would hold a different number of tokens again. And a
+reads `enable_thinking` and `medium_effort` and no `reasoning_effort`. `llama-long-context` sizes
+its prompts at a fixed 1.45 characters a token, a ratio that does not hold for either tokenizer:
+`llama-tokenize` counts the long-context filler a hundred times over (13,800 characters) as 8,300
+Qwen4 tokens (1.66 a token) and 13,500 Nemotron tokens (1.02 a token), in
+`build/evidence/text-generation/tokenize-20261219/`. So the Qwen4 run of 2026-12-19 filled about
+114,400 tokens, not 131,072, and a Nemotron run would hold a different number of tokens again. And a
 load of its 68.8 GiB of GGUF files can page the host's other processes out before the pressure
 watchdog stops it: the scored run of 2026-12-19 12:19 took swap from 4.8 GB to 18.5 GB.
 
