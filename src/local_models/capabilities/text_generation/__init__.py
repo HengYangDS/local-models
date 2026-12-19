@@ -8,7 +8,7 @@ EVALUATIONS = {
     "llama-smoke": Script("llama_smoke.py", heavy=True),
     # Needle prompts through llama-server on one llama-cpp package at a long context.
     "llama-long-context": Script("llama_longctx.py", heavy=True),
-    # The math question at each Qwen4 reasoning_effort level through llama-server.
+    # The math question at each level of the chat template's thinking switch, via llama-server.
     "llama-reasoning": Script("llama_reasoning.py", heavy=True),
     # The four smoke answers scored deterministically for each named ollama: or llama: target.
     "answer-score": Script("answer_score.py", heavy=True),
