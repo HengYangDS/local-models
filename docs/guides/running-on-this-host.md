@@ -39,11 +39,14 @@ Direct use, without an evaluation:
 
 ## The host's hard constraints
 
-1. **Memory has two lines.** Before heavy work, `sysctl vm.swapusage` must show less than 32 GiB
-   used and `sysctl kern.memorystatus_vm_pressure_level` must read 1. While it runs, stop at
-   32 GiB of swap or at pressure level 2. 32 GiB is only the entry line: this host has reached
-   pressure 2 with about 15 GB of swap. The music and video evaluations carry this watchdog and
-   record `kill_reason` when they stop.
+1. **Memory is read at entry, before a load and during a run.** The entry readings are the
+   host's rule 9 in `~/projects/agentic-workstation-notes/rules/AGENTS.md`; this repository keeps
+   no copy of its numbers. Before starting `llama-server`, the harness refuses a package whose
+   GGUF files and `LOAD_MARGIN_MIB` do not fit in the memory `vm_stat` shows available (free,
+   file-backed and purgeable pages): on 2026-12-19 a Nemotron 120B load took swap from 4.8 GB to
+   18.5 GB, and the pressure watchdog stopped it only after. While a run goes on, the evaluations
+   stop at 32 GiB of swap or at pressure level 2 and record `kill_reason`; this host has reached
+   pressure 2 with about 15 GB of swap.
 2. **Defaults sized by total memory are lowered first.** ACE-Step picks a VAE decode window of
    2,048 frames from total memory (34 GB for one song) and LTX's VAE budget defaults to half of
    unified memory (64 GB). The evaluations set `ACESTEP_MLX_VAE_CHUNK=512` and

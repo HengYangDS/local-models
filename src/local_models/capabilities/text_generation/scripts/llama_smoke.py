@@ -42,6 +42,7 @@ from pathlib import Path
 
 from local_models.core import catalog, paths
 from local_models.core.host import (
+    available_mib,
     memory_stop_reason,
     pressure_level,
     stop_group,
@@ -51,6 +52,10 @@ from local_models.core.host import (
 OUT = Path(paths.evidence("text-generation"))
 CTX = 8192
 LOAD_TIMEOUT = 1800
+# shortcut: one margin for the key-value cache, compute buffers and the kernel's free reserve; it
+# covers the windows measured here (Nemotron's cache is about 1.3 GiB at 163,840 tokens), and a
+# model whose cache at its window is larger needs its cache counted instead.
+LOAD_MARGIN_MIB = 8 * 1024
 IMAGE = paths.LOOSE / "vision-test.png"
 
 # name, prompt, think, needs_image: the same four questions and thinking flags as smoke.py, so
@@ -84,6 +89,21 @@ def pick_files(package: Path, model_id: str) -> tuple[Path | None, Path | None]:
     main = next((p for p in ggufs if p.name.startswith(model_id)), None)
     mmproj = next((p for p in ggufs if p.name.startswith("mmproj-")), None)
     return main, mmproj
+
+
+def headroom_reason(package: Path) -> str:
+    """Why the package's GGUF files would not fit in memory now; "" when they fit.
+
+    The pressure watchdog samples every five seconds, and a load of tens of gigabytes can page
+    other processes out between two samples, so a load that does not fit is not started.
+    """
+    needed = sum(gguf.stat().st_size for gguf in package.glob("*.gguf")) / 2**20 + LOAD_MARGIN_MIB
+    free = available_mib()
+    if free is None:
+        return "memory-unreadable"
+    if free < needed:
+        return f"headroom: needs {needed:,.0f} MiB, {free:,.0f} MiB available"
+    return ""
 
 
 def server_command(binary, main: Path, mmproj: Path | None, port: int, ctx: int) -> list[str]:
@@ -324,7 +344,9 @@ def serving(target: dict, ctx: int, port: int = 0, log_path: Path | None = None)
     """Start llama-server on a resolved package; yield the run and stop its group on exit.
 
     The yielded dict holds model, base, port, command, server_version, child, load_seconds (None
-    when the server never became ready), state (swap_peak_mib, kill_reason) and exit.
+    when the server never became ready), state (swap_peak_mib, kill_reason) and exit. A package
+    that does not fit in the memory available now is not started: child stays None and
+    kill_reason says why.
     """
     model = target["model"]
     main_file = target["main_file"]
@@ -344,6 +366,10 @@ def serving(target: dict, ctx: int, port: int = 0, log_path: Path | None = None)
         "state": state,
         "exit": None,
     }
+    state["kill_reason"] = headroom_reason(target["package"])
+    if state["kill_reason"]:
+        yield run
+        return
     stop = threading.Event()
     watcher = None
     with stop_signals():

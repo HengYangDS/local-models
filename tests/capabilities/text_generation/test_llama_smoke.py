@@ -124,6 +124,7 @@ def fake_environment(tmp_path, monkeypatch, mode="", exits=0):
     # The test must not depend on this host's memory readings.
     monkeypatch.setattr(llama_smoke, "swap_used_mib", lambda: 100.0)
     monkeypatch.setattr(llama_smoke, "pressure_level", lambda: 1)
+    monkeypatch.setattr(llama_smoke, "available_mib", lambda: 10.0 * 2**20)
     monkeypatch.setenv("FAKE_MODE", mode)
     monkeypatch.setenv("FAKE_PIDFILE", str(tmp_path / "server.pid"))
     return out
@@ -310,6 +311,22 @@ def test_the_watchdog_stops_the_server_at_the_memory_stop_line(
         llama_smoke.main(["m"])
     record = one_report(out)
     assert record["kill_reason"] == reason and record["cases"] == []
+
+
+def test_a_package_that_does_not_fit_in_free_memory_is_not_started(tmp_path, monkeypatch):
+    out = fake_environment(tmp_path, monkeypatch)
+    package_mib = 36 / 2**20  # the two fake GGUF files, 16 and 20 bytes
+    monkeypatch.setattr(llama_smoke, "available_mib", lambda: 8191.0)
+    with pytest.raises(SystemExit, match="server not ready: headroom: needs 8,192 MiB, 8,191"):
+        llama_smoke.main(["m"])
+    record = one_report(out)
+    assert record["cases"] == [] and record["exit"] is None
+    assert not (tmp_path / "server.pid").exists()
+    # At the margin exactly, the package fits.
+    monkeypatch.setattr(llama_smoke, "available_mib", lambda: 8192.0 + package_mib)
+    assert llama_smoke.headroom_reason(tmp_path / "models" / "pkg") == ""
+    monkeypatch.setattr(llama_smoke, "available_mib", lambda: None)
+    assert llama_smoke.headroom_reason(tmp_path / "models" / "pkg") == "memory-unreadable"
 
 
 def test_a_server_never_ready_is_stopped_at_the_load_timeout(tmp_path, monkeypatch):

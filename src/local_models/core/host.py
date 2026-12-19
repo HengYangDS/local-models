@@ -1,7 +1,8 @@
 """The host's memory readings and process-group stop as the heavy measurement scripts read them.
 
 The host's entry lines for heavy work: swap in use below 32 GiB and the kernel's memory-pressure
-level normal (1). A heavy script stops the process group it started when either line is crossed.
+level normal (1). A heavy script stops the process group it started when either line is crossed,
+and reads the memory available to a new load before it starts one.
 Measurement scripts import this module in their runtimes' own interpreters, so it stays standard
 library only and parseable by Python 3.11.
 """
@@ -20,6 +21,23 @@ def swap_used_mib() -> float | None:
     text = os.popen("/usr/sbin/sysctl -n vm.swapusage").read()
     found = re.search(r"used = ([0-9.]+)M", text)
     return float(found.group(1)) if found else None
+
+
+def available_mib() -> float | None:
+    """Memory a new load can take without paging other processes out, from vm_stat.
+
+    Free, file-backed (the page cache, which the kernel drops rather than writes to swap) and
+    purgeable pages; None when vm_stat cannot be read.
+    """
+    text = os.popen("/usr/bin/vm_stat").read()
+    size = re.search(r"page size of (\d+) bytes", text)
+    counts = [
+        re.search(rf"^{name}:\s+(\d+)\.", text, re.M)
+        for name in ("Pages free", "File-backed pages", "Pages purgeable")
+    ]
+    if size is None or None in counts:
+        return None
+    return sum(int(found.group(1)) for found in counts) * int(size.group(1)) / 2**20
 
 
 def pressure_level() -> int | None:

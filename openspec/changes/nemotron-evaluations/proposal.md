@@ -7,7 +7,9 @@ reads `enable_thinking` and `medium_effort` and no `reasoning_effort`. `llama-lo
 a fixed 1.45 characters a token, a ratio that does not hold for either tokenizer:
 `llama-tokenize` counts one 23,806-character prompt as 14,317 Qwen4 tokens (1.66 a token) and
 23,284 Nemotron tokens (1.02 a token), so the Qwen4 run of 2026-12-19 filled about 114,400
-tokens, not 131,072, and a Nemotron run would hold a different number of tokens again.
+tokens, not 131,072, and a Nemotron run would hold a different number of tokens again. And a
+load of its 68.7 GiB of GGUF files can page the host's other processes out before the pressure
+watchdog stops it: the scored run of 2026-12-19 12:19 took swap from 4.8 GB to 18.5 GB.
 
 ## What Changes
 
@@ -18,6 +20,8 @@ tokens, not 131,072, and a Nemotron run would hold a different number of tokens 
   `reasoning_effort` as before; `on`, `medium` and `off` for Nemotron's `medium_effort` with
   `enable_thinking`; `on` and `off` for `enable_thinking` alone. It refuses a template with no
   such switch, and a level that the switch lacks.
+- The llama.cpp harness does not start a package whose GGUF files and a margin do not fit in the
+  memory the host has available, read from `vm_stat`; the run records why.
 
 ## Capabilities
 
@@ -31,11 +35,15 @@ None.
 
 ## Impact
 
+- `src/local_models/core/host.py`
 - `src/local_models/capabilities/text_generation/__init__.py`
 - `src/local_models/capabilities/text_generation/scripts/llama_smoke.py`
 - `src/local_models/capabilities/text_generation/scripts/llama_longctx.py`
 - `src/local_models/capabilities/text_generation/scripts/llama_reasoning.py`
+- `tests/core/test_host.py`
 - `tests/capabilities/text_generation/conftest.py`
+- `tests/capabilities/text_generation/test_llama_smoke.py`
 - `tests/capabilities/text_generation/test_llama_longctx.py`
 - `tests/capabilities/text_generation/test_llama_reasoning.py`
 - `docs/reference/capabilities/text-generation.md`
+- `docs/guides/running-on-this-host.md`
