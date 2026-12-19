@@ -2,14 +2,15 @@
 
 Starts `llama-server` on a catalog `llama-cpp` package at 8192 tokens and sends the math question
 of the `llama-smoke` cases once per effort level (`xhigh`, `high`, `low`, `off` by default) with
-`chat_template_kwargs: {"reasoning_effort": level}`, the switch the Qwen4 chat template reads
-when `enable_thinking` is absent; it refuses a server whose chat template (read from `/props`)
-does not mention `reasoning_effort`, because every level would then run the template's default
-mode under four labels. Each row records the reasoning and answer text, their lengths,
-token counts, rates, wall time, resident size and the deterministic score of the final answer
-(`3^7 = 2187` and units digit `1`). Rows, summary JSON and the server log are written with the
-UTC start time under `build/evidence/text-generation/`; the watchdog stops the server at the
-host's memory stop line.
+`chat_template_kwargs: {"enable_thinking": level != "off", "reasoning_effort": level}`. Both are
+sent because llama-server's default `--reasoning auto` passes `enable_thinking: true` itself, and
+the Qwen4 template refuses `true` with `off` and `false` with any other level. It refuses a
+server whose chat template (read from `/props`) does not mention `reasoning_effort`, because
+every level would then run the template's default mode under four labels. Each row records the
+reasoning and answer text, their lengths, token counts, rates, wall time, resident size and the
+deterministic score of the final answer (`3^7 = 2187` and units digit `1`). Rows, summary JSON
+and the server log are written with the UTC start time under `build/evidence/text-generation/`;
+the watchdog stops the server at the host's memory stop line.
 
 Usage: local-models eval text-generation llama-reasoning <model> [--efforts xhigh,high,low,off]
        [--ctx N] [--port N] [--max-tokens N]
@@ -32,6 +33,11 @@ import llama_smoke as harness
 EFFORTS = ("xhigh", "high", "low", "off")
 MAX_TOKENS = 2048
 MATH_PROMPT = next(prompt for name, prompt, _think, _image in harness.CASES if name == "math")
+
+
+def template_arguments(effort: str) -> dict:
+    """The chat-template arguments of one level: thinking is on for every level but `off`."""
+    return {"enable_thinking": effort != "off", "reasoning_effort": effort}
 
 
 def efforts(text: str) -> list[str]:
@@ -111,7 +117,7 @@ def main(argv=None) -> int:
                         None,
                         True,
                         max_tokens=args.max_tokens,
-                        template={"reasoning_effort": effort},
+                        template=template_arguments(effort),
                     )
                 except Exception as error:
                     harness.append_row(rows_path, {"effort": effort, "error": str(error)})
