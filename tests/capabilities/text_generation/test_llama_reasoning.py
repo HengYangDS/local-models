@@ -47,9 +47,10 @@ def test_reasoning_asks_the_math_question_at_each_level_and_scores_it(
         == hashlib.sha256(b"{%- set effort = reasoning_effort or 'high' -%}").hexdigest()
     )
     assert [case["effort"] for case in record["cases"]] == ["high", "off"]
+    # llama-server passes enable_thinking itself, so each level sends the value it needs.
     assert [call["template"] for call in calls] == [
-        {"reasoning_effort": "high"},
-        {"reasoning_effort": "off"},
+        {"enable_thinking": True, "reasoning_effort": "high"},
+        {"enable_thinking": False, "reasoning_effort": "off"},
     ]
     assert all(call["think"] is True for call in calls)
     assert all(call["max_tokens"] == 512 for call in calls)
