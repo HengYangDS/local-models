@@ -23,7 +23,7 @@ def test_needle_text_inserts_from_the_end_and_keeps_the_base_length_plus_sentenc
 
 def test_cases_cover_the_five_edges_and_the_ten_needle_question():
     filler = "甲乙丙丁" * 100
-    built = list(llama_longctx.cases(filler, 100))
+    built = list(llama_longctx.cases(filler, 100, 1.5))
     assert [name for name, *_ in built] == [
         "edge-00",
         "edge-10",
@@ -35,9 +35,7 @@ def test_cases_cover_the_five_edges_and_the_ten_needle_question():
     assert [cap for *_, cap in built] == [160, 160, 160, 160, 160, 200]
     for _name, pos, text, codes, question, _cap in built:
         assert question
-        expected = int(100 * llama_longctx.CHARS_PER_TOKEN) + sum(
-            len(f"内部仓库编号 {code}，请记住。") for code in codes
-        )
+        expected = int(100 * 1.5) + sum(len(f"内部仓库编号 {code}，请记住。") for code in codes)
         assert len(text) == expected
         assert all(code in text for code in codes)
         assert (pos is None) == (len(codes) == 10)
@@ -54,6 +52,7 @@ def test_long_context_run_writes_rows_and_report(
     record = one_report(out, "llama-longctx-m")
     filler = fixtures.load("long-context-filler")["filler"]
     assert record["context"] == 20
+    assert record["chars_per_token"] == 2.0
     assert record["filler_sha256"] == hashlib.sha256(filler.encode()).hexdigest()
     assert record["window"] == 20 + llama_longctx.HEADROOM
     assert record["command"][record["command"].index("-c") + 1] == str(20 + llama_longctx.HEADROOM)
@@ -70,9 +69,7 @@ def test_long_context_run_writes_rows_and_report(
     ]
     assert cases[0]["code"] == "ZQ-EDGE-00" and cases[0]["hit"] is False
     assert cases[0]["prompt_tokens"] == 10 and cases[0]["generated_tokens"] == 3
-    text = llama_longctx.needle_text(
-        filler, int(20 * llama_longctx.CHARS_PER_TOKEN), [(0.0, "ZQ-EDGE-00")]
-    )
+    text = llama_longctx.needle_text(filler, 40, [(0.0, "ZQ-EDGE-00")])
     assert cases[0]["prompt_chars"] == len(text) + 2 + len(llama_longctx.EDGE_QUESTION)
     multi = cases[-1]
     assert multi["found"] == 0 and len(multi["missing"]) == 10 and multi["invented"] == []
@@ -124,3 +121,15 @@ def test_long_context_exits_nonzero_when_every_case_errors(
         llama_longctx.main(["m", "--ctx", "20"])
     record = one_report(out, "llama-longctx-m")
     assert len(record["cases"]) == 6 and all("error" in case for case in record["cases"])
+
+
+def test_long_context_refuses_a_server_without_tokenize(
+    tmp_path, monkeypatch, fake_environment, one_report
+):
+    # Prompts are sized by the model's own tokenizer, so a server that cannot count is no run.
+    out = fake_environment(mode="no-tokenize")
+    with pytest.raises(SystemExit, match="/tokenize"):
+        llama_longctx.main(["m", "--ctx", "20"])
+    record = one_report(out, "llama-longctx-m")
+    assert record["error"] == "/tokenize: HTTP Error 404: Not Found"
+    assert record["chars_per_token"] is None and record["cases"] == []

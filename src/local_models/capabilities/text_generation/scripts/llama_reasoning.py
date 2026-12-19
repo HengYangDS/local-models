@@ -1,18 +1,21 @@
-"""Ask one llama.cpp GGUF package the smoke's math question at each Qwen4 reasoning effort.
+"""Ask one llama.cpp GGUF package the smoke's math question at each level of its thinking switch.
 
-Starts `llama-server` on a catalog `llama-cpp` package at 8192 tokens and sends the math question
-of the `llama-smoke` cases once per effort level (`xhigh`, `high`, `low`, `off` by default) with
-`chat_template_kwargs: {"enable_thinking": level != "off", "reasoning_effort": level}`. Both are
-sent because llama-server's default `--reasoning auto` passes `enable_thinking: true` itself, and
-the Qwen4 template refuses `true` with `off` and `false` with any other level. It refuses a
-server whose chat template (read from `/props`) does not mention `reasoning_effort`, because
-the levels would then not select different efforts. Each row records the reasoning and answer
+Starts `llama-server` on a catalog `llama-cpp` package at 8192 tokens, reads the chat template
+from `/props` and sends the math question of the `llama-smoke` cases once per level of the switch
+the template reads. A template that reads `reasoning_effort` (Qwen4) is asked at `xhigh`, `high`,
+`low` and `off` with `chat_template_kwargs: {"enable_thinking": level != "off",
+"reasoning_effort": level}`: both are sent because llama-server's default `--reasoning auto`
+passes `enable_thinking: true` itself, and the Qwen4 template refuses `true` with `off` and
+`false` with any other level. A template that reads only `enable_thinking` (Nemotron) is asked
+at `on` and `off`. A template that reads neither is refused, because no level would then change
+what the model is asked, and so is a level the template's switch does. Each row records the
+reasoning and answer
 text, their lengths, token counts, rates, wall time, resident size and the deterministic score of
 the final answer (`3^7 = 2187` and units digit `1`). Rows, summary JSON and the server log are
 written with the UTC start time under `build/evidence/text-generation/`; the watchdog stops the
 server at the host's memory stop line.
 
-Usage: local-models eval text-generation llama-reasoning <model> [--efforts xhigh,high,low,off]
+Usage: local-models eval text-generation llama-reasoning <model> [--efforts LEVEL,...]
        [--ctx N] [--port N] [--max-tokens N]
 """
 
@@ -30,14 +33,26 @@ from datetime import UTC, datetime
 import answer_rubric
 import llama_smoke as harness
 
-EFFORTS = ("xhigh", "high", "low", "off")
+# Each thinking switch a chat template may read: its levels and the arguments of one level.
+SWITCHES = {
+    "reasoning_effort": (
+        ("xhigh", "high", "low", "off"),
+        lambda level: {"enable_thinking": level != "off", "reasoning_effort": level},
+    ),
+    "enable_thinking": (("on", "off"), lambda level: {"enable_thinking": level == "on"}),
+}
 MAX_TOKENS = 2048
 MATH_PROMPT = next(prompt for name, prompt, _think, _image in harness.CASES if name == "math")
 
 
-def template_arguments(effort: str) -> dict:
-    """The chat-template arguments of one level: thinking is on for every level but `off`."""
-    return {"enable_thinking": effort != "off", "reasoning_effort": effort}
+def switch(template: str) -> str | None:
+    """The thinking switch the chat template reads, the richer one first; None for neither."""
+    return next((name for name in SWITCHES if name in template), None)
+
+
+def template_arguments(name: str, level: str) -> dict:
+    """The chat-template arguments of one level of the named switch."""
+    return SWITCHES[name][1](level)
 
 
 def efforts(text: str) -> list[str]:
@@ -55,14 +70,14 @@ def main(argv=None) -> int:
     parser.add_argument("model", help="catalog model name whose runtime is llama-cpp")
     parser.add_argument(
         "--efforts",
-        default=",".join(EFFORTS),
-        help="comma-separated reasoning_effort levels (default xhigh,high,low,off)",
+        default="",
+        help="comma-separated levels of the template's switch (default all of them)",
     )
     parser.add_argument("--ctx", type=int, default=harness.CTX, help="context size in tokens")
     parser.add_argument("--port", type=int, default=0, help="port to serve on; default a free one")
     parser.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="generation cap")
     args = parser.parse_args(argv)
-    levels = efforts(args.efforts)
+    requested = efforts(args.efforts) if args.efforts else None
 
     target = harness.resolve(args.model)
     model = target["model"]
@@ -85,6 +100,7 @@ def main(argv=None) -> int:
         "prompt": MATH_PROMPT,
         "sources": harness.sources(__file__, harness.__file__, answer_rubric.__file__),
         "chat_template_sha256": None,
+        "switch": None,
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "load_seconds": None,
         "cases": [],
@@ -101,8 +117,20 @@ def main(argv=None) -> int:
         if run["load_seconds"] is not None:
             template = harness.props(run["base"]).get("chat_template") or ""
             record["chat_template_sha256"] = hashlib.sha256(template.encode()).hexdigest()
-            if "reasoning_effort" not in template:
-                record["error"] = "the chat template does not read reasoning_effort"
+            record["switch"] = switch(template)
+            if record["switch"] is None:
+                record["error"] = (
+                    "the chat template reads neither reasoning_effort nor enable_thinking"
+                )
+            else:
+                accepted = SWITCHES[record["switch"]][0]
+                levels = requested or list(accepted)
+                unknown = [level for level in levels if level not in accepted]
+                if unknown:
+                    record["error"] = (
+                        f"{', '.join(unknown)} not a level of {record['switch']} "
+                        f"({', '.join(accepted)})"
+                    )
         if run["load_seconds"] is not None and not record.get("error"):
             print(
                 f"loaded {args.model} in {record['load_seconds']}s on {run['base']}",
@@ -117,7 +145,7 @@ def main(argv=None) -> int:
                         None,
                         True,
                         max_tokens=args.max_tokens,
-                        template=template_arguments(effort),
+                        template=template_arguments(record["switch"], effort),
                     )
                 except Exception as error:
                     harness.append_row(rows_path, {"effort": effort, "error": str(error)})

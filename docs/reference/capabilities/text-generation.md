@@ -63,8 +63,9 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
 contexts. Evaluations: `local-models eval text-generation smoke` and `long-context` (against
 Ollama), `llama-smoke <model>` (starts `llama-server` on a catalog `llama-cpp` package),
 `llama-long-context <model> [--ctx N]` (the needle prompts through `llama-server`, 131,072
-tokens by default), `llama-reasoning <model>` (the math question at each Qwen4
-`reasoning_effort` level) and `answer-score <target> ...` (the four smoke answers scored by a
+tokens of the model's own tokenizer by default), `llama-reasoning <model>` (the math question
+at each level of the thinking switch the chat template reads: Qwen4's `reasoning_effort`, or
+`enable_thinking` on and off) and `answer-score <target> ...` (the four smoke answers scored by a
 fixed rubric for each `ollama:<model>` or `llama:<model>` target, back to back); all of these
 need a ticket. `peak-rss` samples a llama-server's resident memory.
 

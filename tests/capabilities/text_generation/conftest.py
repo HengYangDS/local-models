@@ -51,7 +51,14 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, {"model_path": self.server.model_path,
                              "chat_template": os.environ.get("FAKE_TEMPLATE", "")})
     def do_POST(self):
-        self.rfile.read(int(self.headers["Content-Length"]))
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])) or b"{}")
+        if self.path == "/tokenize":
+            # Two characters a token, so a run's prompt sizes are known exactly.
+            if mode == "no-tokenize":
+                self.reply(404, {"error": "no tokenize"})
+            else:
+                self.reply(200, {"tokens": list(range(len(body.get("content", "")) // 2))})
+            return
         if mode == "fail-posts":
             self.reply(500, {"error": "boom"})
             return
