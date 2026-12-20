@@ -1,7 +1,7 @@
 # Who runs a local model on this host today. A pin is where the consumer names its model: `doctor`
 # reads it and checks it against the capability's chosen and alternative models. A setting is a
-# value a consumer sends to a shared runtime: `doctor` compares it with the value the runtime
-# declares, or reports callers that send different values when it declares none.
+# value a consumer sends to a shared runtime: `doctor` compares a keep_alive with the value the
+# runtime declares, and reports callers that send different values for any other setting.
 # A run is where a consumer names a file of this repository that it starts by path: `doctor` reports
 # a command that names another file, or a copy that does not exist.
 # Projects that may need a model but do not run one yet are in docs/reference/consumers.md.
