@@ -1,0 +1,17 @@
+## 1. Reconcile the page
+
+- [ ] 1.1 Rewrite `docs/reference/consumers.md` against `catalog/consumers.toml` and the
+      capability pages; done when the declared consumers, their capability keys and the remaining
+      repositories agree with the catalog, and no model choice or measured number is restated.
+- [ ] 1.2 Update the `reference/consumers.md` row of `docs/README.md`; done when the description
+      matches the page.
+
+## 2. Guard
+
+- [ ] 2.1 Add `tests/core/test_reference_pages.py`; done when it checks the capability pages'
+      status lines and the consumers table against the catalog, and fails on a disagreement.
+
+## 3. Checks
+
+- [ ] 3.1 Have the change read by an independent reader; done when every finding is answered.
+- [ ] 3.2 Run `mise run check`; done when it exits 0.
