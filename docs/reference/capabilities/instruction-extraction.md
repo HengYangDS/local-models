@@ -39,9 +39,11 @@ Hindsight keeps loaded, so both share one runner.
 ## Limits and unproved
 
 Real use has been replayed on 100 messages only; acceptance on the first 100 real
-proposals is not done. Every caller of the shared Ollama runner sets `keep_alive`, and the
-last request wins; the values differ today (`local-models doctor` reports them), and
-settling them is the owner's decision.
+proposals is not done. Every caller of the shared Ollama runner sets `keep_alive` and the last
+request wins: Hindsight's five entries and this sidecar all send the 15 minutes the catalog
+declares (`runtimes.ollama` `keep_alive`, the owner's decision of 2026-12-20), and `local-models
+doctor` reports a caller that sends another value. The runner therefore stays loaded up to 15
+minutes after a call.
 
 ## Research
 

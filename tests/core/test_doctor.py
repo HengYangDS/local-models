@@ -129,6 +129,31 @@ def test_one_consumer_sending_two_values_is_a_conflict(tmp_path):
     assert found == ["runtimes.ollama: callers send different keep_alive: a='5m', a='60s'"]
 
 
+DECLARED = SERVER + 'keep_alive = "15m"\n'
+TWO_CALLERS = (
+    "[a]\nuses = []\n"
+    'settings = [{ file = "fa", key = "keep", runtime = "ollama", setting = "keep_alive" }]\n'
+    "[b]\nuses = []\n"
+    'settings = [{ file = "fb", key = "keep", runtime = "ollama", setting = "keep_alive" }]\n'
+)
+
+
+def test_every_caller_sends_the_declared_keep_alive(tmp_path):
+    c = make(tmp_path, DECLARED, TWO_CALLERS)
+    assert doctor.consumers(c, lambda file, key: "15m") == []
+    found = doctor.consumers(c, lambda file, key: {"fa": "15m", "fb": "30m"}[file])
+    assert found == [
+        "runtimes.ollama: callers send keep_alive other than the declared '15m': b='30m'"
+    ]
+
+
+def test_a_declared_keep_alive_needs_a_declared_caller(tmp_path):
+    c = make(tmp_path, DECLARED)
+    assert doctor.consumers(c, lambda file, key: "15m") == [
+        "runtimes.ollama: no declared caller sends keep_alive, declared '15m'"
+    ]
+
+
 def test_weight_records(tmp_path):
     c = make(tmp_path, SERVER)
     record = tmp_path / "weights" / "pkg.tsv"

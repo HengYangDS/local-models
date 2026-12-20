@@ -67,7 +67,9 @@ Direct use, without an evaluation:
    `catalog/consumers.toml`). Look at all
    callers together:
    - Keep-alive: every request with `keep_alive` resets the runner's keep time, and the last
-     caller wins (Ollama 0.40.22, `server/sched.go` lines 551 to 552).
+     caller wins (Ollama 0.40.22, `server/sched.go` lines 551 to 552). So every caller sends the
+     one value the catalog declares (`runtimes.ollama` `keep_alive`), and `doctor` reports a
+     caller that sends another.
    - Runner options: a request whose `num_ctx`, `num_batch` or `draft_num_predict` differs from
      the loaded runner makes Ollama reload it whole (log line `runner options changed`). Judge
      by the llama-server arguments in Ollama's log, not by the other caller's configuration
@@ -76,8 +78,9 @@ Direct use, without an evaluation:
      caller's long request can time out a short one.
 
    Before changing a shared resource, list all its callers and unloaders (Ollama's log,
-   `lsof -i :11434`, each caller's configuration). `local-models doctor` reports the callers
-   declared in `catalog/consumers.toml` that send different values.
+   `lsof -i :11434`, each caller's configuration). `local-models doctor` compares the callers
+   declared in `catalog/consumers.toml` with the runtime's declared value, and reports differing
+   values when it declares none.
 
 5. **Wall-clock time does not compare across batches.** The same model with the same settings
    varies by up to a factor of two with the disk cache and concurrency (an LTX-2.3 4-second clip

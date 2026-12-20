@@ -112,6 +112,11 @@ def test_a_consistent_catalog_loads(tmp_path):
             "run 'k' names no script",
         ),
         ("runtimes.toml", "stray = 1\n", "runtimes.toml: 'stray' is not a table"),
+        (
+            "runtimes.toml",
+            RUNTIMES.replace("shared = true", 'shared = false\nkeep_alive = "15m"'),
+            "keep_alive needs shared = true",
+        ),
         ("capabilities.toml", 'stray = "x"\n', "capabilities.toml: 'stray' is not a table"),
     ],
 )
