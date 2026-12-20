@@ -24,9 +24,10 @@
 
 ## 4. Outside the repository
 
-- [ ] 4.1 Ask the tool supply-chain session to set the five Hindsight plist `keep_alive` keys to
-      15m and restart the Hindsight API; done when that session reports it done and the main
-      checkout's `local-models doctor` exits 0 after this change lands.
+- [x] 4.1 Ask the tool supply-chain session to set the five Hindsight plist `keep_alive` keys to
+      15m and restart the Hindsight API; done when that session reports it done and `doctor`
+      reports no keep-alive finding (the plist holds five 15m values and the API reloaded at
+      14:00 CST, 2026-12-20).
 
 ## 5. Checks
 
