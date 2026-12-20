@@ -15,6 +15,8 @@ from local_models.core.paths import REPO
 REFERENCE = REPO / "docs" / "reference"
 CONSUMERS_HEADING = "## Running a model today"
 CAPABILITY_KEY = re.compile(r"`([a-z]+(?:-[a-z]+)*)`")
+# A repository name and filmkit's command, not capability keys.
+NOT_CAPABILITIES = {"ethos-film", "supply"}
 
 
 def keys(cell):
@@ -57,5 +59,4 @@ def test_consumers_page_table_is_the_catalog_consumers():
 def test_consumers_page_names_only_declared_capabilities():
     c = catalog.load()
     text = (REFERENCE / "consumers.md").read_text(encoding="utf-8")
-    # `supply` is filmkit's command, not a capability key.
-    assert set(CAPABILITY_KEY.findall(text)) - {"supply"} <= set(c.capabilities)
+    assert set(CAPABILITY_KEY.findall(text)) - NOT_CAPABILITIES <= set(c.capabilities)
