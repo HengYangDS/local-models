@@ -14,5 +14,5 @@
 
 ## 3. Checks
 
-- [ ] 3.1 Have the change read by an independent reader; done when every finding is answered.
+- [x] 3.1 Have the change read by an independent reader; done when every finding is answered.
 - [x] 3.2 Run `mise run check`; done when it exits 0.
