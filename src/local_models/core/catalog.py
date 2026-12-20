@@ -32,6 +32,8 @@ class Runtime:
     package: str = ""
     module: str = ""
     shared: bool = False
+    # For a shared runtime: the keep_alive every declared caller must send; checked by `doctor`.
+    keep_alive: str = ""
     # For an interpreter started through another program, such as uvx: the arguments after it.
     args: tuple[str, ...] = ()
 
@@ -183,6 +185,8 @@ def _check(catalog: Catalog) -> None:
     for runtime in catalog.runtimes.values():
         if runtime.kind not in RUNTIME_KINDS:
             raise Invalid(f"runtimes.toml: [{runtime.name}] kind {runtime.kind!r}")
+        if runtime.keep_alive and not runtime.shared:
+            raise Invalid(f"runtimes.toml: [{runtime.name}] keep_alive needs shared = true")
     for model in catalog.models.values():
         if model.runtime not in catalog.runtimes:
             raise Invalid(f"models.toml: [{model.name}] runtime {model.runtime!r} is not declared")

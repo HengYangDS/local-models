@@ -74,7 +74,8 @@ def runtimes(c: catalog_module.Catalog, opener, run=subprocess.run) -> list[str]
 
 
 def consumers(c: catalog_module.Catalog, read: Callable = pins.read) -> list[str]:
-    """Each consumer pin that differs from its capability's models, and each conflicting setting."""
+    """Each pin that differs from its capability's models, and each setting at variance with its
+    runtime's declared value or, when it declares none, with another caller's."""
     found = []
     for consumer in c.consumers.values():
         for pin in consumer.pins:
@@ -110,6 +111,22 @@ def consumers(c: catalog_module.Catalog, read: Callable = pins.read) -> list[str
                 found.append(f"consumers.{consumer.name} ({pin.file} {pin.key}): {error}")
                 continue
             values[(pin.runtime, pin.setting)].append((consumer.name, value))
+    for runtime in c.runtimes.values():
+        if not runtime.keep_alive:
+            continue
+        sent = values.pop((runtime.name, "keep_alive"), [])
+        if not sent:
+            found.append(
+                f"runtimes.{runtime.name}: no declared caller sends keep_alive, "
+                f"declared {runtime.keep_alive!r}"
+            )
+        wrong = [(name, value) for name, value in sent if value != runtime.keep_alive]
+        if wrong:
+            listed = ", ".join(f"{name}={value!r}" for name, value in wrong)
+            found.append(
+                f"runtimes.{runtime.name}: callers send keep_alive other than the declared "
+                f"{runtime.keep_alive!r}: {listed}"
+            )
     for (runtime, setting), sent in sorted(values.items()):
         if len({json.dumps(value, sort_keys=True) for _, value in sent}) > 1:
             listed = ", ".join(f"{name}={value!r}" for name, value in sent)

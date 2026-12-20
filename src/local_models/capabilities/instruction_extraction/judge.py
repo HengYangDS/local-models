@@ -47,19 +47,19 @@ DEFAULT_TIMEOUT = 8
 CONTEXT_LIMIT = 4000
 # How long Ollama keeps the model loaded after a sidecar call. Its default is 5 minutes, and a cold
 # load (about 15.6 s on 2026-12-15) outlasts the hook's 8 s, so the first proposal after every idle
-# gap timed out (4 of the first 5 live calls). The owner chose 30 minutes on 2026-12-15, trading
-# about 22 GiB resident (measured 2026-12-15 18:31: llama-server RSS 21.9 GiB, mostly the mapped
-# model file; Ollama's /api/ps size 20.4 GiB) during and after work for
-# proposals that arrive. Only the sidecar passes it; a batch run sends none and so leaves the loaded
-# runner's duration as it found it (Ollama's default applies only to a runner it loads itself).
+# gap timed out (4 of the first 5 live calls). The owner chose 30 minutes on 2026-12-15 and, on
+# 2026-12-20, 15 minutes for every caller of the shared runner: catalog/runtimes.toml [ollama]
+# declares that value and `doctor` reports a caller that sends another. About 22 GiB stay resident
+# while it is set (measured 2026-12-15 18:31: llama-server RSS 21.9 GiB, mostly the mapped model
+# file; Ollama's /api/ps size 20.4 GiB).
 # Known limit (Ollama log, 2026-12-15 17:39): keep_alive applies only once a load completes;
 # a cold call that times out closes the connection and Ollama aborts the load.
-# Known limit (Ollama 0.40.22 server/sched.go:551-552, useLoadedRunner): every request that carries
-# keep_alive overwrites the shared runner's idle duration, so the last caller wins.
-# Hindsight's calls
-# on the same runner carry 15m, 5m or 60s (io.vectorize.hindsight.api.plist, *_EXTRA_BODY), and
-# after one of them the 30 minutes set here no longer hold. Changing that is Hindsight's config.
-KEEP_ALIVE = "30m"
+# Known limit (Ollama 0.40.22 server/sched.go:551-552, useLoadedRunner): a request that carries
+# keep_alive overwrites the shared runner's idle duration, so the last caller wins (observed on
+# 2026-12-16: a Hindsight call shortened the sidecar's 30 minutes to 5); a request without it leaves
+# the duration as it is. Hindsight's five *_EXTRA_BODY entries in io.vectorize.hindsight.api.plist
+# send this same value.
+KEEP_ALIVE = "15m"
 # Because a cold call cannot wait for its own load, the sidecar first asks Ollama what is loaded (it
 # answers in milliseconds). When the model is not loaded and no other model is either, it starts the
 # load in a detached process and abstains; when any other model is loaded (a host ticket's work,
