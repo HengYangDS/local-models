@@ -12,12 +12,13 @@ after the catalog chose models for both.
 ## What Changes
 
 - `docs/reference/consumers.md` lists the declared consumers with the capability keys each uses,
-  lists the other repositories under `~/projects` that carry an `.ethos/` directory by the
-  capabilities they would use or need, and cites capability pages instead of restating models and
-  numbers.
-- A test reads the capability pages' status lines and the consumers page's table against
-  `catalog/`, so a change to a chosen model or a consumer fails until the pages agree.
-- `docs/README.md` describes the page by what it now holds.
+  lists the other canonical repositories under `~/projects` that carry an `.ethos/` directory by
+  the capabilities they would use or need, and cites capability pages instead of restating models
+  and numbers.
+- A test checks the consumers page's table against `catalog/consumers.toml`, that the capability
+  pages are exactly the chosen capabilities, and that every capability key the page names is
+  declared in the catalog.
+- `docs/README.md` and `docs/reference/README.md` describe the page by what it now holds.
 
 ## Capabilities
 
@@ -33,4 +34,5 @@ None.
 
 - `docs/reference/consumers.md`
 - `docs/README.md`
+- `docs/reference/README.md`
 - `tests/core/test_reference_pages.py`
