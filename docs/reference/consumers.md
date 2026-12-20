@@ -11,12 +11,12 @@ relations:
 Who uses a local model on this host, and who may. A consumer that runs a model today is declared
 in [catalog/consumers.toml](../../catalog/consumers.toml): the capabilities it uses, the file and
 key of each pin, the settings it sends to a shared runtime and the files of this repository it
-starts. `local-models doctor` checks those declarations against the host. The repositories under
-`~/projects` that carry an `.ethos/` directory and run no model yet come next, with the
-capabilities they would use, followed by those that should not be connected to a model. Each
-capability's model and measured numbers are in [capabilities/README.md](capabilities/README.md)
-and its page; this page names capability keys, not models. A first version was written on
-2026-12-10 and is in git history.
+starts. `local-models doctor` checks those declarations against the host. The canonical
+repositories under `~/projects` that carry an `.ethos/` directory and run no model yet come next,
+with the capabilities they would use; their `-candidate-dev` worktrees are not listed. Those
+that should not be connected to a model come last. Each capability's model and measured numbers
+are in [capabilities/README.md](capabilities/README.md) and its page; this page names capability
+keys, not models. A first version was written on 2026-12-10 and is in git history.
 
 ## Running a model today
 
@@ -29,17 +29,17 @@ and its page; this page names capability keys, not models. A first version was w
 | semble          | `code-retrieval`                                             |
 | symphron        | `instruction-extraction`                                     |
 
-hindsight, opencode and semble run their models outside a repository of this host; filmkit,
-rethinking-work and symphron are repositories under `~/projects`. When a consumer starts or
-stops running a model, `catalog/consumers.toml` changes first and this table follows it.
+hindsight, opencode and semble are not repositories on this host; filmkit, rethinking-work and
+symphron are repositories under `~/projects`. When a consumer starts or stops running a model,
+`catalog/consumers.toml` changes first and this table follows it.
 
 ## May need a model, none yet
 
 | Repository                      | What it does                                              | Capabilities it would use                                                                                                                                                                                                                                                      |
 | ------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | architecture-publisher          | Draws a repository's architecture as plates and web pages | `text-generation` on the author side, reading the repository and writing `model.json`; `visual-understanding` on the review side, looking at the plates for layout defects                                                                                                     |
-| ddwg-film                       | Explainer film of seven documents, 1500 seconds           | `speech-recognition`, `speech-alignment`, `speech-synthesis`, as filmkit. The film is designed without music, and its visuals are drawn by code; adding music or motion would use `music-generation` or `video-generation`, which the catalog chooses and no consumer uses yet |
-| ethos-film                      | ETHOS introduction film, 900 seconds                      | The same three speech capabilities as filmkit                                                                                                                                                                                                                                  |
+| ddwg-film                       | Explainer film of seven documents                         | `speech-recognition`, `speech-alignment`, `speech-synthesis`, as filmkit. The film is designed without music, and its visuals are drawn by code; adding music or motion would use `music-generation` or `video-generation`, which the catalog chooses and no consumer uses yet |
+| ethos-film                      | ETHOS introduction film                                   | The same three speech capabilities as filmkit                                                                                                                                                                                                                                  |
 | data-department-work-guidelines | A document set, symmetric in Chinese and English          | `text-generation` (the catalog omits `translation`: the general model translates the whole set in context); `speech-synthesis` for a read-aloud edition                                                                                                                        |
 | dmgr                            | Builds and caches financial data                          | `text-generation` to turn announcements and reports into structured fields; `text-embedding` to find datasets by description                                                                                                                                                   |
 | web-ingestion-benchmark         | Controlled web ingestion and evidence capture             | `text-classification` to tell page types apart, and optionally `text-generation` to check the quality of extracted main text                                                                                                                                                   |
@@ -58,22 +58,23 @@ samples yet; the other four have not been connected to a model.
 | openai-responses-proxy-rust | The same proxy rewritten in Rust                | The same reason as the proxy                                                                                                         |
 | architecture-publications   | The models and finished output of several works | A container for works; the works borrow architecture-publisher's side instead                                                        |
 | data-department-recruitment | Recruitment methodology and job packages        | It holds documents and rules; nothing in it calls a model                                                                            |
-| local-models                | This repository                                 | It declares and checks the models; it runs none of its own                                                                           |
+| local-models                | This repository                                 | It declares and checks the models; it runs none for a consumer                                                                       |
 | toolchain-management        | This host's user-level software, declared once  | It compares a declaration with what is installed; nothing in it calls a model                                                        |
 
 ## Extended view
 
-**1. Capabilities are shared, not bought per project.** Each capability has one chosen model in the
-catalog, and the declared consumers show the sharing: `text-generation` serves hindsight, opencode
-and rethinking-work; `speech-synthesis` serves filmkit and rethinking-work. Giving each project its
-own model would leave as many sets of weights, dependencies and licences on the same machine.
+**1. Capabilities are shared, not bought per project.** Each capability's chosen model or models
+are declared once in the catalog, and the declared consumers show the sharing: `text-generation`
+serves hindsight, opencode and rethinking-work; `speech-synthesis` serves filmkit and
+rethinking-work. Giving each project its own model would leave as many sets of weights,
+dependencies and licences on the same machine.
 
 **2. Not every project should be connected to a model, and this belongs in the design.** A
 generative model in a deterministic engine turns recomputable verdicts into results that cannot be
 recomputed; in a channel it blurs who is speaking.
 
-**3. Where a model enters a build chain, pin it.** filmkit pins its speech models to a revision, so
-after `supply` its build is fully offline. A project whose output depends on a model
+**3. Where a model enters a build chain, pin it.** filmkit takes its speech models as pinned
+supplies, and its build is fully offline after `supply`. A project whose output depends on a model
 (architecture-publisher's plates, the guidelines' translation, dmgr's extraction) should take it as
 a supply step with a pinned version, not a call at run time; otherwise the same source run twice
 gives different results. A pin fixes which model runs, not whether its output is right: where a
@@ -83,15 +84,15 @@ the build needs a check of the result itself.
 **4. Connect the places that decide something first.** symphron's reading judgments run through the
 declared `instruction-extraction` sidecar ([its page](capabilities/instruction-extraction.md)).
 architecture-publisher's author side is the open one: the model is written as `model.json` today,
-and the catalog's model for `text-generation` has been measured on long context and tool calls
+and the catalog's model for `text-generation` has been measured on long context
 ([its page](capabilities/text-generation.md)).
 
 **5. Listening is a capability of its own, not mixed with transcription.** Only `audio-understanding`
-models listen for environmental sounds and emotion; transcription belongs to `speech-recognition`.
-No project needs it yet: the films check their narration through transcription, not by listening
-for environmental sounds. Its emotion answers are not labels — they follow the order of the
-options ([audio-understanding](capabilities/audio-understanding.md)) — so connect it only when a
-project needs a sound or an emotion judged, not to make the set complete.
+covers environmental sounds and emotion; transcription belongs to `speech-recognition`. No project
+needs it yet: the films check their narration through transcription, not by listening for
+environmental sounds. Its emotion answers are not labels — in English they follow the order of
+the options ([audio-understanding](capabilities/audio-understanding.md)) — so connect it only
+when a project needs a sound or an emotion judged, not to make the set complete.
 
 **6. Do not confuse capabilities with models.** Music, a title sequence or animation for the films is
 a capability gap, not something a change of model solves: the catalog chooses models for
