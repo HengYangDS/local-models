@@ -30,5 +30,5 @@
 
 ## 5. Checks
 
-- [ ] 5.1 Run `mise run check`, have the change read by an independent reader and answer the
+- [x] 5.1 Run `mise run check`, have the change read by an independent reader and answer the
       findings; done when check exits 0 and every finding is answered.

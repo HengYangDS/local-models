@@ -143,14 +143,46 @@ def test_every_caller_sends_the_declared_keep_alive(tmp_path):
     assert doctor.consumers(c, lambda file, key: "15m") == []
     found = doctor.consumers(c, lambda file, key: {"fa": "15m", "fb": "30m"}[file])
     assert found == [
-        "runtimes.ollama: callers send keep_alive other than the declared '15m': b='30m'"
+        "runtimes.ollama: callers send keep_alive other than the declared '15m': b (keep)='30m'"
+    ]
+    found = doctor.consumers(c, lambda file, key: {"fa": "5m", "fb": "30m"}[file])
+    assert found == [
+        "runtimes.ollama: callers send keep_alive other than the declared '15m':"
+        " a (keep)='5m', b (keep)='30m'"
     ]
 
 
 def test_a_declared_keep_alive_needs_a_declared_caller(tmp_path):
     c = make(tmp_path, DECLARED)
     assert doctor.consumers(c, lambda file, key: "15m") == [
-        "runtimes.ollama: no declared caller sends keep_alive, declared '15m'"
+        "runtimes.ollama: no consumer declares keep_alive, declared '15m'"
+    ]
+
+
+def test_an_unreadable_keep_alive_is_not_a_missing_declaration(tmp_path):
+    def read(file, key):
+        raise pins.Unreadable(f"{file}: missing")
+
+    c = make(tmp_path, DECLARED, TWO_CALLERS)
+    assert doctor.consumers(c, read) == [
+        "consumers.a (fa keep): fa: missing",
+        "consumers.b (fb keep): fb: missing",
+    ]
+
+
+def test_other_settings_keep_the_different_values_check(tmp_path):
+    consumers = (
+        "[a]\nuses = []\nsettings = [\n"
+        '  { file = "fa", key = "keep", runtime = "ollama", setting = "keep_alive" },\n'
+        '  { file = "fa", key = "draft", runtime = "ollama", setting = "draft_num_predict" },\n]\n'
+        "[b]\nuses = []\nsettings = [\n"
+        '  { file = "fb", key = "keep", runtime = "ollama", setting = "keep_alive" },\n'
+        '  { file = "fb", key = "draft", runtime = "ollama", setting = "draft_num_predict" },\n]\n'
+    )
+    values = {("fa", "keep"): "15m", ("fb", "keep"): "15m", ("fa", "draft"): 4, ("fb", "draft"): 8}
+    c = make(tmp_path, DECLARED, consumers)
+    assert doctor.consumers(c, lambda file, key: values[(file, key)]) == [
+        "runtimes.ollama: callers send different draft_num_predict: a=4, b=8"
     ]
 
 

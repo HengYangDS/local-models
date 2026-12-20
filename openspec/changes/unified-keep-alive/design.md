@@ -29,15 +29,18 @@ sidecar's 30 minutes to 5.
 
 ## Decisions
 
-- **D1 — One declared value on the shared runtime.** `Runtime.keep_alive` (string, default empty)
-  is read from `runtimes.toml [ollama] keep_alive = "15m"`. The catalog rejects a keep-alive value
-  on a runtime not marked `shared`.
+- **D1 — One declared value on the shared runtime.** `Runtime.keep_alive` (string or `None`,
+  default `None` so that an empty value cannot pass as absent) is read from
+  `runtimes.toml [ollama] keep_alive = "15m"`. The catalog rejects a keep-alive value that is not
+  a non-empty string, on a runtime not marked `shared`, or on a runtime that is not a server.
 - **D2 — Doctor compares against the declared value.** In `doctor.consumers`, when a runtime
   declares `keep_alive`, each declared caller's `keep_alive` setting is compared with it, and the
-  finding names the runtime, the declared value and each deviating caller with its value. A
-  runtime that declares the value and has no declared caller is a finding too, so removing the
-  declarations cannot turn the check into a pass by default. Settings without a declared value
-  keep the present "callers send different values" check.
+  finding names the runtime, the declared value, and each deviating caller with its consumer
+  name, pin key and value. A runtime that declares the value and that no consumer declares a
+  caller for is a finding too, so removing the declarations cannot turn the check into a pass by
+  default; a declared setting whose sources cannot be read is reported as unreadable only, not as
+  missing. Settings without a declared value keep the present "callers send different values"
+  check.
 - **D3 — The sidecar keeps sending the value on both its load request and its judged call.**
   `KEEP_ALIVE` stays the one Python constant, now `15m`; the warm-up load and the judged call
   share it.

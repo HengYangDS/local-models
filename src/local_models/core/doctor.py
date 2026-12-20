@@ -102,34 +102,36 @@ def consumers(c: catalog_module.Catalog, read: Callable = pins.read) -> list[str
                 found.append(f"{where}: {error}")
                 continue
             found.extend(f"{where}: {line}" for line in _run_differences(value, pin.script))
-    values: dict[tuple[str, str], list[tuple[str, object]]] = defaultdict(list)
+    values: dict[tuple[str, str], list[tuple[str, str, object]]] = defaultdict(list)
+    declared: set[tuple[str, str]] = set()
     for consumer in c.consumers.values():
         for pin in consumer.settings:
+            declared.add((pin.runtime, pin.setting))
             try:
                 value = read(pin.file, pin.key)
             except pins.Unreadable as error:
                 found.append(f"consumers.{consumer.name} ({pin.file} {pin.key}): {error}")
                 continue
-            values[(pin.runtime, pin.setting)].append((consumer.name, value))
+            values[(pin.runtime, pin.setting)].append((consumer.name, pin.key, value))
     for runtime in c.runtimes.values():
-        if not runtime.keep_alive:
+        if runtime.keep_alive is None:
             continue
         sent = values.pop((runtime.name, "keep_alive"), [])
-        if not sent:
+        if (runtime.name, "keep_alive") not in declared:
             found.append(
-                f"runtimes.{runtime.name}: no declared caller sends keep_alive, "
+                f"runtimes.{runtime.name}: no consumer declares keep_alive, "
                 f"declared {runtime.keep_alive!r}"
             )
-        wrong = [(name, value) for name, value in sent if value != runtime.keep_alive]
+        wrong = [(name, key, value) for name, key, value in sent if value != runtime.keep_alive]
         if wrong:
-            listed = ", ".join(f"{name}={value!r}" for name, value in wrong)
+            listed = ", ".join(f"{name} ({key})={value!r}" for name, key, value in wrong)
             found.append(
                 f"runtimes.{runtime.name}: callers send keep_alive other than the declared "
                 f"{runtime.keep_alive!r}: {listed}"
             )
     for (runtime, setting), sent in sorted(values.items()):
-        if len({json.dumps(value, sort_keys=True) for _, value in sent}) > 1:
-            listed = ", ".join(f"{name}={value!r}" for name, value in sent)
+        if len({json.dumps(value, sort_keys=True) for _, _, value in sent}) > 1:
+            listed = ", ".join(f"{name}={value!r}" for name, _, value in sent)
             found.append(f"runtimes.{runtime}: callers send different {setting}: {listed}")
     return found
 

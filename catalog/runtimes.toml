@@ -12,8 +12,8 @@ version = "0.40.24"
 # Loaded models are shared: every caller's keep_alive and options reach the same runner.
 shared = true
 # The keep_alive every declared caller of this shared runtime sends; `doctor` reports a caller that
-# sends another value, or a value that no caller declares. The owner chose 15 minutes on 2026-12-20
-# (Hindsight's five plist entries and the judge sidecar).
+# sends another value, and reports when no consumer declares a caller. The owner chose 15 minutes
+# on 2026-12-20 (Hindsight's five plist entries and the judge sidecar).
 keep_alive = "15m"
 
 [mlx-audio]

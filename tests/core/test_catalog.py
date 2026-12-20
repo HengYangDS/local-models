@@ -7,6 +7,7 @@ RUNTIMES = """
 kind = "server"
 location = "http://127.0.0.1:11434"
 shared = true
+keep_alive = "15m"
 [uvx]
 kind = "interpreter"
 location = "/opt/homebrew/bin/uvx"
@@ -62,6 +63,7 @@ def test_a_consistent_catalog_loads(tmp_path):
     assert c.consumers["hindsight"].pins == (catalog.Pin("~/x.plist", "MODEL", "text-generation"),)
     assert c.consumers["hindsight"].settings[0].setting == "keep_alive"
     assert c.runtimes["ollama"].shared
+    assert c.runtimes["ollama"].keep_alive == "15m"
     uvx = c.runtimes["uvx"]
     assert uvx.python() == ["/opt/homebrew/bin/uvx", "--from", "p", "python"]
     assert c.runtimes["venv"].path() == catalog.REPO / "build" / "py"
@@ -114,8 +116,23 @@ def test_a_consistent_catalog_loads(tmp_path):
         ("runtimes.toml", "stray = 1\n", "runtimes.toml: 'stray' is not a table"),
         (
             "runtimes.toml",
-            RUNTIMES.replace("shared = true", 'shared = false\nkeep_alive = "15m"'),
+            RUNTIMES.replace("shared = true", "shared = false"),
             "keep_alive needs shared = true",
+        ),
+        (
+            "runtimes.toml",
+            RUNTIMES.replace('keep_alive = "15m"', 'keep_alive = ""'),
+            "non-empty string",
+        ),
+        (
+            "runtimes.toml",
+            RUNTIMES.replace('keep_alive = "15m"', "keep_alive = 15"),
+            "non-empty string",
+        ),
+        (
+            "runtimes.toml",
+            RUNTIMES.replace('kind = "server"', 'kind = "command"'),
+            "server runtime",
         ),
         ("capabilities.toml", 'stray = "x"\n', "capabilities.toml: 'stray' is not a table"),
     ],

@@ -2,12 +2,10 @@
 
 ### Requirement: The shared-runtime settings of every caller are reported
 
-`doctor` SHALL report, for each runtime that the catalog marks as shared, the keep-alive and option
-values each declared caller sends, so that a caller that overrides the others is visible. When a
-shared runtime declares a keep-alive value, `doctor` SHALL compare every declared caller's
-keep-alive with it, report each caller that sends another value, and report when no declared caller
-sends one. For a setting the runtime does not declare, `doctor` SHALL report callers that send
-different values.
+`doctor` SHALL check the keep-alive and option values each declared caller sends to a runtime that
+the catalog marks as shared, so that a caller that overrides the others is visible. For a setting
+the runtime does not declare, it SHALL report callers that send different values. When a shared
+runtime declares a keep-alive value, it SHALL check every declared caller's keep-alive against it.
 
 #### Scenario: Two callers send different keep-alive values
 
@@ -19,7 +17,7 @@ different values.
 
 - **WHEN** a shared runtime declares a keep-alive value and a declared caller sends another value
 - **THEN** `doctor` exits 1 and names the runtime, the declared value, and each such caller with
-  the value it sends
+  the key it reads and the value it sends
 
 #### Scenario: A declared keep-alive has no declared caller
 
