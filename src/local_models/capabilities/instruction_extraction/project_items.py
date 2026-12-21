@@ -18,6 +18,7 @@ import tomllib
 from pathlib import Path
 
 from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
+from local_models.core import screen
 
 CONFIG = Path.home() / ".config/symphron/config.toml"
 HEAD = re.compile(r"^### ([A-Z]+-\d+) · ([a-z]+) · ([a-z]+)\s*$", re.M)
@@ -136,12 +137,12 @@ def main(argv=None):
         raise SystemExit("refused: no rows to project")
     if args.check:
         seen = {(p["record"], len(p["items"])) for p in projected}
-        print(
-            f"check: {len(projected)} rows, {len(seen)} record/size pairs {sorted(seen)}, "
-            f"mean {chars // len(projected)} chars of items per row"
+        screen.info(
+            f"check: {len(projected)} rows, {len(seen)} record/size pairs {sorted(seen)}, mean "
+            f"{chars // len(projected)} chars of items per row"
         )
         for text, ids in kept[:3]:
-            print(f"  {text[:40]!r} -> {ids}")
+            screen.info(f"  {text[:40]!r} -> {ids}")
         missing = [p["sha256"][:8] for p in projected if not p["items"]]
         if missing:
             raise SystemExit(f"rows without items: {missing[:5]}")
@@ -150,7 +151,7 @@ def main(argv=None):
     with open(out, "w") as stream:
         for record in projected:
             stream.write(json.dumps(record, ensure_ascii=False) + "\n")
-    print(f"wrote {len(projected)} projections to {out}")
+    screen.info(f"wrote {len(projected)} projections to {out}")
 
 
 if __name__ == "__main__":

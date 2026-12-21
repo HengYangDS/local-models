@@ -270,7 +270,9 @@ def test_main_dry_run_prints_the_prompt_and_calls_no_model(monkeypatch, capsys):
     monkeypatch.setattr(judge.sys, "stdin", io.StringIO(json.dumps(payload)))
     judge.main(["--dry-run"])
     system, user = build_prompt(payload)
-    assert capsys.readouterr().out == system + "\n" + user + "\n"
+    raw = capsys.readouterr().out
+    assert raw.startswith('{\n  "schema_version": 1,\n  "ok": true,\n') and raw.endswith("}\n")
+    assert json.loads(raw) == {"schema_version": 1, "ok": True, "system": system, "user": user}
 
 
 def test_main_reads_the_payload_and_prints_the_answer(monkeypatch, capsys):
@@ -294,6 +296,8 @@ def test_main_reads_the_payload_and_prints_the_answer(monkeypatch, capsys):
     )
     judge.main(["--model", "m", "--url", "http://x/api/chat"])
     answer = json.loads(capsys.readouterr().out)
+    assert list(answer)[:2] == ["schema_version", "ok"]
+    assert answer["schema_version"] == 1 and answer["ok"] is True
     assert answer["kind"] == "constraint" and answer["reading"] == "加一条"
     assert ordered == [("ready", "http://x/api/chat", "m"), ("ask", "m")]
 
@@ -340,6 +344,7 @@ def test_main_abstains_when_the_model_call_fails(monkeypatch, capsys):
     monkeypatch.setattr(judge, "ask_ollama", boom)
     assert judge.main(["--model", "m", "--url", "http://x/api/chat"]) is None
     answer = json.loads(capsys.readouterr().out)
+    assert answer["schema_version"] == 1 and answer["ok"] is True
     assert answer["kind"] == "ambiguous" and "model call failed" in answer["abstain_reason"]
 
 

@@ -76,7 +76,7 @@ def run(module, tmp_path, monkeypatch, capsys, argv):
     module.main()
     report = json.loads(next(tmp_path.glob("mmembed-audio-*.out")).read_text())
     scored = next(
-        json.loads(line) for line in capsys.readouterr().out.splitlines() if '"scored"' in line
+        json.loads(line) for line in capsys.readouterr().err.splitlines() if '"scored"' in line
     )
     return report, scored
 

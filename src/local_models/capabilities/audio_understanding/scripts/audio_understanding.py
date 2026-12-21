@@ -40,6 +40,7 @@ import time
 
 from mlx_audio.stt.utils import load_audio, load_model
 
+from local_models.core import screen
 from local_models.core.paths import evidence
 
 MODEL = evidence("audio") + "/models/qwen2-audio-7b-instruct-4bit"
@@ -210,17 +211,12 @@ def run_sound(model) -> dict:
         if i % 40 == 0:
             hits = sum(r["hit"] for r in rows)
             said = sum(r["mentioned"] for r in rows)
-            print(
-                json.dumps(
-                    {
-                        "event": "sound",
-                        "done": i,
-                        "of": len(cases),
-                        "closed_accuracy": round(hits / i, 3),
-                        "open_recall": round(said / i, 3),
-                    }
-                ),
-                flush=True,
+            screen.event(
+                "sound",
+                done=i,
+                of=len(cases),
+                closed_accuracy=round(hits / i, 3),
+                open_recall=round(said / i, 3),
             )
     return {
         "n": len(rows),
@@ -249,7 +245,7 @@ def run_emotion(model) -> dict:
             }
         )
         if i % 40 == 0:
-            print(json.dumps({"event": "emotion", "done": i, "of": len(cases)}), flush=True)
+            screen.event("emotion", done=i, of=len(cases))
     lit = [r for r in rows if r["expected"] != "neutral"]
     return {
         "n": len(rows),
@@ -277,17 +273,7 @@ def run_speech(model) -> dict:
             }
         )
         if i % 10 == 0:
-            print(
-                json.dumps(
-                    {
-                        "event": "speech",
-                        "done": i,
-                        "of": len(cases),
-                        "wer": round(errors / max(expected, 1), 3),
-                    }
-                ),
-                flush=True,
-            )
+            screen.event("speech", done=i, of=len(cases), wer=round(errors / max(expected, 1), 3))
     return {"n": len(rows), "word_error_rate": round(errors / max(expected, 1), 4), "rows": rows}
 
 
@@ -300,21 +286,13 @@ def main() -> None:
     ):
         if not cases:
             raise SystemExit(f"no {name} cases found")
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
     t0 = time.perf_counter()
     model = load_model(MODEL)
-    print(
-        json.dumps(
-            {
-                "event": "loaded",
-                "seconds": round(time.perf_counter() - t0, 1),
-                "peak_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2),
-            }
-        ),
-        flush=True,
+    screen.event(
+        "loaded",
+        seconds=round(time.perf_counter() - t0, 1),
+        peak_rss_gb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1000000000.0, 2),
     )
 
     report = {"sound": run_sound(model), "emotion": run_emotion(model), "speech": run_speech(model)}
@@ -322,25 +300,17 @@ def main() -> None:
     out = f"{OUT}/audio_understanding-{time.strftime('%H%M%S', time.gmtime())}.out"
     with open(out, "w") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
-    print(
-        json.dumps(
-            {
-                "event": "scored",
-                "sound_closed": report["sound"]["closed_accuracy"],
-                "sound_open": report["sound"]["open_recall"],
-                "emotion_eight": report["emotion"]["all_eight"],
-                "emotion_lit": report["emotion"]["without_neutral"],
-                "wer": report["speech"]["word_error_rate"],
-                "peak_rss_gb": report["peak_rss_gb"],
-            }
-        ),
-        flush=True,
+    screen.event(
+        "scored",
+        sound_closed=report["sound"]["closed_accuracy"],
+        sound_open=report["sound"]["open_recall"],
+        emotion_eight=report["emotion"]["all_eight"],
+        emotion_lit=report["emotion"]["without_neutral"],
+        wer=report["speech"]["word_error_rate"],
+        peak_rss_gb=report["peak_rss_gb"],
     )
-    print(json.dumps({"event": "wrote", "path": out}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("wrote", path=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":

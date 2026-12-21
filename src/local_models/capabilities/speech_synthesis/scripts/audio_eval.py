@@ -12,6 +12,7 @@ from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_model as load_asr
 from mlx_audio.tts.utils import load_model as load_tts
 
+from local_models.core import screen
 from local_models.core.paths import evidence
 
 TTS_MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
@@ -59,7 +60,7 @@ def append_row(row):
 
 t0 = time.perf_counter()
 tts = load_tts(TTS_MODEL)
-print(f"TTS load {time.perf_counter() - t0:.1f}s")
+screen.info(f"TTS load {time.perf_counter() - t0:.1f}s")
 
 paths, durs = [], []
 for i, text in enumerate(SENTENCES, 1):
@@ -74,11 +75,11 @@ for i, text in enumerate(SENTENCES, 1):
     paths.append(p)
     durs.append(dur)
     append_row({"part": "tts", "i": i, "gen_s": round(gen, 2), "dur_s": round(dur, 2), "path": p})
-    print(f"TTS {i}: {gen:.2f}s for {dur:.2f}s audio  RTF={gen / dur:.2f}  chars={len(text)}")
+    screen.info(f"TTS {i}: {gen:.2f}s for {dur:.2f}s audio  RTF={gen / dur:.2f}  chars={len(text)}")
 
 t0 = time.perf_counter()
 asr = load_asr(ASR_MODEL)
-print(f"ASR load {time.perf_counter() - t0:.1f}s")
+screen.info(f"ASR load {time.perf_counter() - t0:.1f}s")
 
 for i, (p, dur, ref) in enumerate(zip(paths, durs, SENTENCES, strict=False), 1):
     t = time.perf_counter()
@@ -97,11 +98,11 @@ for i, (p, dur, ref) in enumerate(zip(paths, durs, SENTENCES, strict=False), 1):
             "hyp": hyp,
         }
     )
-    print(f"ASR {i}: {el:.2f}s RTF={el / dur:.2f} CER={c:.2%}")
-    print(f"   ref: {ref}")
-    print(f"   hyp: {hyp}")
+    screen.info(f"ASR {i}: {el:.2f}s RTF={el / dur:.2f} CER={c:.2%}")
+    screen.info(f"   ref: {ref}")
+    screen.info(f"   hyp: {hyp}")
 total_c = sum(r["cer"] * r["chars"] for r in rows if r["part"] == "asr")
 total_n = sum(r["chars"] for r in rows if r["part"] == "asr")
 if not total_n:
     raise SystemExit("no ASR result was scored")
-print(f"overall CER = {total_c / total_n:.2%} over {total_n} chars")
+screen.info(f"overall CER = {total_c / total_n:.2%} over {total_n} chars")

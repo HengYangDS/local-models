@@ -7,7 +7,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 from laya_apple import Laya
 
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 
 _fixture = fixtures.load("zh-urgency")
 CRIT, ITEMS = _fixture["criteria"], _fixture["items"]
@@ -39,26 +39,26 @@ def run(mid):
 def report(mid, rows, lat):
     ok = sum(1 for r in rows if r[1] == r[2])
     s = sorted(lat)
-    print(
-        f"\n=== {mid}  3-way acc={ok}/{len(rows)}={ok / len(rows):.1%}  p50={s[len(s) // 2]:.0f}ms "
-        f"p95={s[int(len(s) * 0.95)]:.0f}ms"
+    screen.info(
+        f"\n=== {mid}  3-way acc={ok}/{len(rows)}={ok / len(rows):.1%}  "
+        f"p50={s[len(s) // 2]:.0f}ms p95={s[int(len(s) * 0.95)]:.0f}ms"
     )
     per = defaultdict(lambda: [0, 0])
     for _, gold, pred, _ in rows:
         per[gold][1] += 1
         per[gold][0] += gold == pred
     for k in LABELS:
-        print(f"  {k}: {per[k][0]}/{per[k][1]}")
+        screen.info(f"  {k}: {per[k][0]}/{per[k][1]}")
     conf = defaultdict(int)
     for _, gold, pred, _ in rows:
         conf[(gold, pred)] += 1
-    print("  confusion (gold -> pred):")
+    screen.info("  confusion (gold -> pred):")
     for g in LABELS:
         line = [f"{p}:{conf[(g, p)]}" for p in LABELS if conf[(g, p)]]
-        print(f"   {g} -> " + ", ".join(line))
+        screen.info(f"   {g} -> " + ", ".join(line))
     mc = statistics.mean([c for _, g, p, c in rows if g == p] or [0])
     mw = statistics.mean([c for _, g, p, c in rows if g != p] or [0])
-    print(f"  conf correct={mc:.2f} wrong={mw:.2f}")
+    screen.info(f"  conf correct={mc:.2f} wrong={mw:.2f}")
 
 
 for mid in sys.argv[1:]:

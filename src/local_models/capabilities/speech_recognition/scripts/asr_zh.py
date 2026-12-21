@@ -38,6 +38,7 @@ import resource
 import time
 import unicodedata
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 ROOT = evidence("asr-zh")
@@ -153,16 +154,11 @@ def run(
     t0 = time.perf_counter()
     model = load_model(MODELS[model_name])
     load_s = time.perf_counter() - t0
-    print(
-        json.dumps(
-            {
-                "event": "loaded",
-                "model": model_name,
-                "seconds": round(load_s, 1),
-                "mlx_peak_gb": round(mx.get_peak_memory() / 1e9, 2),
-            }
-        ),
-        flush=True,
+    screen.event(
+        "loaded",
+        model=model_name,
+        seconds=round(load_s, 1),
+        mlx_peak_gb=round(mx.get_peak_memory() / 1000000000.0, 2),
     )
 
     audio_s = gen_s = 0.0
@@ -197,19 +193,14 @@ def run(
         rows.append(row)
         append_row(rows_path, {"model": model_name, **row})
         if index % 25 == 0 or index == len(cases):
-            print(
-                json.dumps(
-                    {
-                        "event": "progress",
-                        "model": model_name,
-                        "done": index,
-                        "of": len(cases),
-                        "cer": round(totals["distance"] / max(totals["ref_chars"], 1), 4),
-                        "audio_s": round(audio_s, 1),
-                        "rtf": round(gen_s / max(audio_s, 1e-9), 3),
-                    }
-                ),
-                flush=True,
+            screen.event(
+                "progress",
+                model=model_name,
+                done=index,
+                of=len(cases),
+                cer=round(totals["distance"] / max(totals["ref_chars"], 1), 4),
+                audio_s=round(audio_s, 1),
+                rtf=round(gen_s / max(audio_s, 1e-09), 3),
             )
 
     # The same clips with the language left to the model, in the same process: if
@@ -232,17 +223,12 @@ def run(
             auto_rows.append(auto_row)
             append_row(rows_path, {"model": model_name, "part": "auto", **auto_row})
             auto_ref += len(want)
-        print(
-            json.dumps(
-                {
-                    "event": "auto_language",
-                    "model": model_name,
-                    "n": len(auto_rows),
-                    "cer": round(sum(r["distance"] for r in auto_rows) / max(auto_ref, 1), 4),
-                    "audio_s": round(auto_audio, 1),
-                }
-            ),
-            flush=True,
+        screen.event(
+            "auto_language",
+            model=model_name,
+            n=len(auto_rows),
+            cer=round(sum(r["distance"] for r in auto_rows) / max(auto_ref, 1), 4),
+            audio_s=round(auto_audio, 1),
         )
 
     result = {
@@ -305,18 +291,7 @@ def main() -> None:
     if not cases:
         raise SystemExit("no clips found for the chosen corpora")
     os.makedirs(OUT, exist_ok=True)
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "cases": len(cases),
-                "corpora": corpora,
-                "auto": args.auto,
-            }
-        ),
-        flush=True,
-    )
+    screen.event("start", cases=len(cases), corpora=corpora, auto=args.auto)
 
     models = ["0.6b", "1.7b"] if args.model == "both" else [args.model]
     for name in models:
@@ -366,21 +341,9 @@ def main() -> None:
             ensure_ascii=False,
             indent=1,
         )
-    print(
-        json.dumps(
-            {
-                "event": "scored",
-                "results": [{k: v for k, v in r.items() if k != "rows"} for r in results],
-            },
-            ensure_ascii=False,
-        ),
-        flush=True,
-    )
-    print(json.dumps({"event": "wrote", "path": out}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("scored", results=[{k: v for k, v in r.items() if k != "rows"} for r in results])
+    screen.event("wrote", path=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":

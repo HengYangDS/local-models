@@ -46,6 +46,7 @@ import threading
 import time
 import urllib.request
 
+from local_models.core import screen
 from local_models.core.host import (
     SWAP_STOP_MIB,
     memory_stop_reason,
@@ -326,19 +327,13 @@ def generate(
     os.makedirs(OUT, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     rows_path = f"{OUT}/gen-{stamp}.rows.jsonl"
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "utc": utc(),
-                "generation": pack,
-                "mode": mode,
-                "low_ram": low_ram,
-                "image": image,
-                "runs": [r["name"] for r in runs],
-            }
-        ),
-        flush=True,
+    screen.event(
+        "start",
+        generation=pack,
+        mode=mode,
+        low_ram=low_ram,
+        image=image,
+        runs=[r["name"] for r in runs],
     )
     rows = []
     for run in runs:
@@ -346,10 +341,10 @@ def generate(
         row["swap_used_mib_after"] = swap_used_mib()
         rows.append(row)
         append_row(rows_path, row)
-        print(json.dumps({"event": "clip", **row}), flush=True)
+        screen.event("clip", **row)
         reason = stop_reason(row)
         if reason:
-            print(json.dumps({"event": "stopped", "reason": reason}), flush=True)
+            screen.event("stopped", reason=reason)
             break
     report = {
         "code_commit": subprocess.run(
@@ -367,8 +362,8 @@ def generate(
     path = f"{OUT}/gen-{stamp}.json"
     with open(path, "w") as fh:
         json.dump(report, fh, indent=1)
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
-    print(json.dumps({"event": "end", "utc": utc()}), flush=True)
+    screen.event("wrote", path=path)
+    screen.event("end")
 
 
 # ---------------------------------------------------------------- judge
@@ -472,14 +467,14 @@ def judge(gen_path: str) -> None:
                     "control_answers": control,
                 }
             )
-            print(json.dumps(out[-1]), flush=True)
+            screen.event("judged", **out[-1])
         own = [a for r in out for a in r["answers"]]
         ctl = [a for r in out for a in r["control_answers"]]
         summary = {
             "yes_own": f"{own.count('yes')}/{len(own)}",
             "yes_control": f"{ctl.count('yes')}/{len(ctl)}",
         }
-        print(json.dumps(summary), flush=True)
+        screen.event("summary", **summary)
     finally:
         # Unload the judge now rather than after Ollama's idle timeout, so the ticket's end frees
         # the memory; a failed unload must not discard the answers.
@@ -494,7 +489,7 @@ def judge(gen_path: str) -> None:
             pass
     with open(path, "w") as fh:
         json.dump({"gen": gen_path, "judge": JUDGE, "rows": out, "summary": summary}, fh, indent=1)
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    screen.event("wrote", path=path)
 
 
 # ---------------------------------------------------------------- listen
@@ -550,10 +545,10 @@ def listen(gen_path: str) -> None:
                 "no_audio": no_audio,
             }
         )
-        print(json.dumps(out[-1]), flush=True)
+        screen.event("heard", **out[-1])
     with open(path, "w") as fh:
         json.dump({"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": out}, fh, indent=1)
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    screen.event("wrote", path=path)
 
 
 def main() -> None:

@@ -37,6 +37,7 @@ import numpy as np
 from mlx_audio.audio_io import read as read_wav
 from mlx_audio.stt.utils import load_model
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 ALIGNER = tool_cache("narration-aligner")
@@ -103,18 +104,13 @@ def run_chunked(aligner, pcm, rate, sentences, starts, language):
                     "end": round(item["end"] + begin, 3),
                 }
             )
-        print(
-            json.dumps(
-                {
-                    "event": "chunk",
-                    "language": language,
-                    "first": first,
-                    "last": last,
-                    "seconds": round(end - begin, 1),
-                    "items": len(result.items),
-                }
-            ),
-            flush=True,
+        screen.event(
+            "chunk",
+            language=language,
+            first=first,
+            last=last,
+            seconds=round(end - begin, 1),
+            items=len(result.items),
         )
     report = ar.score(items, sentences, starts)
     report.update(
@@ -158,30 +154,20 @@ def run_prefix(aligner, pcm, rate, sentences, starts, language, seconds):
 
 
 def main() -> None:
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
     t0 = time.perf_counter()
     aligner = load_model(ALIGNER)
-    print(
-        json.dumps({"event": "loaded", "seconds": round(time.perf_counter() - t0, 1)}), flush=True
-    )
+    screen.event("loaded", seconds=round(time.perf_counter() - t0, 1))
 
     reports = []
     for language, clips in (("Chinese", ar.aishell()), ("English", ar.librispeech())):
         pcm, rate, starts = joined(clips)
         sentences = [text for _, text in clips]
-        print(
-            json.dumps(
-                {
-                    "event": "recording",
-                    "language": language,
-                    "seconds": round(len(pcm) / rate, 1),
-                    "sentences": len(sentences),
-                }
-            ),
-            flush=True,
+        screen.event(
+            "recording",
+            language=language,
+            seconds=round(len(pcm) / rate, 1),
+            sentences=len(sentences),
         )
 
         t0 = time.perf_counter()
@@ -189,26 +175,21 @@ def main() -> None:
         chunked["align_s"] = round(time.perf_counter() - t0, 2)
         chunked["language"] = language
         reports.append({"kind": "chunked", **chunked})
-        print(
-            json.dumps(
-                {
-                    "event": "chunked",
-                    "language": language,
-                    "mean_ms": chunked["mean_abs_error_ms"],
-                    "max_ms": chunked["max_abs_error_ms"],
-                    "matched": chunked["matched"],
-                    "repeated_groups": len(chunked["repeated"]),
-                    "align_s": chunked["align_s"],
-                }
-            ),
-            flush=True,
+        screen.event(
+            "chunked",
+            language=language,
+            mean_ms=chunked["mean_abs_error_ms"],
+            max_ms=chunked["max_abs_error_ms"],
+            matched=chunked["matched"],
+            repeated_groups=len(chunked["repeated"]),
+            align_s=chunked["align_s"],
         )
 
         sweep = []
         for seconds in PREFIX_SECONDS[language]:
             row = run_prefix(aligner, pcm, rate, sentences, starts, language, seconds)
             sweep.append(row)
-            print(json.dumps({"event": "prefix", "language": language, **row}), flush=True)
+            screen.event("prefix", language=language, **row)
         reports.append({"kind": "prefix", "language": language, "rows": sweep})
 
     out = f"{OUT}/align_chunked-{time.strftime('%H%M%S', time.gmtime())}.out"
@@ -222,11 +203,8 @@ def main() -> None:
             ensure_ascii=False,
             indent=1,
         )
-    print(json.dumps({"event": "wrote", "path": out}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("wrote", path=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":

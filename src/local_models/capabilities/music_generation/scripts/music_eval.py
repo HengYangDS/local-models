@@ -44,6 +44,7 @@ import resource
 import subprocess
 import time
 
+from local_models.core import screen
 from local_models.core.host import SWAP_STOP_MIB, pressure_level, swap_used_mib
 from local_models.core.paths import derived, evidence, models, scripts
 
@@ -93,7 +94,7 @@ def append_row(path: str, row: dict) -> None:
 def write_report(path: str, report: dict) -> None:
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    screen.event("wrote", path=path)
 
 
 def generate(per_language: int, only: str | None) -> None:
@@ -128,16 +129,7 @@ def generate(per_language: int, only: str | None) -> None:
     from acestep.inference import GenerationConfig, GenerationParams, generate_music
     from acestep.llm_inference import LLMHandler
 
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "cases": [c["name"] for c in cases],
-            }
-        ),
-        flush=True,
-    )
+    screen.event("start", cases=[c["name"] for c in cases])
 
     t0 = time.perf_counter()
     dit = AceStepHandler()
@@ -158,16 +150,8 @@ def generate(per_language: int, only: str | None) -> None:
     if not ok:
         raise SystemExit(f"LM init failed: {status}")
     load_s = time.perf_counter() - t0
-    print(
-        json.dumps(
-            {
-                "event": "loaded",
-                "seconds": round(load_s, 1),
-                "dit_device": str(dit.device),
-                "lm_backend": lm.llm_backend,
-            }
-        ),
-        flush=True,
+    screen.event(
+        "loaded", seconds=round(load_s, 1), dit_device=str(dit.device), lm_backend=lm.llm_backend
     )
 
     def params_for(case: dict, duration: float | None = None) -> GenerationParams:
@@ -193,12 +177,7 @@ def generate(per_language: int, only: str | None) -> None:
     warm = generate_music(
         dit, lm, params_for(cases[0], duration=20), config, save_dir=f"{OUT}/warmup"
     )
-    print(
-        json.dumps(
-            {"event": "warmup", "ok": warm.success, "seconds": round(time.perf_counter() - t0, 1)}
-        ),
-        flush=True,
-    )
+    screen.event("warmup", ok=warm.success, seconds=round(time.perf_counter() - t0, 1))
 
     stamp = time.strftime("%H%M%S", time.gmtime())
     rows_path = f"{OUT}/gen-{stamp}.rows.jsonl"
@@ -238,7 +217,7 @@ def generate(per_language: int, only: str | None) -> None:
         row["pressure_after"] = pressure_level()
         rows.append(row)
         append_row(rows_path, row)
-        print(json.dumps({"event": "song", **row}, ensure_ascii=False), flush=True)
+        screen.event("song", **row)
         # 32 GiB is the entry limit for new work, not a running safety line: at pressure level 2
         # the system is already compressing, so stop between songs there too and keep what exists.
         if (
@@ -246,15 +225,10 @@ def generate(per_language: int, only: str | None) -> None:
             or row["swap_used_mib_after"] >= SWAP_STOP_MIB
             or (row["pressure_after"] is not None and row["pressure_after"] >= 2)
         ):
-            print(
-                json.dumps(
-                    {
-                        "event": "stopped_for_swap",
-                        "swap_used_mib": row["swap_used_mib_after"],
-                        "pressure": row["pressure_after"],
-                    }
-                ),
-                flush=True,
+            screen.event(
+                "stopped_for_swap",
+                swap_used_mib=row["swap_used_mib_after"],
+                pressure=row["pressure_after"],
             )
             break
 
@@ -274,10 +248,7 @@ def generate(per_language: int, only: str | None) -> None:
         "rows": rows,
     }
     write_report(f"{OUT}/gen-{stamp}.json", report)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("end")
 
 
 # ---------------------------------------------------------------- score
@@ -315,7 +286,7 @@ def transcribe(gen_path: str) -> None:
             }
         )
         append_row(rows_path, rows[-1])
-        print(json.dumps({k: v for k, v in rows[-1].items() if k != "heard"}), flush=True)
+        screen.event("transcribed", **{k: v for k, v in rows[-1].items() if k != "heard"})
     with open(path, "w") as fh:
         json.dump(
             {"gen": gen_path, "asr": "qwen3-asr-1.7b-bf16", "rows": rows},
@@ -323,7 +294,7 @@ def transcribe(gen_path: str) -> None:
             ensure_ascii=False,
             indent=1,
         )
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    screen.event("wrote", path=path)
 
 
 # ---------------------------------------------------------------- rate
@@ -425,7 +396,7 @@ def rate(transcripts_path: str) -> None:
             else None,
         }
         out.append(rated)
-        print(json.dumps(rated), flush=True)
+        screen.event("rated", **rated)
 
     for language in ("zh", "en"):
         part = sorted(r["error"] for r in out if r["language"] == language)
@@ -436,22 +407,18 @@ def rate(transcripts_path: str) -> None:
                 if r["language"] == language and r["error_vs_other_song"] is not None
             ]
             middle = (part[(len(part) - 1) // 2] + part[len(part) // 2]) / 2
-            print(
-                json.dumps(
-                    {
-                        "language": language,
-                        "songs": len(part),
-                        "mean": round(sum(part) / len(part), 4),
-                        "median": round(middle, 4),
-                        "worst": part[-1],
-                        "control_mean": round(sum(control) / len(control), 4) if control else None,
-                    }
-                ),
-                flush=True,
+            screen.event(
+                "summary",
+                language=language,
+                songs=len(part),
+                mean=round(sum(part) / len(part), 4),
+                median=round(middle, 4),
+                worst=part[-1],
+                control_mean=round(sum(control) / len(control), 4) if control else None,
             )
     with open(path, "w") as fh:
         json.dump({"transcripts": transcripts_path, "rows": out}, fh, indent=1)
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
+    screen.event("wrote", path=path)
 
 
 def main() -> None:

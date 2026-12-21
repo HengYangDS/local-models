@@ -33,6 +33,7 @@ import tomllib
 from pathlib import Path
 
 from local_models.capabilities.instruction_extraction.judge import split_quote
+from local_models.core import screen
 
 HEAD = re.compile(r"^### ([A-Z]+-\d+) · ([a-z]+) · ([a-z]+)\s*$", re.M)
 WORDS = re.compile(r"^- [Ww]ords[:：]\s*(.*)$", re.M)
@@ -152,7 +153,7 @@ def main(argv=None):
         assert (
             ws(split_quote("<!-- attach -->\n> a card, two lines\n> second line\n\n升")[0]) == "升"
         )
-        print("ok")
+        screen.info("ok")
         return
 
     if not args.labeled or not args.out:
@@ -221,11 +222,11 @@ def main(argv=None):
     Path(args.out).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
     from collections import Counter
 
-    print(
-        f"wrote {len(rows)} rows ({added} new, {missing_context} without context) to {args.out}\n"
-        f"levels {dict(Counter(row['label_level'] for row in rows))}\n"
-        f"shapes {dict(Counter(shape_of(row['text']) for row in rows))}\n"
-        f"sets {dict(Counter(row.get('set') for row in rows))}"
+    screen.info(
+        f"wrote {len(rows)} rows ({added} new, {missing_context} without context) to "
+        f"{args.out}\nlevels {dict(Counter(row['label_level'] for row in rows))}\nshapes "
+        f"{dict(Counter(shape_of(row['text']) for row in rows))}\nsets "
+        f"{dict(Counter(row.get('set') for row in rows))}"
     )
 
 

@@ -13,13 +13,20 @@ from local_models.capabilities.instruction_extraction import (
 )
 
 
+def logged(capsys):
+    """The stderr log records as text lines: the screen carries logs now, stdout stays empty."""
+    out, err = capsys.readouterr()
+    assert out == ""
+    return "\n".join(json.loads(line).get("message", "") for line in err.splitlines())
+
+
 def test_samples_export_dedups_and_marks_control_replies(home, tmp_path, capsys):
     out = tmp_path / "samples"
     symphron_samples.main(["--home", str(home), "--out", str(out)])
     rows = [json.loads(line) for line in (out / "demo.jsonl").read_text().splitlines()]
     assert len(rows) == 4 and rows[3]["origin_class"] == "control_reply"
     assert rows[0]["kind"] is None
-    assert "demo: 4 messages (1 control replies)" in capsys.readouterr().out
+    assert "demo: 4 messages (1 control replies)" in logged(capsys)
     with pytest.raises(SystemExit, match="no words ledger"):
         symphron_samples.main(["--home", str(tmp_path), "--out", str(out)])
 
@@ -53,7 +60,7 @@ def test_eval_set_labels_messages_from_record_quotes(home, transcripts, tmp_path
     added = rows[1]
     assert added["label_level"] == "task" and added["item"] == "T-2" and added["shape"] == "quote"
     assert added["context"]["previous_agent_message"] == "[问] 现在提交？"
-    assert "1 new" in capsys.readouterr().out
+    assert "1 new" in logged(capsys)
     eval_set.main(["--check"])
     with pytest.raises(SystemExit):
         eval_set.main(["--out", str(out)])
@@ -110,7 +117,7 @@ def test_project_items_full_and_retrieved(home, tmp_path, monkeypatch, capsys):
     rows = [json.loads(line) for line in out.read_text().splitlines()]
     assert [i["id"] for i in rows[1]["items"]] == ["T-2"]
     project_items.main([str(source), str(out), "--check"])
-    assert "check: 2 rows" in capsys.readouterr().out
+    assert "check: 2 rows" in logged(capsys)
     lonely = tmp_path / "lonely.jsonl"
     lonely.write_text(json.dumps({"sha256": "zz", "record": "demo", "text": "无关"}) + "\n")
     with pytest.raises(SystemExit, match="rows without items"):
@@ -132,7 +139,7 @@ def test_render_cards_splits_proposals(home, tmp_path, capsys):
     cards = json.loads(re.search(r"const CARDS = (.*);", page).group(1))
     assert len(cards) == 2 and '"m1|"' in page
     render_cards.main(["--home", str(home), "--out", str(out)])
-    assert "cards 2, abstained 1, unrelated 1" in capsys.readouterr().out
+    assert "cards 2, abstained 1, unrelated 1" in logged(capsys)
     assert render_cards.local_time(None) == ""
     assert render_cards.entries(tmp_path / "absent.jsonl") == []
     nested = tmp_path / "deep" / "dir" / "cards.html"

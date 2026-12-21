@@ -1,3 +1,5 @@
+from local_models.core import screen
+
 DIGITS = {
     "零": 0,
     "〇": 0,
@@ -118,7 +120,7 @@ if __name__ == "__main__":
         "R2",
     ]
     for c in cases:
-        print(f"{c:8} -> {normalise_numbers(c)}")
-    print()
-    print(normalise_numbers("桥下垂直净空十五米。该项目于二零一一年八月完工"))
-    print(normalise_numbers("桥下垂直净空 15 米。该项目于 2011 年 8 月完工"))
+        screen.info(f"{c:8} -> {normalise_numbers(c)}")
+    screen.info("")
+    screen.info(normalise_numbers("桥下垂直净空十五米。该项目于二零一一年八月完工"))
+    screen.info(normalise_numbers("桥下垂直净空 15 米。该项目于 2011 年 8 月完工"))

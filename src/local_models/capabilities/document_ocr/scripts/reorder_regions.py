@@ -26,6 +26,8 @@ import json
 import sys
 from pathlib import Path
 
+from local_models.core import screen
+
 IMAGE_PREFIX = "![Image 0-"
 
 
@@ -142,10 +144,10 @@ def order_file(src, out_dir, tol, gap, dry_run):
         reordered.append([dict(r, index=i) for i, r in enumerate(kept)])
         moves.append([(i, r["index"], r["bbox_2d"]) for i, r in enumerate(kept)])
     for page_no, (page, page_moves) in enumerate(zip(reordered, moves, strict=True)):
-        print(f"{src.name} page {page_no}: {len(page)} regions")
+        screen.info(f"{src.name} page {page_no}: {len(page)} regions")
         if dry_run:
             for new_index, old_index, bbox in page_moves:
-                print(f"  new old bbox: {new_index} {old_index} {bbox}")
+                screen.info(f"  new old bbox: {new_index} {old_index} {bbox}")
     if dry_run:
         return
     target = out_dir / src.name

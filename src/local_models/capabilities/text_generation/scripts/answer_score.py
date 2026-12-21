@@ -34,7 +34,7 @@ from pathlib import Path
 import answer_rubric
 import llama_smoke as harness
 
-from local_models.core import catalog
+from local_models.core import catalog, screen
 
 OLLAMA = "http://127.0.0.1:11434"
 CTX = 8192
@@ -193,7 +193,7 @@ def run_ollama(
             reason = harness.memory_stop_reason(used, level)
             if reason:
                 record["kill_reason"] = reason
-                print(f"{spec}: stopped at the memory line ({reason})", flush=True)
+                screen.warn(f"{spec}: stopped at the memory line ({reason})")
                 break
             if needs_image and image is None:
                 keep(
@@ -210,18 +210,16 @@ def run_ollama(
             except Exception as error:
                 harness.close_body(error)
                 keep(record, rows_path, {"target": spec, "name": case_name, "error": str(error)})
-                print(f"{spec} {case_name}: ERROR {error}", flush=True)
+                screen.error(f"{spec} {case_name}: ERROR {error}")
                 continue
             if record["load_seconds"] is None:
                 record["load_seconds"] = round((data.get("load_duration") or 0) / 1e9, 1)
             row = answer_row(spec, case_name, think, wall, ollama_reply(data), resident)
             keep(record, rows_path, row)
-            print(
+            screen.info(
                 f"{spec} {case_name}: gen={row['generated_tokens']}tok "
-                f"{harness.rate(row['generated_per_second'])}tok/s "
-                f"wall={row['wall_seconds']}s "
-                f"score={row['score']['passed']}/{row['score']['total']}",
-                flush=True,
+                f"{harness.rate(row['generated_per_second'])}tok/s wall={row['wall_seconds']}s "
+                f"score={row['score']['passed']}/{row['score']['total']}"
             )
     finally:
         try:
@@ -269,9 +267,7 @@ def run_llama(
         record["command"] = run["command"]
         record["load_seconds"] = run["load_seconds"]
         if run["load_seconds"] is not None:
-            print(
-                f"loaded {name} in {record['load_seconds']}s on {run['base']} ctx={ctx}", flush=True
-            )
+            screen.info(f"loaded {name} in {record['load_seconds']}s on {run['base']} ctx={ctx}")
             for case_name, prompt, think, needs_image in harness.CASES:
                 if needs_image and (image is None or target["mmproj"] is None):
                     why = "no mmproj" if target["mmproj"] is None else f"{harness.IMAGE} not found"
@@ -293,19 +289,18 @@ def run_llama(
                     keep(
                         record, rows_path, {"target": spec, "name": case_name, "error": str(error)}
                     )
-                    print(f"{spec} {case_name}: ERROR {error}", flush=True)
+                    screen.error(f"{spec} {case_name}: ERROR {error}")
                     if run["state"]["kill_reason"] or run["child"].poll() is not None:
                         break
                     continue
                 resident = harness.rss_bytes(run["child"].pid)
                 row = answer_row(spec, case_name, think, wall, harness.parsed(data), resident)
                 keep(record, rows_path, row)
-                print(
+                screen.info(
                     f"{spec} {case_name}: gen={row['generated_tokens']}tok "
                     f"{harness.rate(row['generated_per_second'])}tok/s "
                     f"wall={row['wall_seconds']}s "
-                    f"score={row['score']['passed']}/{row['score']['total']}",
-                    flush=True,
+                    f"score={row['score']['passed']}/{row['score']['total']}"
                 )
     # Read after the server has stopped: the watcher sets the reason once its stop returns.
     record["swap_peak_mib"] = round(run["state"]["swap_peak_mib"], 1)
@@ -401,10 +396,9 @@ def main(argv=None) -> int:
                 target = failed(kind, name, f"{type(error).__name__}: {error}")
             record["targets"].append(target)
             score = target["score"]
-            print(
+            screen.info(
                 f"{kind}:{name}: score={score['passed']}/{score['total']}"
-                + (f" error={target['error']}" if target.get("error") else ""),
-                flush=True,
+                + (f" error={target['error']}" if target.get("error") else "")
             )
             if target.get("unloaded") is False:
                 why = f"not started: ollama:{name} is still resident"
@@ -412,7 +406,7 @@ def main(argv=None) -> int:
                 break
     finally:
         report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
-        print(f"report={report}", flush=True)
+        screen.info(f"report={report}")
     if not any(target["score"]["total"] for target in record["targets"]):
         raise SystemExit("every target failed: no case was scored")
     if any(target.get("error") for target in record["targets"]):

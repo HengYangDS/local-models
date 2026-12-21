@@ -21,11 +21,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import json
-import time
 
 import numpy as np
 from mlx_audio.audio_io import read as read_wav
 
+from local_models.core import screen
 from local_models.core.paths import evidence
 
 OUT = evidence("align")
@@ -62,10 +62,7 @@ def levels(path: str):
 
 
 def main() -> None:
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
     out = []
     for rep in reports():
         lang, items = rep["language"], rep["all_items"]
@@ -124,11 +121,8 @@ def main() -> None:
                 ),
             }
         )
-    print(json.dumps({"event": "onsets", "languages": out}, ensure_ascii=False), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("onsets", languages=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":

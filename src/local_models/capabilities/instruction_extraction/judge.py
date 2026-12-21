@@ -514,8 +514,8 @@ def main(argv=None):
     payload = json.loads(sys.stdin.read())
     if args.dry_run:
         system, user = build_prompt(payload)
-        print(system)
-        print(user)
+        doc = {"schema_version": 1, "ok": True, "system": system, "user": user}
+        print(json.dumps(doc, ensure_ascii=False, indent=2))
         return
 
     def ask(system, user):
@@ -538,7 +538,7 @@ def main(argv=None):
         result = decide(payload, ask=ask)
     except Exception as error:
         result = abstain(f"sidecar error: {type(error).__name__}: {error}")
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps({"schema_version": 1, "ok": True, **result}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

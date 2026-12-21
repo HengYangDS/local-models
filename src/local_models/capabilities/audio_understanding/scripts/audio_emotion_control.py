@@ -27,6 +27,7 @@ import time
 import audio_understanding as au
 from mlx_audio.stt.utils import load_audio, load_model
 
+from local_models.core import screen
 from local_models.core.paths import evidence
 
 PER_CLASS = 6
@@ -56,10 +57,7 @@ def open_pick(answer: str) -> str | None:
 
 
 def main() -> None:
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
     model = load_model(au.MODEL)
 
     by_emotion = collections.defaultdict(list)
@@ -73,16 +71,11 @@ def main() -> None:
         # same six actors as every other class's.
         rotated = cases[index * 3 :] + cases[: index * 3]
         picked.extend(rotated[::step][:PER_CLASS])
-    print(
-        json.dumps(
-            {
-                "event": "sample",
-                "n": len(picked),
-                "per_class": {e: sum(1 for c in picked if c["expected"] == e) for e in au.EMOTIONS},
-                "actors": len({c["actor"] for c in picked}),
-            }
-        ),
-        flush=True,
+    screen.event(
+        "sample",
+        n=len(picked),
+        per_class={e: sum(1 for c in picked if c["expected"] == e) for e in au.EMOTIONS},
+        actors=len({c["actor"] for c in picked}),
     )
 
     forward = (
@@ -130,14 +123,9 @@ def main() -> None:
     out = f"{evidence('audio')}/emotion_control-{time.strftime('%H%M%S', time.gmtime())}.out"
     with open(out, "w") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
-    print(
-        json.dumps({k: v for k, v in report.items() if k != "rows"}, ensure_ascii=False), flush=True
-    )
-    print(json.dumps({"event": "wrote", "path": out}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("report", **{k: v for k, v in report.items() if k != "rows"})
+    screen.event("wrote", path=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@ import json
 import time
 import urllib.request
 
+from local_models.core import screen
 from local_models.core.paths import LOOSE
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:11434"
@@ -57,20 +58,20 @@ def run(name, body):
     try:
         r = post("/api/generate", body)
     except Exception as e:
-        print(f"{name}: ERROR {e}")
+        screen.error(f"{name}: ERROR {e}")
         return False
     wall = time.time() - t0
     ev, ed = r.get("eval_count", 0), r.get("eval_duration", 1) / 1e9
     pe, pd = r.get("prompt_eval_count", 0), r.get("prompt_eval_duration", 1) / 1e9
     out = (r.get("response") or "").replace("\n", " ")
-    print(
-        f"{name}: load={r.get('load_duration', 0) / 1e9:.1f}s prompt={pe}tok/{pd:.2f}s "
-        f"gen={ev}tok/{ed:.2f}s = {ev / ed if ed else 0:.1f} tok/s wall={wall:.1f}s"
+    screen.info(
+        f"{name}: load={r.get('load_duration', 0) / 1000000000.0:.1f}s prompt={pe}tok/{pd:.2f}s "
+        f"gen={ev}tok/{ed:.2f}s = {(ev / ed if ed else 0):.1f} tok/s wall={wall:.1f}s"
     )
-    print("   >>", out[:200])
+    screen.info(" ".join(str(x) for x in ["   >>", out[:200]]))
     think = r.get("thinking") or ""
     if think:
-        print(f"   [thinking {len(think)} chars]")
+        screen.info(f"   [thinking {len(think)} chars]")
     return True
 
 
@@ -96,7 +97,7 @@ cases = [
 answered = 0
 for name, prompt, think, images in cases:
     if name == "vision" and images is None:
-        print(f"{name}: skipped, {image_path} not found")
+        screen.info(f"{name}: skipped, {image_path} not found")
         continue
     body = {
         "model": MODEL,
@@ -109,7 +110,7 @@ for name, prompt, think, images in cases:
     if images:
         body["images"] = images
     answered += run(name, body)
-    print("   ps:", ps())
-print("ps after:", ps())
+    screen.info(" ".join(str(x) for x in ["   ps:", ps()]))
+screen.info(" ".join(str(x) for x in ["ps after:", ps()]))
 if not answered:
     raise SystemExit("every case failed: the model did not answer")

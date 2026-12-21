@@ -42,6 +42,7 @@ from semble.types import ContentType
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
+from local_models.core import screen
 from local_models.core.paths import EVIDENCE, REPO
 
 SKIP = {"node_modules", "build", "dist", ".venv", "venv", "__pycache__", ".git", "tmp"}
@@ -69,8 +70,9 @@ DECL = re.compile(
 )
 
 
-def log(**event) -> None:
-    print(json.dumps(event, ensure_ascii=False), flush=True)
+def log(event: str, **fields) -> None:
+    fields.pop("utc", None)
+    screen.event(event, **fields)
 
 
 def py_defs(path):

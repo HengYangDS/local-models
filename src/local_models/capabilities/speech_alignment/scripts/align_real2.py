@@ -32,6 +32,7 @@ import numpy as np
 from mlx_audio.audio_io import read as read_wav
 from mlx_audio.stt.utils import load_model
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 ALIGNER = tool_cache("narration-aligner")
@@ -166,12 +167,9 @@ def score(items, sentences, starts, onsets):
 
 
 def main() -> None:
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
     aligner = load_model(ALIGNER)
-    print(json.dumps({"event": "loaded"}), flush=True)
+    screen.event("loaded")
     reports = []
     for language, clips in (("Chinese", ar.aishell()), ("English", ar.librispeech())):
         pcm, rate, starts = joined(clips)
@@ -202,21 +200,16 @@ def main() -> None:
                 }
             )
             reports.append(report)
-            print(
-                json.dumps(
-                    {
-                        "event": "scored",
-                        "language": language,
-                        "kind": kind,
-                        "items": report["items"],
-                        "units": report["units_expected"],
-                        "read_as_expected": report["items_reading_as_expected"],
-                        "vs_clip": report["vs_clip"],
-                        "vs_onset": report["vs_onset"],
-                        "align_s": seconds,
-                    }
-                ),
-                flush=True,
+            screen.event(
+                "scored",
+                language=language,
+                kind=kind,
+                items=report["items"],
+                units=report["units_expected"],
+                read_as_expected=report["items_reading_as_expected"],
+                vs_clip=report["vs_clip"],
+                vs_onset=report["vs_onset"],
+                align_s=seconds,
             )
 
     out = f"{OUT}/align_real2-{time.strftime('%H%M%S', time.gmtime())}.out"
@@ -230,11 +223,8 @@ def main() -> None:
             ensure_ascii=False,
             indent=1,
         )
-    print(json.dumps({"event": "wrote", "path": out}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("wrote", path=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":

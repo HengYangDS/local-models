@@ -35,6 +35,7 @@ from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_model
 from mlx_audio.tts.utils import load_model as load_tts
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 VOICE = tool_cache("narration-voice")
@@ -135,24 +136,15 @@ def score(aligner, path, text, sentences, starts, language):
 
 def main() -> None:
     os.makedirs(NOISY, exist_ok=True)
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
 
     t0 = time.perf_counter()
     voice = load_tts(VOICE)
-    print(
-        json.dumps({"event": "voice_loaded", "seconds": round(time.perf_counter() - t0, 1)}),
-        flush=True,
-    )
+    screen.event("voice_loaded", seconds=round(time.perf_counter() - t0, 1))
 
     t0 = time.perf_counter()
     aligner = load_model(ALIGNER)
-    print(
-        json.dumps({"event": "aligner_loaded", "seconds": round(time.perf_counter() - t0, 1)}),
-        flush=True,
-    )
+    screen.event("aligner_loaded", seconds=round(time.perf_counter() - t0, 1))
 
     conditions = []
     for language, (sentences, lang_code) in CASES.items():
@@ -167,20 +159,15 @@ def main() -> None:
                 **report,
             }
         )
-        print(
-            json.dumps(
-                {
-                    "event": "condition",
-                    "language": language,
-                    "snr": None,
-                    "achieved": None,
-                    "items": report["items"],
-                    "matched": report["matched"],
-                    "mean_ms": report["mean_abs_error_ms"],
-                    "max_ms": report["max_abs_error_ms"],
-                }
-            ),
-            flush=True,
+        screen.event(
+            "condition",
+            language=language,
+            snr=None,
+            achieved=None,
+            items=report["items"],
+            matched=report["matched"],
+            mean_ms=report["mean_abs_error_ms"],
+            max_ms=report["max_abs_error_ms"],
         )
         pcm, rate = read_wav(path)
         mono = np.asarray(pcm).reshape(-1).astype(np.float32)
@@ -198,39 +185,26 @@ def main() -> None:
                     **report,
                 }
             )
-            print(
-                json.dumps(
-                    {
-                        "event": "condition",
-                        "language": language,
-                        "snr": snr,
-                        "achieved": achieved,
-                        "items": report["items"],
-                        "matched": report["matched"],
-                        "mean_ms": report["mean_abs_error_ms"],
-                        "max_ms": report["max_abs_error_ms"],
-                    }
-                ),
-                flush=True,
+            screen.event(
+                "condition",
+                language=language,
+                snr=snr,
+                achieved=achieved,
+                items=report["items"],
+                matched=report["matched"],
+                mean_ms=report["mean_abs_error_ms"],
+                max_ms=report["max_abs_error_ms"],
             )
 
     out = f"{OUT}/align_noisy-{time.strftime('%H%M%S', time.gmtime())}.out"
     with open(out, "w") as fh:
         json.dump({"conditions": conditions}, fh, ensure_ascii=False, indent=1)
-    print(
-        json.dumps(
-            {
-                "event": "wrote",
-                "path": out,
-                "peak_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2),
-            }
-        ),
-        flush=True,
+    screen.event(
+        "wrote",
+        path=out,
+        peak_rss_gb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1000000000.0, 2),
     )
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("end")
 
 
 if __name__ == "__main__":

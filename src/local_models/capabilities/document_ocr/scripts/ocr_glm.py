@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 from ocr_degraded import normalise, score_reply, variants
 
-from local_models.core import catalog
+from local_models.core import catalog, screen
 from local_models.core.paths import BUILD, EVIDENCE
 
 TRUTH = EVIDENCE / "loose" / "ocr-truth.txt"
@@ -49,17 +49,7 @@ def main() -> None:
     truth = normalise(TRUTH.read_text())
     from mlx_vlm import generate, load
 
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "truth_chars": len(truth),
-                "model": str(model_path()),
-            }
-        ),
-        flush=True,
-    )
+    screen.event("start", truth_chars=len(truth), model=str(model_path()))
     model, processor = load(str(model_path()))
     # mlx-vlm's generate takes an already formatted prompt: only apply_chat_template inserts the
     # template's <|image|> marker, which GlmOcrProcessor then expands into the page's patch tokens.
@@ -94,18 +84,15 @@ def main() -> None:
             with open(rows_path, "a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             rows.append(row)
-            print(json.dumps({"event": "variant", **row}, ensure_ascii=False), flush=True)
+            screen.event("variant", **row)
     finally:
         path = f"{OUT}-{stamp}.out"
         with open(path, "w") as fh:
             json.dump({"truth_chars": len(truth), "rows": rows}, fh, ensure_ascii=False, indent=1)
-        print(json.dumps({"event": "wrote", "path": path}), flush=True)
+        screen.event("wrote", path=path)
     if not any(r.get("char_accuracy") is not None for r in rows):
         raise SystemExit(f"no variant produced a scorable reply; see {path}")
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("end")
 
 
 if __name__ == "__main__":
