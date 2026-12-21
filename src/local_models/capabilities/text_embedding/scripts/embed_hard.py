@@ -66,7 +66,6 @@ VARIANTS = [
 
 
 def log(event: str, **fields) -> None:
-    fields.pop("utc", None)
     screen.event(event, **fields)
 
 
@@ -246,7 +245,6 @@ def main() -> None:
     lengths = [len(t) for t in corpus]
     log(
         event="start",
-        utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         sample_sha256=sample_sha,
         queries=len(queries),
         dropped_no_positive=len(dropped),
@@ -305,7 +303,7 @@ def main() -> None:
         )
     )
     log(event="wrote", path=str(path))
-    log(event="end", utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    log(event="end")
 
 
 if __name__ == "__main__":

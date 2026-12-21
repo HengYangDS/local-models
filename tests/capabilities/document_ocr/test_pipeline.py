@@ -20,13 +20,6 @@ class Server:
         return 0
 
 
-def logged(capsys):
-    """The stderr log records as text lines: the screen carries logs now, stdout stays empty."""
-    out, err = capsys.readouterr()
-    assert out == ""
-    return "\n".join(json.loads(line).get("message", "") for line in err.splitlines())
-
-
 def fake_catalog(monkeypatch):
     runtimes = {
         name: catalog.Runtime(name, "interpreter", f"/rt/{name}") for name in ("mlx-vlm", "glmocr")
@@ -60,7 +53,7 @@ def test_commands_name_the_pinned_snapshot_and_both_runtimes(monkeypatch, tmp_pa
     assert parse[6:8] == ["--config", "k.yaml"] and snap in parse
 
 
-def test_a_ready_server_runs_the_parse_and_is_stopped(monkeypatch, tmp_path, capsys):
+def test_a_ready_server_runs_the_parse_and_is_stopped(monkeypatch, tmp_path, logged):
     fake_catalog(monkeypatch)
     server, clock = Server(), Clock()
     calls = iter([False, True])
@@ -73,10 +66,10 @@ def test_a_ready_server_runs_the_parse_and_is_stopped(monkeypatch, tmp_path, cap
         clock=clock,
     )
     assert status == 0 and server.stopped
-    assert "server ready after 1s" in logged(capsys)
+    assert "server ready after 1s" in logged()
 
 
-def test_a_server_that_exits_stops_the_run(monkeypatch, tmp_path, capsys):
+def test_a_server_that_exits_stops_the_run(monkeypatch, tmp_path, logged):
     fake_catalog(monkeypatch)
     clock = Clock()
     status = pipeline.main(
@@ -87,10 +80,10 @@ def test_a_server_that_exits_stops_the_run(monkeypatch, tmp_path, capsys):
         sleep=clock.sleep,
         clock=clock,
     )
-    assert status == 3 and "did not become ready" in logged(capsys)
+    assert status == 3 and "did not become ready" in logged()
 
 
-def test_a_dead_server_is_refused_even_when_the_port_answers(monkeypatch, tmp_path, capsys):
+def test_a_dead_server_is_refused_even_when_the_port_answers(monkeypatch, tmp_path, logged):
     fake_catalog(monkeypatch)
     clock = Clock()
     ran = False
@@ -107,11 +100,11 @@ def test_a_dead_server_is_refused_even_when_the_port_answers(monkeypatch, tmp_pa
         sleep=clock.sleep,
         clock=clock,
     )
-    out = logged(capsys)
+    out = logged()
     assert status == 3 and ran is False and "exited with status 1" in out
 
 
-def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path, capsys):
+def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path, logged):
     fake_catalog(monkeypatch)
     clock = Clock()
     status = pipeline.main(
@@ -123,7 +116,7 @@ def test_a_server_that_never_answers_stops_at_the_deadline(monkeypatch, tmp_path
         clock=clock,
     )
     assert status == 3 and clock.now == pipeline.READY_SECONDS
-    assert f"did not become ready in {pipeline.READY_SECONDS}s" in logged(capsys)
+    assert f"did not become ready in {pipeline.READY_SECONDS}s" in logged()
 
 
 def answer(payload):

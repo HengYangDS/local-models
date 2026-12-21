@@ -89,6 +89,35 @@ def test_each_script_parses_as_python_311_and_imports_only_the_shared_core(path)
                 }
 
 
+@pytest.mark.parametrize("path", SCRIPTS, ids=lambda path: path.name)
+def test_a_script_that_imports_local_models_puts_src_on_sys_path_first(path):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    local = [
+        node
+        for node in ast.walk(tree)
+        if (isinstance(node, ast.ImportFrom) and (node.module or "").startswith("local_models"))
+        or (
+            isinstance(node, ast.Import)
+            and any(alias.name.startswith("local_models") for alias in node.names)
+        )
+    ]
+    if not local:
+        return
+    first = min(node.lineno for node in local)
+    inserts = [
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "insert"
+        and isinstance(node.func.value, ast.Attribute)
+        and node.func.value.attr == "path"
+        and len(node.args) >= 2
+        and "../../../../.." in ast.unparse(node.args[1])
+    ]
+    assert inserts and min(inserts) < first, path.name
+
+
 IMPORTED_BY_SCRIPTS = [
     "__init__.py",
     "core/__init__.py",

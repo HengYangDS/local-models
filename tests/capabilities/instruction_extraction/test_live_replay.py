@@ -9,13 +9,6 @@ import pytest
 from local_models.capabilities.instruction_extraction import live_replay
 
 
-def logged(capsys):
-    """The stderr log records as text lines: the screen carries logs now, stdout stays empty."""
-    out, err = capsys.readouterr()
-    assert out == ""
-    return "\n".join(json.loads(line).get("message", "") for line in err.splitlines())
-
-
 def fake_symphron(tmp_path, answer_kind="task", store=True):
     def records(home, today):
         root = home / "records"
@@ -56,24 +49,24 @@ def base(home, tmp_path):
     return ["--home", str(home), "--out", str(tmp_path / "out"), "--timeout", "5"]
 
 
-def test_check_builds_every_payload_without_a_model(replay, home, tmp_path, capsys):
+def test_check_builds_every_payload_without_a_model(replay, home, tmp_path, logged):
     live_replay.main([*base(home, tmp_path), "--check"])
-    text = logged(capsys)
+    text = logged()
     assert "check ok: every payload builds" in text and "slices: 1 with a transcript" in text
     # The words ledger holds m1 twice; the replay keeps both, as symphron would see them.
     assert [p[1] for p in replay.payloads] == ["m1", "m2", "m3", "m1"]
     assert "[judge]" in next((tmp_path / "out").glob("*/home/config.toml")).read_text()
 
 
-def test_replay_stores_one_proposal_per_message(replay, home, tmp_path, capsys):
+def test_replay_stores_one_proposal_per_message(replay, home, tmp_path, logged):
     live_replay.main([*base(home, tmp_path), "--limit", "2"])
-    text = logged(capsys)
+    text = logged()
     assert "kinds: {'task': 2}" in text
     seconds = next((tmp_path / "out").glob("*/seconds.jsonl"))
     rows = [json.loads(line) for line in seconds.read_text().splitlines()]
     assert [r["kind"] for r in rows] == ["task", "task"]
     live_replay.main([*base(home, tmp_path), "--same-as", str(seconds)])
-    assert "3 messages" in logged(capsys)
+    assert "3 messages" in logged()
     # A later run the same day keeps its own ledger and summary.
     second = next((tmp_path / "out").glob("*/seconds-2.jsonl"))
     rows = [json.loads(line) for line in second.read_text().splitlines()]
