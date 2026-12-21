@@ -35,6 +35,8 @@ from datetime import UTC, datetime
 import answer_rubric
 import llama_smoke as harness
 
+from local_models.core import screen
+
 # Each thinking switch a chat template may read, the richer first: its levels and the arguments
 # of one level.
 SWITCHES = {
@@ -171,10 +173,7 @@ def main(argv=None) -> int:
                         f"({', '.join(accepted)})"
                     )
         if run["load_seconds"] is not None and not record.get("error"):
-            print(
-                f"loaded {args.model} in {record['load_seconds']}s on {run['base']}",
-                flush=True,
-            )
+            screen.info(f"loaded {args.model} in {record['load_seconds']}s on {run['base']}")
             for effort in levels:
                 try:
                     data, wall = harness.ask(
@@ -189,7 +188,7 @@ def main(argv=None) -> int:
                 except Exception as error:
                     harness.append_row(rows_path, {"effort": effort, "error": str(error)})
                     harness.close_body(error)
-                    print(f"{effort}: ERROR {error}", flush=True)
+                    screen.error(f"{effort}: ERROR {error}")
                     if run["state"]["kill_reason"] or run["child"].poll() is not None:
                         break
                     continue
@@ -204,12 +203,11 @@ def main(argv=None) -> int:
                     "score": score,
                 }
                 harness.append_row(rows_path, row)
-                print(
+                screen.info(
                     f"{effort}: gen={row['generated_tokens']}tok "
-                    f"{harness.rate(row['generated_per_second'])}tok/s wall={row['wall_seconds']}s "
-                    f"reasoning={row['reasoning_chars']}chars "
-                    f"score={score['passed']}/{score['total']}",
-                    flush=True,
+                    f"{harness.rate(row['generated_per_second'])}tok/s "
+                    f"wall={row['wall_seconds']}s reasoning={row['reasoning_chars']}chars "
+                    f"score={score['passed']}/{score['total']}"
                 )
     record["swap_peak_mib"] = round(run["state"]["swap_peak_mib"], 1)
     record["kill_reason"] = run["state"]["kill_reason"]
@@ -222,11 +220,10 @@ def main(argv=None) -> int:
     report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     peak = record["peak_rss_bytes"]
     peak_text = f"{peak / 2**30:.1f}GiB" if peak is not None else "?"
-    print(
+    screen.info(
         f"load={record['load_seconds']}s peak_rss={peak_text} "
         f"swap_peak={record['swap_peak_mib']}MiB kill_reason={record['kill_reason'] or 'none'} "
-        f"exit={record['exit']} report={report}",
-        flush=True,
+        f"exit={record['exit']} report={report}"
     )
     if record["load_seconds"] is None:
         why = record["kill_reason"] or f"exited {record['exit']}"

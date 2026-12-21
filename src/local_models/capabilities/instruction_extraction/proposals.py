@@ -10,6 +10,7 @@ import argparse
 import sys
 
 from local_models.capabilities.instruction_extraction.ledgers import one_per_sample, read_jsonl
+from local_models.core import screen
 
 LEVEL_NOTE = {
     "goal": "目标：要达成的结果",
@@ -103,9 +104,9 @@ def main(argv=None):
 
     with open(out_path, "w") as out:
         out.write("\n".join(header) + "\n\n" + "\n\n".join(parts) + "\n")
-    print(
-        f"wrote {len(keep)} cards, {len(unsure)} unsure, {len(drop)} not kept "
-        f"({len(distinct)} distinct messages) to {out_path}"
+    screen.info(
+        f"wrote {len(keep)} cards, {len(unsure)} unsure, {len(drop)} not kept ({len(distinct)} "
+        f"distinct messages) to {out_path}"
     )
 
 

@@ -12,6 +12,13 @@ from local_models.capabilities.instruction_extraction import (
 )
 
 
+def logged(capsys):
+    """The stderr log records as text lines: the screen carries logs now, stdout stays empty."""
+    out, err = capsys.readouterr()
+    assert out == ""
+    return "\n".join(json.loads(line).get("message", "") for line in err.splitlines())
+
+
 def write(path, rows):
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
     return path
@@ -60,22 +67,22 @@ def batch(tmp_path):
 
 def test_score_by_level_and_items(batch, capsys):
     score.main([str(batch[0]), str(batch[1])])
-    text = capsys.readouterr().out
+    text = logged(capsys)
     assert "all            kept   3" in text and "model-call failures 1" in text
     score.main([str(batch[0]), str(batch[1]), "--by", "items"])
-    assert "named a target and the level matched: 1/1" in capsys.readouterr().out
+    assert "named a target and the level matched: 1/1" in logged(capsys)
 
 
 def test_score_safety_with_and_without_the_split(batch, tmp_path, capsys):
     score.main([str(batch[0]), str(batch[1]), "--by", "safety"])
-    text = capsys.readouterr().out
+    text = logged(capsys)
     assert "harmful misrecord (unrelated -> goal|constraint): 1" in text
     split = write(
         tmp_path / "split.jsonl",
         [{"sha256": "d", "split": "progress", "carries_requirement": False}],
     )
     score.main([str(batch[0]), str(batch[1]), "--by", "safety", "--split", str(split)])
-    assert "by the split label (no requirement -> goal|constraint): 1" in capsys.readouterr().out
+    assert "by the split label (no requirement -> goal|constraint): 1" in logged(capsys)
 
 
 def test_proposals_render_cards_unsure_lines_and_counts(batch, tmp_path, capsys):
@@ -92,7 +99,7 @@ def test_proposals_render_cards_unsure_lines_and_counts(batch, tmp_path, capsys)
     )
     text = out.read_text(encoding="utf-8")
     assert "## demo" in text and "C-1" in text and "deadline reached" in text
-    assert "wrote 2 cards, 1 unsure, 1 not kept (4 distinct" in capsys.readouterr().out
+    assert "wrote 2 cards, 1 unsure, 1 not kept (4 distinct" in logged(capsys)
     proposals.main([str(batch[0]), str(tmp_path / "j.jsonl"), str(out), "--title", "T"])
     assert out.read_text(encoding="utf-8").startswith("# T")
 
@@ -105,7 +112,7 @@ def test_judge_items_checks_judges_resumes_and_stops(batch, tmp_path, monkeypatc
     source = write(tmp_path / "source.jsonl", [labeled(s, "task") for s in "abcd"])
     out = tmp_path / "out.jsonl"
     judge_items.main([str(projections), str(source), str(out), "--check"])
-    assert "check ok: 4 rows projected" in capsys.readouterr().out
+    assert "check ok: 4 rows projected" in logged(capsys)
 
     asked = []
 
@@ -119,13 +126,13 @@ def test_judge_items_checks_judges_resumes_and_stops(batch, tmp_path, monkeypatc
     judge_items.main([str(projections), str(source), str(out), "--num-ctx", "4096"])
     assert len(out.read_text().splitlines()) == 4 and asked[-1]["extra"] is None
     judge_items.main([str(projections), str(source), str(out)])
-    assert "nothing left" in capsys.readouterr().out
+    assert "nothing left" in logged(capsys)
 
     slow = tmp_path / "slow.jsonl"
     clock = iter(range(0, 100, 9))
     monkeypatch.setattr(judge_items.time, "monotonic", lambda: next(clock))
     judge_items.main([str(projections), str(source), str(slow), "--stop-after-slow", "1"])
-    assert "stopped: 1 answers over 8 seconds" in capsys.readouterr().out
+    assert "stopped: 1 answers over 8 seconds" in logged(capsys)
 
 
 def test_judge_items_retries_failed_calls_and_records_seconds(batch, tmp_path, monkeypatch, capsys):
@@ -159,7 +166,7 @@ def test_judge_items_retries_failed_calls_and_records_seconds(batch, tmp_path, m
 
     monkeypatch.setattr(judge_items, "ask_ollama", fake_ask)
     judge_items.main([str(projections), str(source), str(out)])
-    assert "resuming: 1 judged already, 1 to go" in capsys.readouterr().out
+    assert "resuming: 1 judged already, 1 to go" in logged(capsys)
     assert asked == ["message a with enough characters"]
     lines = [json.loads(line) for line in out.read_text().splitlines()]
     assert len(lines) == 3 and lines[-1]["sample"]["sha256"] == "a"
@@ -170,7 +177,7 @@ def test_score_p90_stays_within_the_observed_values(tmp_path, capsys):
     rows = write(tmp_path / "l.jsonl", [labeled("a", "task"), labeled("b", "task")])
     out = write(tmp_path / "o.jsonl", [judged("a", "task", 1.0), judged("b", "task", 9.0)])
     score.main([str(rows), str(out)])
-    assert "p90 9.0 max 9.0" in capsys.readouterr().out
+    assert "p90 9.0 max 9.0" in logged(capsys)
 
 
 def test_a_retried_failure_is_counted_once(tmp_path, capsys):
@@ -184,14 +191,14 @@ def test_a_retried_failure_is_counted_once(tmp_path, capsys):
         ],
     )
     score.main([str(rows), str(out)])
-    text = capsys.readouterr().out
+    text = logged(capsys)
     assert "all            kept   2: level exact   2 (1.000)" in text
     assert "max 0.5; model-call failures 0" in text
     score.main([str(rows), str(out), "--by", "safety"])
-    assert "rows 2; abstained 0 (0.000)" in capsys.readouterr().out
+    assert "rows 2; abstained 0 (0.000)" in logged(capsys)
     md = tmp_path / "p.md"
     proposals.main([str(rows), str(out), str(md)])
-    assert "wrote 2 cards, 0 unsure, 0 not kept (2 distinct" in capsys.readouterr().out
+    assert "wrote 2 cards, 0 unsure, 0 not kept (2 distinct" in logged(capsys)
 
 
 def test_judge_items_check_refuses_a_missing_projection(batch, tmp_path):
@@ -203,16 +210,16 @@ def test_judge_items_check_refuses_a_missing_projection(batch, tmp_path):
 def test_score_handles_no_judged_rows_and_a_single_row(tmp_path, capsys):
     rows = write(tmp_path / "l.jsonl", [labeled("a", "task")])
     score.main([str(rows), str(write(tmp_path / "e.jsonl", []))])
-    assert "latency s: no judged rows; model-call failures 0" in capsys.readouterr().out
+    assert "latency s: no judged rows; model-call failures 0" in logged(capsys)
     score.main([str(rows), str(write(tmp_path / "o.jsonl", [judged("a", "task", 2.5)]))])
-    assert "p50 2.5 p90 2.5 max 2.5" in capsys.readouterr().out
+    assert "p50 2.5 p90 2.5 max 2.5" in logged(capsys)
 
 
 def test_judge_items_check_accepts_an_empty_source(tmp_path, capsys):
     projections = write(tmp_path / "p.jsonl", [])
     source = write(tmp_path / "s.jsonl", [])
     judge_items.main([str(projections), str(source), str(tmp_path / "o"), "--check"])
-    assert "check ok: 0 rows projected" in capsys.readouterr().out
+    assert "check ok: 0 rows projected" in logged(capsys)
 
 
 def test_project_items_refuses_an_empty_source(tmp_path):

@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 
 _fixture = fixtures.load("zh-passages")
 PASSAGES, QUERIES, DISTRACT = _fixture["passages"], _fixture["queries"], _fixture["distractors"]
@@ -66,7 +66,7 @@ def candidates(hard):
     ids = [i for i, _ in PASSAGES] + [f"d{j:03d}" for j in range(len(DISTRACT))]
     t = time.perf_counter()
     de = embed(docs)
-    print(f"embed {len(docs)} docs in {time.perf_counter() - t:.1f}s")
+    screen.info(f"embed {len(docs)} docs in {time.perf_counter() - t:.1f}s")
     out = []
     for _, q, gold in QUERIES:
         qv = embed([q])[0]
@@ -94,7 +94,7 @@ def main():
 
     t0 = time.perf_counter()
     r = MLXReranker()
-    print(f"load {time.perf_counter() - t0:.1f}s")
+    screen.info(f"load {time.perf_counter() - t0:.1f}s")
 
     sets = candidates(args.hard)
     hits1 = hits5 = 0
@@ -112,13 +112,13 @@ def main():
             misses.append((q, gold, ranked[0]))
     n = len(QUERIES)
     s = sorted(lat)
-    print(
+    screen.info(
         f"rerank@1 = {hits1}/{n} = {hits1 / n:.0%}"
         + (f"  rerank@5 = {hits5}/{n} = {hits5 / n:.0%}" if args.hard else "")
         + f"  p50={s[len(s) // 2] * 1000:.0f}ms p95={s[int(len(s) * 0.95)] * 1000:.0f}ms"
     )
     for m in misses:
-        print("  miss:", m)
+        screen.info(" ".join(str(x) for x in ["  miss:", m]))
 
 
 if __name__ == "__main__":

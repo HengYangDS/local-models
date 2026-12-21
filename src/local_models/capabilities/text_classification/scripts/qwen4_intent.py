@@ -8,7 +8,7 @@ import time
 import urllib.request
 from collections import Counter
 
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 
 _fixture = fixtures.load("zh-intent")
 CRIT, ITEMS = _fixture["criteria"], _fixture["items"]
@@ -51,11 +51,13 @@ for text, gold in ITEMS:
 
 ok = sum(1 for r in rows if r[1] == r[2])
 s = sorted(lat)
-print(
+screen.info(
     f"qwen4 intent acc={ok}/{len(rows)}={ok / len(rows):.0%} p50={s[len(s) // 2]:.2f}s "
     f"p95={s[int(len(s) * 0.95)]:.2f}s"
 )
-print("errors:", Counter((g, p) for _, g, p, _ in rows if g != p))
+screen.info(
+    " ".join(str(x) for x in ["errors:", Counter(((g, p) for _, g, p, _ in rows if g != p))])
+)
 for t, g, p, raw in rows:
     if g != p:
-        print(f"  x {t} gold={g} pred={p} raw={raw!r}")
+        screen.info(f"  x {t} gold={g} pred={p} raw={raw!r}")

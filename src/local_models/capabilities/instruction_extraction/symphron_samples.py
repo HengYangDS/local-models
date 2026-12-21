@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from local_models.core import paths
+from local_models.core import paths, screen
 
 DEFAULT_HOME = Path("~/.config/symphron")
 LABEL_FIELDS = {"kind": None, "target": None, "restate": None, "language": None}
@@ -69,7 +69,7 @@ def main(argv=None):
         path = out / f"{name}.jsonl"
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         control = sum(1 for r in rows if r["origin_class"] == "control_reply")
-        print(f"{name}: {len(rows)} messages ({control} control replies) -> {path}")
+        screen.info(f"{name}: {len(rows)} messages ({control} control replies) -> {path}")
 
 
 if __name__ == "__main__":

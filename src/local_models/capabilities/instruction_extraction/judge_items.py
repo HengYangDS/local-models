@@ -21,6 +21,7 @@ from local_models.capabilities.instruction_extraction.judge import (
     decide,
 )
 from local_models.capabilities.instruction_extraction.ledgers import failed_call, read_jsonl
+from local_models.core import screen
 
 
 def main(argv=None):
@@ -75,7 +76,7 @@ def main(argv=None):
             raise SystemExit(
                 f"check failed: widest projection {widest} chars, above the prompt budget"
             )
-        print(
+        screen.info(
             f"check ok: {len(rows)} rows projected, widest items {widest} chars, num_ctx {num_ctx}"
         )
         return
@@ -89,9 +90,9 @@ def main(argv=None):
         done = {row["sample"]["sha256"] for row in read_jsonl(out_path) if not failed_call(row)}
     rows = [row for row in rows if row["sha256"] not in done]
     if not rows:
-        print(f"nothing left: all samples already judged in {out_path}")
+        screen.info(f"nothing left: all samples already judged in {out_path}")
         return
-    print(f"resuming: {len(done)} judged already, {len(rows)} to go", flush=True)
+    screen.info(f"resuming: {len(done)} judged already, {len(rows)} to go")
     slow = 0
     with open(out_path, "a") as out:
         for row in rows:
@@ -134,19 +135,22 @@ def main(argv=None):
             out.flush()
             slow += result["seconds"] > DEFAULT_TIMEOUT
             if args.stop_after_slow and slow >= args.stop_after_slow:
-                print(
-                    f"stopped: {slow} answers over {DEFAULT_TIMEOUT} seconds,"
-                    " the rest are not judged",
-                    flush=True,
+                screen.info(
+                    f"stopped: {slow} answers over {DEFAULT_TIMEOUT} seconds, the rest are not "
+                    f"judged"
                 )
                 return
-            print(
-                row["sha256"][:8],
-                len(row["text"]),
-                result["kind"],
-                (result.get("target") or {}).get("entry"),
-                result["seconds"],
-                flush=True,
+            screen.info(
+                " ".join(
+                    str(x)
+                    for x in [
+                        row["sha256"][:8],
+                        len(row["text"]),
+                        result["kind"],
+                        (result.get("target") or {}).get("entry"),
+                        result["seconds"],
+                    ]
+                )
             )
 
 

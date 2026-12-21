@@ -41,7 +41,7 @@ from huggingface_hub import hf_hub_download
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 from local_models.core.paths import BUILD, EVIDENCE
 
 _fixture = fixtures.load("zh-passages")
@@ -65,8 +65,9 @@ VARIANTS = [
 ]
 
 
-def log(**event) -> None:
-    print(json.dumps(event, ensure_ascii=False), flush=True)
+def log(event: str, **fields) -> None:
+    fields.pop("utc", None)
+    screen.event(event, **fields)
 
 
 def long_tail():

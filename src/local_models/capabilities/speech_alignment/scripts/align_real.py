@@ -32,6 +32,7 @@ from mlx_audio.audio_io import read as read_wav
 from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_model
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 ALIGNER = tool_cache("narration-aligner")
@@ -146,16 +147,11 @@ def edit_distance(a: str, b: str) -> int:
 
 
 def main() -> None:
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
     t0 = time.perf_counter()
     aligner = load_model(ALIGNER)
     asr = load_model(tool_cache("narration-recognizer"))
-    print(
-        json.dumps({"event": "loaded", "seconds": round(time.perf_counter() - t0, 1)}), flush=True
-    )
+    screen.event("loaded", seconds=round(time.perf_counter() - t0, 1))
 
     reports = []
     for language, clips in (("Chinese", aishell()), ("English", librispeech())):
@@ -196,24 +192,18 @@ def main() -> None:
             }
         )
         reports.append(report)
-        print(
-            json.dumps(
-                {
-                    "event": "language",
-                    "language": language,
-                    "clips": len(clips),
-                    "duration_s": report["duration_s"],
-                    "items": report["items"],
-                    "units_expected": report["units_expected"],
-                    "matched": report["matched"],
-                    "mean_ms": report["mean_abs_error_ms"],
-                    "max_ms": report["max_abs_error_ms"],
-                    "asr_cer": report["asr_cer"],
-                    "align_s": report["align_s"],
-                },
-                ensure_ascii=False,
-            ),
-            flush=True,
+        screen.event(
+            "language",
+            language=language,
+            clips=len(clips),
+            duration_s=report["duration_s"],
+            items=report["items"],
+            units_expected=report["units_expected"],
+            matched=report["matched"],
+            mean_ms=report["mean_abs_error_ms"],
+            max_ms=report["max_abs_error_ms"],
+            asr_cer=report["asr_cer"],
+            align_s=report["align_s"],
         )
 
     out = f"{OUT}/align_real-{time.strftime('%H%M%S', time.gmtime())}.out"
@@ -227,11 +217,8 @@ def main() -> None:
             ensure_ascii=False,
             indent=1,
         )
-    print(json.dumps({"event": "wrote", "path": out}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("wrote", path=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":

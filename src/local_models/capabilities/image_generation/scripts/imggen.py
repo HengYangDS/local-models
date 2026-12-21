@@ -4,10 +4,11 @@ Run through the host ticket: image generation keeps the GPU busy.
 """
 
 import argparse
-import json
 import os
 import resource
 import time
+
+from local_models.core import screen
 
 PROMPTS = [
     {
@@ -46,32 +47,15 @@ def main() -> None:
     ap.add_argument("--size", type=int, default=1024)
     args = ap.parse_args()
 
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "kind": args.kind,
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            }
-        ),
-        flush=True,
-    )
+    screen.event("start", kind=args.kind)
     t0 = time.time()
     if args.kind == "klein":
         from mflux.models.flux2.variants import Flux2Klein as Model
     else:
         from mflux.models.z_image.variants import ZImage as Model
     model = Model(model_path=args.model)
-    print(
-        json.dumps(
-            {
-                "event": "loaded",
-                "kind": args.kind,
-                "seconds": round(time.time() - t0, 2),
-                "peak_rss_gb": peak_gb(),
-            }
-        ),
-        flush=True,
+    screen.event(
+        "loaded", kind=args.kind, seconds=round(time.time() - t0, 2), peak_rss_gb=peak_gb()
     )
 
     for item in PROMPTS:
@@ -87,23 +71,9 @@ def main() -> None:
         elapsed = round(time.time() - started, 2)
         path = os.path.join(args.outdir, f"{args.kind}-{item['id']}.png")
         image.save(path=path)
-        print(
-            json.dumps(
-                {
-                    "event": "generated",
-                    "id": item["id"],
-                    "seconds": elapsed,
-                    "path": path,
-                    "peak_rss_gb": peak_gb(),
-                }
-            ),
-            flush=True,
-        )
+        screen.event("generated", id=item["id"], seconds=elapsed, path=path, peak_rss_gb=peak_gb())
 
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("end")
 
 
 if __name__ == "__main__":

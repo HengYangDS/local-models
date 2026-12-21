@@ -41,6 +41,7 @@ from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_audio, load_model
 from mlx_audio.tts.utils import load_model as load_tts
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 VOICE = tool_cache("narration-voice")
@@ -206,16 +207,10 @@ def esc_pool(category: str, need: int, avoid_src: set[str]) -> list[dict]:
 
 
 def main() -> None:
-    print(
-        json.dumps({"event": "start", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("start")
     loaded_at = time.perf_counter()
     ears = load_model(au.MODEL)
-    print(
-        json.dumps({"event": "loaded", "seconds": round(time.perf_counter() - loaded_at, 1)}),
-        flush=True,
-    )
+    screen.event("loaded", seconds=round(time.perf_counter() - loaded_at, 1))
 
     # 1. The same clips, asked in Chinese.
     cases = au.esc_cases()
@@ -235,10 +230,7 @@ def main() -> None:
         "unparsed": sum(1 for r in rows if r["chosen"] is None),
         "rows": rows,
     }
-    print(
-        json.dumps({"event": "zh_question", **{k: v for k, v in zh.items() if k != "rows"}}),
-        flush=True,
-    )
+    screen.event("zh_question", **{k: v for k, v in zh.items() if k != "rows"})
 
     # 2. Chinese speech over a known background.
     voice = load_tts(VOICE)
@@ -280,13 +272,7 @@ def main() -> None:
         ).text.strip()
         chosen = pick_zh(answer, au.ESC_NAMES)
         scored.append({**mix_case, "answer": answer, "chosen": chosen})
-        print(
-            json.dumps(
-                {"event": "mix", **{k: v for k, v in scored[-1].items() if k != "path"}},
-                ensure_ascii=False,
-            ),
-            flush=True,
-        )
+        screen.event("mix", **{k: v for k, v in scored[-1].items() if k != "path"})
 
     with_bed = [r for r in scored if r["kind"] != "speech_only"]
     speech_only = [r for r in scored if r["kind"] == "speech_only"]
@@ -319,17 +305,11 @@ def main() -> None:
     out = f"{OUT}/audio_zh_sound-{time.strftime('%H%M%S', time.gmtime())}.out"
     with open(out, "w") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
-    print(json.dumps({"event": "scored", **report["mix_scores"]}, ensure_ascii=False), flush=True)
-    print(json.dumps({"event": "wrote", "path": out}), flush=True)
-    print(
-        json.dumps(
-            {
-                "event": "end",
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "peak_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2),
-            }
-        ),
-        flush=True,
+    screen.event("scored", **report["mix_scores"])
+    screen.event("wrote", path=out)
+    screen.event(
+        "end",
+        peak_rss_gb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1000000000.0, 2),
     )
 
 

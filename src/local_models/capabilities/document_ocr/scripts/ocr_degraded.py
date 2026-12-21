@@ -37,6 +37,7 @@ import urllib.request
 
 from PIL import Image, ImageFilter
 
+from local_models.core import screen
 from local_models.core.paths import LOOSE, evidence
 
 PAGE = str(LOOSE / "ocr-page.png")
@@ -247,16 +248,7 @@ def main() -> None:
     only = sys.argv[1] if len(sys.argv) > 1 else None
     chosen = variants(only)  # refuses an unknown variant before anything is written
     truth = normalise(TRUTH.read_text())
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "truth_chars": len(truth),
-            }
-        ),
-        flush=True,
-    )
+    screen.event("start", truth_chars=len(truth))
     stamp = time.strftime("%H%M%S", time.gmtime())
     rows_path = f"{OUT}-{stamp}.rows.jsonl"
     rows = []
@@ -275,18 +267,15 @@ def main() -> None:
             with open(rows_path, "a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             rows.append(row)
-            print(json.dumps({"event": "variant", **row}, ensure_ascii=False), flush=True)
+            screen.event("variant", **row)
     finally:
         path = f"{OUT}-{stamp}.out"
         with open(path, "w") as fh:
             json.dump({"truth_chars": len(truth), "rows": rows}, fh, ensure_ascii=False, indent=1)
-        print(json.dumps({"event": "wrote", "path": path}), flush=True)
+        screen.event("wrote", path=path)
     if not any(r.get("char_accuracy") is not None for r in rows):
         raise SystemExit(f"no variant produced a scorable reply; see {path}")
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("end")
 
 
 if __name__ == "__main__":

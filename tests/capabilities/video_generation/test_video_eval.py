@@ -268,9 +268,13 @@ def test_generate_reports_the_post_clip_swap_reason_and_stops(monkeypatch, tmp_p
 
     monkeypatch.setattr(video_eval, "run_clip", clip)
     video_eval.generate(97, None, "2.3")
-    out = capsys.readouterr().out
-    assert len(seen) == 1
-    assert '"event": "stopped", "reason": "swap-unreadable"' in out
+    out, err = capsys.readouterr()
+    assert out == "" and len(seen) == 1
+    assert any(
+        json.loads(line).get("event") == "stopped"
+        and json.loads(line).get("reason") == "swap-unreadable"
+        for line in err.splitlines()
+    )
     report = json.loads(next((tmp_path / "out").glob("gen-*.json")).read_text())
     assert len(report["rows"]) == 1
 

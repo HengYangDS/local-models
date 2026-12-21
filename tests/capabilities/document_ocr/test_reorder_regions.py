@@ -7,6 +7,13 @@ import pytest
 from local_models.capabilities.document_ocr.scripts import reorder_regions
 
 
+def logged(capsys):
+    """The stderr log records as text lines: the screen carries logs now, stdout stays empty."""
+    out, err = capsys.readouterr()
+    assert out == ""
+    return "\n".join(json.loads(line).get("message", "") for line in err.splitlines())
+
+
 def box(x1, y1, x2, y2, label="text", content="x", index=0):
     return {"index": index, "label": label, "bbox_2d": [x1, y1, x2, y2], "content": content}
 
@@ -81,18 +88,18 @@ def test_dry_run_prints_the_new_order_pairing_each_region_with_its_own_old_index
     src.write_text(json.dumps(pages), encoding="utf-8")
     out = tmp_path / "out"
     reorder_regions.order_file(src, out, 30, 20, dry_run=True)
-    assert capsys.readouterr().out == (
-        "page.json page 0: 2 regions\n"
-        "  new old bbox: 0 1 [40, 100, 500, 140]\n"
-        "  new old bbox: 1 0 [40, 300, 500, 340]\n"
-    )
+    assert logged(capsys).splitlines() == [
+        "page.json page 0: 2 regions",
+        "  new old bbox: 0 1 [40, 100, 500, 140]",
+        "  new old bbox: 1 0 [40, 300, 500, 340]",
+    ]
     assert sorted(p.name for p in tmp_path.iterdir()) == ["page.json"]
 
 
 def test_a_real_run_writes_the_files_without_listing_every_region(tmp_path, capsys):
     out = tmp_path / "out"
     reorder_regions.order_file(parse_file(tmp_path), out, 30, 20, dry_run=False)
-    assert capsys.readouterr().out == "page.json page 0: 2 regions\n"
+    assert logged(capsys) == "page.json page 0: 2 regions"
     assert sorted(p.name for p in out.iterdir()) == ["page-order.txt", "page.json", "page.md"]
     assert "page0 0 0 [40, 100, 500, 140]" in (out / "page-order.txt").read_text()
     assert "page0 1 1 [40, 300, 500, 340]" in (out / "page-order.txt").read_text()

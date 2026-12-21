@@ -22,7 +22,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from local_models.core import catalog
+from local_models.core import catalog, screen
 from local_models.core.paths import WORK
 
 READY_SECONDS = 180
@@ -109,23 +109,35 @@ def main(
         while True:
             if server.poll() is not None:
                 tail = server_log.read_text(errors="replace").splitlines()[-20:]
-                print(
-                    f"server did not become ready: it exited with status {server.poll()}",
-                    *tail,
-                    sep="\n",
+                screen.error(
+                    "\n".join(
+                        str(x)
+                        for x in [
+                            f"server did not become ready: it exited with status {server.poll()}",
+                            *tail,
+                        ]
+                    )
                 )
                 return 3
             if ready(args.port, snap):
                 break
             if clock() - start >= READY_SECONDS:
                 tail = server_log.read_text(errors="replace").splitlines()[-20:]
-                print(f"server did not become ready in {round(clock() - start)}s", *tail, sep="\n")
+                screen.error(
+                    "\n".join(
+                        str(x)
+                        for x in [
+                            f"server did not become ready in {round(clock() - start)}s",
+                            *tail,
+                        ]
+                    )
+                )
                 return 3
             sleep(1)
-        print(f"server ready after {round(clock() - start)}s")
+        screen.info(f"server ready after {round(clock() - start)}s")
         with parse_log.open("w") as log:
             status = run(parse_command, stdout=log, stderr=subprocess.STDOUT).returncode
-        print(f"parse status={status}, log={parse_log}, output={args.out}")
+        screen.info(f"parse status={status}, log={parse_log}, output={args.out}")
         return status
     finally:
         server.terminate()

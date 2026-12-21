@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 
 FILLER = fixtures.load("long-context-filler")["filler"]
 
@@ -48,7 +48,7 @@ def ask(prompt, question, n=160):
     try:
         r = json.load(urllib.request.urlopen(req, timeout=3600))
     except urllib.error.HTTPError as e:
-        print("HTTP", e.code, e.read()[:200])
+        screen.error(" ".join(str(x) for x in ["HTTP", e.code, e.read()[:200]]))
         return None, 0, 0, 0
     wall = time.perf_counter() - t
     return r, wall, r.get("prompt_eval_count", 0), r.get("prompt_eval_duration", 1) / 1e9
@@ -63,7 +63,7 @@ def mem():
 
 
 answered = 0
-print(f"== edge positions, ctx={CTX}", flush=True)
+screen.info(f"== edge positions, ctx={CTX}")
 for pos in (0.0, 0.1, 0.5, 0.9, 0.99):
     code = f"ZQ-EDGE-{int(pos * 100):02d}"
     r, wall, pe, pd = ask(
@@ -73,12 +73,12 @@ for pos in (0.0, 0.1, 0.5, 0.9, 0.99):
         continue
     answered += 1
     ans = (r.get("response") or "").strip()
-    print(
-        f"pos={pos:.2f} prompt={pe}tok prefill={pd:.1f}s hit={code in ans} "
-        f"ans={ans[:40]!r} wall={wall:.0f}s mem={mem()}"
+    screen.info(
+        f"pos={pos:.2f} prompt={pe}tok prefill={pd:.1f}s hit={code in ans} ans={ans[:40]!r} "
+        f"wall={wall:.0f}s mem={mem()}"
     )
 
-print(f"== multi-needle, ctx={CTX}, 10 needles", flush=True)
+screen.info(f"== multi-needle, ctx={CTX}, 10 needles")
 codes = [f"ZQ-N{i:02d}-{4000 + i}" for i in range(10)]
 positions = [(i + 0.5) / 10 for i in range(10)]
 r, wall, pe, pd = ask(
@@ -92,9 +92,11 @@ if r is not None:
     ans = r.get("response") or ""
     found = [c for c in codes if c in ans]
     extra = [t for t in ans.replace(",", " ").split() if t.startswith("ZQ-") and t not in codes]
-    print(f"prompt={pe}tok prefill={pd:.1f}s found={len(found)}/10 wall={wall:.0f}s mem={mem()}")
-    print("  missing:", [c for c in codes if c not in ans])
-    print("  invented:", extra[:5])
-    print("  ans:", ans.replace("\n", " ")[:300])
+    screen.info(
+        f"prompt={pe}tok prefill={pd:.1f}s found={len(found)}/10 wall={wall:.0f}s mem={mem()}"
+    )
+    screen.info(" ".join(str(x) for x in ["  missing:", [c for c in codes if c not in ans]]))
+    screen.info(" ".join(str(x) for x in ["  invented:", extra[:5]]))
+    screen.info(" ".join(str(x) for x in ["  ans:", ans.replace("\n", " ")[:300]]))
 if not answered:
     raise SystemExit("every model call failed")

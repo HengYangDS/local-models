@@ -19,6 +19,7 @@ import json
 
 import asr_zh
 
+from local_models.core import screen
 from local_models.core.paths import evidence
 
 
@@ -45,45 +46,51 @@ def main() -> None:
     path = sys.argv[1] if len(sys.argv) > 1 else result_file()
     with open(path) as fh:
         report = json.load(fh)
-    print("file", path)
-    print(
-        "clips",
-        report["clips"],
-        "kinds",
-        report["kinds"],
-        "snrs",
-        report["snrs"],
-        "peak_rss_gb",
-        report["peak_rss_gb"],
+    screen.info(" ".join(str(x) for x in ["file", path]))
+    screen.info(
+        " ".join(
+            str(x)
+            for x in [
+                "clips",
+                report["clips"],
+                "kinds",
+                report["kinds"],
+                "snrs",
+                report["snrs"],
+                "peak_rss_gb",
+                report["peak_rss_gb"],
+            ]
+        )
     )
 
     for result in report["results"]:
         cells = result["cells"]
         clean = cells["clean"]
-        print(
+        screen.info(
             f"\n== {result['model']}  audio={result['audio_s']}s  gen={result['gen_s']}s  "
-            f"rtf={result['rtf']}  "
-            f"load={result['load_s']}s"
+            f"rtf={result['rtf']}  load={result['load_s']}s"
         )
-        print(
-            f"   clean  n={clean['n']:3}  cer={clean['cer']:.4f}  folded={clean['cer_folded']:.4f} "
-            f" empty={clean['empty']}"
+        screen.info(
+            f"   clean  n={clean['n']:3}  cer={clean['cer']:.4f}  "
+            f"folded={clean['cer_folded']:.4f}  empty={clean['empty']}"
         )
-        print("   kind    " + "".join(f"{f'{s:g}dB':>11}" for s in report["snrs"]) + "      empty")
+        screen.info(
+            "   kind    " + "".join(f"{f'{s:g}dB':>11}" for s in report["snrs"]) + "      empty"
+        )
         for kind in report["kinds"]:
             row = [f"{cells[f'{kind}@{s:g}']['cer']:>11.4f}" for s in report["snrs"]]
             empties = sum(cells[f"{kind}@{s:g}"]["empty"] for s in report["snrs"])
-            print(f"   {kind:7}" + "".join(row) + f"      {empties}")
-        print("   folded (numerals folded to digits):")
+            screen.info(f"   {kind:7}" + "".join(row) + f"      {empties}")
+        screen.info("   folded (numerals folded to digits):")
         for kind in report["kinds"]:
             row = [f"{cells[f'{kind}@{s:g}']['cer_folded']:>11.4f}" for s in report["snrs"]]
-            print(f"   {kind:7}" + "".join(row))
+            screen.info(f"   {kind:7}" + "".join(row))
 
         # Does the model transcribe what is under the speech? Length ratio, insertions and loops
         # say so.
-        print(
-            "   transcription of the masker (heard chars / reference chars, insertions per 100 ref "
-            "chars, looping clips):"
+        screen.info(
+            "   transcription of the masker (heard chars / reference chars, insertions per 100 "
+            "ref chars, looping clips):"
         )
         rows = report["rows"][result["model"]]
         for kind in report["kinds"]:
@@ -100,7 +107,7 @@ def main() -> None:
                 parts.append(
                     f"{snr:g}dB {heard / max(ref, 1):.2f}x/{ins / max(ref, 1) * 100:.0f}/{lp}"
                 )
-            print(f"   {kind:7} " + "  ".join(parts))
+            screen.info(f"   {kind:7} " + "  ".join(parts))
 
         # The cost of noise, stated as the first level that doubles the clean rate, and the worst
         # cell.
@@ -110,10 +117,10 @@ def main() -> None:
                 None,
             )
             worst = max(report["snrs"], key=lambda s: cells[f"{kind}@{s:g}"]["cer"])
-            print(
+            screen.info(
                 f"   {kind:7} doubles clean at: "
-                f"{f'{first:g} dB' if first is not None else 'never in range'}"
-                f"; worst {worst:g} dB -> {cells[f'{kind}@{worst:g}']['cer']:.4f}"
+                f"{(f'{first:g} dB' if first is not None else 'never in range')}; worst {worst:g} "
+                f"dB -> {cells[f'{kind}@{worst:g}']['cer']:.4f}"
             )
 
 

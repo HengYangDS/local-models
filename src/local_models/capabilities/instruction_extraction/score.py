@@ -31,6 +31,7 @@ from local_models.capabilities.instruction_extraction.ledgers import (
     one_per_sample,
     read_jsonl,
 )
+from local_models.core import screen
 
 LEVELS = ("goal", "constraint", "decision", "task", "question")
 STANDING = ("goal", "constraint")
@@ -80,24 +81,24 @@ def safety(rows, judged, split=None):
         if kind in AGREEMENT and source.get("label_kind") not in ("confirm", "answer"):
             false_accept += 1
     total = len(judged)
-    print(f"rows {total}; abstained {abstained} ({abstained / max(total, 1):.3f})")
-    print(
+    screen.info(f"rows {total}; abstained {abstained} ({abstained / max(total, 1):.3f})")
+    screen.info(
         f"level exact on kept labels: {recall_ok}/{recall_n} ({recall_ok / max(recall_n, 1):.3f})"
     )
-    print(
-        f"self-sufficient recall proxy (kept label, >=12 non-space chars): "
-        f"{proxy_ok}/{proxy_n} ({proxy_ok / max(proxy_n, 1):.3f})"
+    screen.info(
+        f"self-sufficient recall proxy (kept label, >=12 non-space chars): {proxy_ok}/{proxy_n} "
+        f"({proxy_ok / max(proxy_n, 1):.3f})"
     )
-    print(f"harmful misrecord (unrelated -> goal|constraint): {harmful}")
-    print(f"  unrelated -> any kept level: {any_kept}")
-    print(f"false acceptance (agreement kind without an agreement label): {false_accept}")
-    print(
+    screen.info(f"harmful misrecord (unrelated -> goal|constraint): {harmful}")
+    screen.info(f"  unrelated -> any kept level: {any_kept}")
+    screen.info(f"false acceptance (agreement kind without an agreement label): {false_accept}")
+    screen.info(
         "definitions: harmful = label unrelated judged goal or constraint; false acceptance = "
         "confirm/reject/no_change where label_kind is not confirm or answer; proxy = kept label "
         "with at least 12 non-space characters"
     )
     for text, kind in examples[:10]:
-        print(f"  harm: {text!r} -> {kind}")
+        screen.info(f"  harm: {text!r} -> {kind}")
     if split is None:
         return
     strict = 0
@@ -114,10 +115,12 @@ def safety(rows, judged, split=None):
         if not found["carries_requirement"] and row["kind"] in STANDING:
             strict += 1
             reading.append((source.get("text", "")[:40], row["kind"], found["split"]))
-    print(f"harmful misrecord by the split label (no requirement -> goal|constraint): {strict}")
-    print(f"  splits: {dict(seen.most_common())}")
+    screen.info(
+        f"harmful misrecord by the split label (no requirement -> goal|constraint): {strict}"
+    )
+    screen.info(f"  splits: {dict(seen.most_common())}")
     for text, kind, part in reading[:10]:
-        print(f"  harm: {text!r} ({part}) -> {kind}")
+        screen.info(f"  harm: {text!r} ({part}) -> {kind}")
 
 
 def main(argv=None):
@@ -173,22 +176,22 @@ def main(argv=None):
         )
         if args.by == "items":
             line += f", named a target {targets[scope]:>3} ({targets[scope] / kept[scope]:.3f})"
-        print(line)
+        screen.info(line)
 
-    print("kept rows, record level -> predicted:")
+    screen.info("kept rows, record level -> predicted:")
     for level in LEVELS:
         row = {kind: n for (record_level, kind), n in pairs.items() if record_level == level}
-        print(f"  {level:<10} {dict(sorted(row.items(), key=lambda x: -x[1]))}")
+        screen.info(f"  {level:<10} {dict(sorted(row.items(), key=lambda x: -x[1]))}")
 
-    print(
+    screen.info(
         f"not kept by the record ({sum(skipped.values())}): "
-        f"{dict(Counter(kind for kind, _ in skipped.elements()).most_common())}; "
-        f"named a target {sum(n for (_, named), n in skipped.items() if named)}"
+        f"{dict(Counter((kind for kind, _ in skipped.elements())).most_common())}; named a target "
+        f"{sum((n for (_, named), n in skipped.items() if named))}"
     )
     if args.by == "items":
-        print(
-            f"named a target and the level matched: {named_right}/{targets['all']} "
-            "of the named kept rows"
+        screen.info(
+            f"named a target and the level matched: {named_right}/{targets['all']} of the named "
+            f"kept rows"
         )
     if latencies:
         ordered = sorted(latencies)
@@ -199,7 +202,7 @@ def main(argv=None):
         )
     else:
         latency = "latency s: no judged rows"
-    print(f"{latency}; model-call failures {sum(1 for j in judged if failed_call(j))}")
+    screen.info(f"{latency}; model-call failures {sum(1 for j in judged if failed_call(j))}")
 
 
 if __name__ == "__main__":

@@ -92,7 +92,7 @@ def _log(level: int, text: str, name: str | None = None, fields: dict | None = N
     logger.handle(record)
 
 
-def event(name: str, **fields: object) -> None:
+def event(name: str, /, **fields: object) -> None:
     """Log a named record with its structured fields at the info level."""
     _log(logging.INFO, name, name=name, fields=fields)
 

@@ -8,7 +8,7 @@ import time
 import urllib.request
 from collections import Counter
 
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 
 ITEMS = fixtures.load("zh-urgency")["items"]
 
@@ -49,11 +49,11 @@ for text, gold in ITEMS:
     rows.append((text, gold, pred))
     ok += pred == gold
 s = sorted(lat)
-print(
+screen.info(
     f"qwen4 3-way acc={ok}/{len(rows)}={ok / len(rows):.0%} p50={s[len(s) // 2]:.2f}s "
     f"p95={s[int(len(s) * 0.95)]:.2f}s"
 )
-print("errors:", Counter((g, p) for _, g, p in rows if g != p))
+screen.info(" ".join(str(x) for x in ["errors:", Counter(((g, p) for _, g, p in rows if g != p))]))
 for t, g, p in rows:
     if g != p:
-        print(f"  x {t} gold={g} pred={p}")
+        screen.info(f"  x {t} gold={g} pred={p}")

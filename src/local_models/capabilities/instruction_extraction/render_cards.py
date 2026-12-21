@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 
 from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
+from local_models.core import screen
 
 LEVELS = ("goal", "constraint", "decision", "task", "question")
 LEVEL_NOTE = {
@@ -155,7 +156,7 @@ def main(argv=None):
     if options.html:
         options.html.parent.mkdir(parents=True, exist_ok=True)
         options.html.write_text(page(cards, options.home.parent.name), encoding="utf-8")
-    print(
+    screen.info(
         f"cards {len(cards)}, abstained {len(abstentions)}, unrelated {unrelated} -> {options.out}"
         + (f", {options.html}" if options.html else "")
     )

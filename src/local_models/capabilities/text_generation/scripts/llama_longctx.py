@@ -30,7 +30,7 @@ from datetime import UTC, datetime
 
 import llama_smoke as harness
 
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 
 CTX = 131072
 HEADROOM = 32768  # the probe's num_ctx is CTX + 32768
@@ -135,10 +135,9 @@ def main(argv=None) -> int:
                 harness.close_body(error)
                 record["error"] = f"/tokenize: {error}"
         if run["load_seconds"] is not None and not record.get("error"):
-            print(
-                f"loaded {args.model} in {record['load_seconds']}s on {run['base']} ctx={args.ctx} "
-                f"chars/token={record['chars_per_token']:.3f}",
-                flush=True,
+            screen.info(
+                f"loaded {args.model} in {record['load_seconds']}s on {run['base']} "
+                f"ctx={args.ctx} chars/token={record['chars_per_token']:.3f}"
             )
             per_token = record["chars_per_token"]
             for name, pos, text, codes, question, max_tokens in cases(filler, args.ctx, per_token):
@@ -163,7 +162,7 @@ def main(argv=None) -> int:
                         },
                     )
                     harness.close_body(error)
-                    print(f"{name}: ERROR {error}", flush=True)
+                    screen.error(f"{name}: ERROR {error}")
                     if run["state"]["kill_reason"] or run["child"].poll() is not None:
                         break
                     continue
@@ -190,11 +189,10 @@ def main(argv=None) -> int:
                     row["hit"] = codes[0] in answer
                     summary = f"hit={row['hit']}"
                 harness.append_row(rows_path, row)
-                print(
+                screen.info(
                     f"{name}: prompt={row['prompt_tokens']}tok "
                     f"{harness.rate(row['prompt_per_second'])}tok/s wall={row['wall_seconds']}s "
-                    f"{summary} ans={answer.strip()[:60]!r}",
-                    flush=True,
+                    f"{summary} ans={answer.strip()[:60]!r}"
                 )
     record["swap_peak_mib"] = round(run["state"]["swap_peak_mib"], 1)
     record["kill_reason"] = run["state"]["kill_reason"]
@@ -207,11 +205,10 @@ def main(argv=None) -> int:
     report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     peak = record["peak_rss_bytes"]
     peak_text = f"{peak / 2**30:.1f}GiB" if peak is not None else "?"
-    print(
+    screen.info(
         f"load={record['load_seconds']}s peak_rss={peak_text} "
         f"swap_peak={record['swap_peak_mib']}MiB kill_reason={record['kill_reason'] or 'none'} "
-        f"exit={record['exit']} report={report}",
-        flush=True,
+        f"exit={record['exit']} report={report}"
     )
     if record["load_seconds"] is None:
         why = record["kill_reason"] or f"exited {record['exit']}"

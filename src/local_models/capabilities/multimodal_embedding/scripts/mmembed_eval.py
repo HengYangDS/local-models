@@ -48,7 +48,7 @@ from mlx_vlm.utils import get_model_path
 from PIL import Image
 from transformers import AutoFeatureExtractor, AutoImageProcessor, AutoTokenizer
 
-from local_models.core import fixtures
+from local_models.core import fixtures, screen
 from local_models.core.paths import evidence
 
 _fixture = fixtures.load("zh-passages")
@@ -339,26 +339,10 @@ def main() -> None:
         parser.error("--per-class must be at least 1")
 
     os.makedirs(OUT, exist_ok=True)
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "smoke": args.smoke,
-            }
-        ),
-        flush=True,
-    )
+    screen.event("start", smoke=args.smoke)
     e = Embedder(args.model)
-    print(
-        json.dumps(
-            {
-                "event": "loaded",
-                "seconds": e.load_s,
-                "mlx_peak_gb": round(mx.get_peak_memory() / 1e9, 2),
-            }
-        ),
-        flush=True,
+    screen.event(
+        "loaded", seconds=e.load_s, mlx_peak_gb=round(mx.get_peak_memory() / 1000000000.0, 2)
     )
 
     if args.hard_only:
@@ -366,7 +350,7 @@ def main() -> None:
         emb_c = e.text([DOC_PREFIX + d for d in docs], batch=32)
         emb_q = e.text([QUERY_PREFIX + q for q in queries], batch=32)
         r_hard = rank_report(emb_q, emb_c, np.array(correct))
-        print(json.dumps({"event": "text_hard", "docs": len(docs), **r_hard}), flush=True)
+        screen.event("text_hard", docs=len(docs), **r_hard)
         stamp = time.strftime("%H%M%S", time.gmtime())
         path = f"{OUT}/mmembed-hard-{stamp}.out"
         with open(path, "w") as fh:
@@ -381,17 +365,14 @@ def main() -> None:
                 ensure_ascii=False,
                 indent=1,
             )
-        print(json.dumps({"event": "wrote", "path": path}), flush=True)
-        print(
-            json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-            flush=True,
-        )
+        screen.event("wrote", path=path)
+        screen.event("end")
         return
 
     cases = esc_cases(1)[:2] if args.smoke else esc_cases(args.per_class)
     wavs = [np.asarray(load_audio(c["path"], sr=16000), dtype=np.float32) for c in cases]
     audio_emb = e.audio(wavs)
-    print(json.dumps({"event": "audio", "n": len(cases), "tokens": e.audio_tokens}), flush=True)
+    screen.event("audio", n=len(cases), tokens=e.audio_tokens)
 
     categories = sorted({c["category"] for c in cases})
     index = {c: i for i, c in enumerate(categories)}
@@ -405,10 +386,7 @@ def main() -> None:
             order = np.argsort(-scores, axis=1)
             key = f"{lang}_{form}"
             r_audio[key] = recall(scores, correct)
-            print(
-                json.dumps({"event": "audio_text", "lang": lang, "form": form, **r_audio[key]}),
-                flush=True,
-            )
+            screen.event("audio_text", lang=lang, form=form, **r_audio[key])
             if lang == "en" and form == "doc":
                 # Keep the answers so the report can say which sounds it hears and which it misses.
                 for i, case in enumerate(cases):
@@ -435,17 +413,9 @@ def main() -> None:
         path = f"{OUT}/mmembed-audio-{time.strftime('%H%M%S', time.gmtime())}.out"
         with open(path, "w") as fh:
             json.dump(report, fh, ensure_ascii=False, indent=1)
-        print(
-            json.dumps(
-                {"event": "scored", **{k: v for k, v in report.items() if k != "audio_rows"}}
-            ),
-            flush=True,
-        )
-        print(json.dumps({"event": "wrote", "path": path}), flush=True)
-        print(
-            json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-            flush=True,
-        )
+        screen.event("scored", **{k: v for k, v in report.items() if k != "audio_rows"})
+        screen.event("wrote", path=path)
+        screen.event("end")
         return
 
     images = flickr_cases(2 if args.smoke else args.images)
@@ -462,12 +432,7 @@ def main() -> None:
     for j, owner_index in enumerate(owner):
         best[:, owner_index] = np.maximum(best[:, owner_index], scores[:, j])
     r_image = recall(best, np.arange(len(images)))
-    print(
-        json.dumps(
-            {"event": "image_text", "images": len(images), "captions": len(all_captions), **r_image}
-        ),
-        flush=True,
-    )
+    screen.event("image_text", images=len(images), captions=len(all_captions), **r_image)
 
     passages, queries = PASSAGES[:2], QUERIES
     if not args.smoke:
@@ -479,7 +444,7 @@ def main() -> None:
     index = {pid: i for i, (pid, _) in enumerate(passages)}
     query_emb = e.text([QUERY_PREFIX + q for _, q, _ in queries])
     r_text = rank_report(query_emb, text_emb, np.array([index[gold] for _, _, gold in queries]))
-    print(json.dumps({"event": "text_text", **r_text}), flush=True)
+    screen.event("text_text", **r_text)
 
     report = {
         "model": args.model,
@@ -500,18 +465,9 @@ def main() -> None:
     path = f"{OUT}/mmembed-{stamp}.out"
     with open(path, "w") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
-    print(
-        json.dumps(
-            {"event": "scored", **{k: v for k, v in report.items() if k != "audio_rows"}},
-            ensure_ascii=False,
-        ),
-        flush=True,
-    )
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("scored", **{k: v for k, v in report.items() if k != "audio_rows"})
+    screen.event("wrote", path=path)
+    screen.event("end")
 
 
 if __name__ == "__main__":

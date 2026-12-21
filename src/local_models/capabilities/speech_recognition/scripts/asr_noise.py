@@ -55,6 +55,7 @@ import numpy as np
 from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_audio, load_model
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 MODELS = {
@@ -326,18 +327,7 @@ def main() -> None:
     os.makedirs(f"{OUT}/mixes", exist_ok=True)
     os.makedirs(results_dir, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
-    print(
-        json.dumps(
-            {
-                "event": "start",
-                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "clips": len(clips),
-                "kinds": kinds,
-                "snrs": snrs,
-            }
-        ),
-        flush=True,
-    )
+    screen.event("start", clips=len(clips), kinds=kinds, snrs=snrs)
 
     # Build every mix once, then hand the same files to each model.
     cases = []
@@ -373,14 +363,14 @@ def main() -> None:
                     }
                 )
         if (index + 1) % 20 == 0:
-            print(json.dumps({"event": "mixed", "done": index + 1, "of": len(clips)}), flush=True)
-    print(json.dumps({"event": "mixes_ready", "files": len(cases)}), flush=True)
+            screen.event("mixed", done=index + 1, of=len(clips))
+    screen.event("mixes_ready", files=len(cases))
 
     results = []
     for name in models:
         rows_path = f"{results_dir}/asr_noise-{stamp}-{name}.rows.jsonl"
         result = run_model(name, cases, kinds, snrs, rows_path)
-        print(json.dumps({"event": "model", "model": name, "cells": result["cells"]}), flush=True)
+        screen.event("model", model=name, cells=result["cells"])
         results.append(result)
 
     path = f"{results_dir}/asr_noise-{stamp}.out"
@@ -398,20 +388,9 @@ def main() -> None:
             ensure_ascii=False,
             indent=1,
         )
-    print(
-        json.dumps(
-            {
-                "event": "scored",
-                "results": [{k: v for k, v in r.items() if k != "rows"} for r in results],
-            }
-        ),
-        flush=True,
-    )
-    print(json.dumps({"event": "wrote", "path": path}), flush=True)
-    print(
-        json.dumps({"event": "end", "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}),
-        flush=True,
-    )
+    screen.event("scored", results=[{k: v for k, v in r.items() if k != "rows"} for r in results])
+    screen.event("wrote", path=path)
+    screen.event("end")
 
 
 if __name__ == "__main__":

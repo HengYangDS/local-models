@@ -13,7 +13,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
-import json
 import resource
 import time
 import unicodedata
@@ -23,6 +22,7 @@ from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_model as load_asr
 from mlx_audio.tts.utils import load_model as load_tts
 
+from local_models.core import screen
 from local_models.core.paths import evidence, tool_cache
 
 VOICE = tool_cache("narration-voice")
@@ -138,30 +138,21 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     t0 = time.perf_counter()
     voice = load_tts(VOICE)
-    print(
-        json.dumps({"event": "voice_loaded", "seconds": round(time.perf_counter() - t0, 1)}),
-        flush=True,
-    )
+    screen.event("voice_loaded", seconds=round(time.perf_counter() - t0, 1))
 
     zh_path, zh_starts, zh_dur, zh_text = synth(voice, ZH, "zh", f"{OUT}/zh.wav")
     en_path, en_starts, en_dur, en_text = synth(voice, EN, "en", f"{OUT}/en.wav")
-    print(
-        json.dumps({"event": "synthesized", "zh_s": round(zh_dur, 2), "en_s": round(en_dur, 2)}),
-        flush=True,
-    )
+    screen.event("synthesized", zh_s=round(zh_dur, 2), en_s=round(en_dur, 2))
 
     t0 = time.perf_counter()
     aligner = load_asr(ALIGNER)
-    print(
-        json.dumps({"event": "aligner_loaded", "seconds": round(time.perf_counter() - t0, 1)}),
-        flush=True,
-    )
+    screen.event("aligner_loaded", seconds=round(time.perf_counter() - t0, 1))
 
     reports = [
         score(aligner, zh_path, zh_text, zh_starts, zh_dur, "Chinese", ZH),
         score(aligner, en_path, en_text, en_starts, en_dur, "English", EN),
     ]
-    print(json.dumps({"event": "reports", "reports": reports}, ensure_ascii=False), flush=True)
+    screen.event("reports", reports=reports)
 
 
 if __name__ == "__main__":

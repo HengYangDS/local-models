@@ -40,7 +40,7 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-from local_models.core import catalog, paths
+from local_models.core import catalog, paths, screen
 from local_models.core.host import (
     available_mib,
     memory_stop_reason,
@@ -471,10 +471,7 @@ def main(argv=None) -> int:
         record["command"] = run["command"]
         record["load_seconds"] = run["load_seconds"]
         if run["load_seconds"] is not None:
-            print(
-                f"loaded {args.model} in {record['load_seconds']}s on {run['base']}",
-                flush=True,
-            )
+            screen.info(f"loaded {args.model} in {record['load_seconds']}s on {run['base']}")
             image = None
             if IMAGE.exists():
                 raw = IMAGE.read_bytes()
@@ -484,7 +481,7 @@ def main(argv=None) -> int:
                 if needs_image and (image is None or mmproj is None):
                     why = "no mmproj" if mmproj is None else f"{IMAGE} not found"
                     append_row(rows_path, {"name": name, "skipped": why})
-                    print(f"{name}: skipped, {why}", flush=True)
+                    screen.info(f"{name}: skipped, {why}")
                     continue
                 try:
                     data, wall = ask(
@@ -497,7 +494,7 @@ def main(argv=None) -> int:
                 except Exception as error:
                     append_row(rows_path, {"name": name, "error": str(error)})
                     close_body(error)
-                    print(f"{name}: ERROR {error}", flush=True)
+                    screen.error(f"{name}: ERROR {error}")
                     if run["state"]["kill_reason"] or run["child"].poll() is not None:
                         break
                     continue
@@ -523,14 +520,13 @@ def main(argv=None) -> int:
                     },
                 )
                 memory = f" rss={rss / 2**30:.1f}GiB" if rss is not None else ""
-                print(
+                screen.info(
                     f"{name}: prompt={prompt_n}tok {rate(prompt_ps)}tok/s gen={gen_n}tok "
-                    f"{rate(gen_ps)}tok/s wall={wall:.1f}s{memory}",
-                    flush=True,
+                    f"{rate(gen_ps)}tok/s wall={wall:.1f}s{memory}"
                 )
-                print("   >>", text[:200], flush=True)
+                screen.info(" ".join(str(x) for x in ["   >>", text[:200]]))
                 if thinking:
-                    print(f"   [thinking {len(thinking)} chars]", flush=True)
+                    screen.info(f"   [thinking {len(thinking)} chars]")
     record["swap_peak_mib"] = round(run["state"]["swap_peak_mib"], 1)
     record["kill_reason"] = run["state"]["kill_reason"]
     record["exit"] = run["exit"]
@@ -542,11 +538,10 @@ def main(argv=None) -> int:
     report.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     peak = record["peak_rss_bytes"]
     peak_text = f"{peak / 2**30:.1f}GiB" if peak is not None else "?"
-    print(
+    screen.info(
         f"load={record['load_seconds']}s peak_rss={peak_text} "
         f"swap_peak={record['swap_peak_mib']}MiB kill_reason={record['kill_reason'] or 'none'} "
-        f"exit={record['exit']} report={report}",
-        flush=True,
+        f"exit={record['exit']} report={report}"
     )
     if record["load_seconds"] is None:
         why = record["kill_reason"] or f"exited {record['exit']}"

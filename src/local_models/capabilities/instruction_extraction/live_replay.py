@@ -38,7 +38,7 @@ from local_models.capabilities.instruction_extraction.judge import (
     ready,
 )
 from local_models.capabilities.instruction_extraction.ledgers import read_jsonl
-from local_models.core import paths
+from local_models.core import paths, screen
 
 
 class Symphron:
@@ -275,11 +275,11 @@ def main(argv=None):
         rows = rows[: options.limit]
     if not rows:
         raise SystemExit("no own messages in the real home")
-    print(f"{len(rows)} messages, newest {rows[0][1]['timestamp']}", flush=True)
+    screen.info(f"{len(rows)} messages, newest {rows[0][1]['timestamp']}")
 
     cut = slices(rows, day / "slices")
     missing = sum(1 for _, entry in rows if entry["message_id"] not in cut)
-    print(f"slices: {len(cut)} with a transcript, {missing} without", flush=True)
+    screen.info(f"slices: {len(cut)} with a transcript, {missing} without")
 
     scratch_home(options.home, home, str(options.sidecar), int(options.timeout))
     table = symphron.records(home, today)
@@ -295,7 +295,7 @@ def main(argv=None):
                 failures.append(f"{entry['message_id']}: {type(error).__name__}: {error}")
         if failures:
             raise SystemExit("payload fails:\n" + "\n".join(failures))
-        print(f"check ok: every payload builds; scratch home reads {len(table)} records")
+        screen.info(f"check ok: every payload builds; scratch home reads {len(table)} records")
         return
 
     by_name = {record["name"]: record for record in table}
@@ -345,10 +345,9 @@ def main(argv=None):
             )
         judged += 1
         elapsed = time.time() - started
-        print(
-            f"{judged}/{len(rows)} {answer.get('kind')} {took}s"
-            f" (avg {elapsed / judged:.1f}s) {entry['sha256'][:8]}",
-            flush=True,
+        screen.info(
+            f"{judged}/{len(rows)} {answer.get('kind')} {took}s (avg {elapsed / judged:.1f}s) "
+            f"{entry['sha256'][:8]}"
         )
         if judged == 3:
             first = read_jsonl(seconds_path)
@@ -370,10 +369,12 @@ def main(argv=None):
     p50 = times[len(times) // 2]
     p90_value = p90(times)
     over10 = sum(1 for t in times if t > 10)
-    print(f"kinds: {kinds}")
-    print(f"seconds: p50 {p50} p90 {p90_value} max {times[-1]} over_10s {over10}/{len(times)}")
-    print(f"home: {home}")
-    print(f"seconds: {seconds_path}")
+    screen.info(f"kinds: {kinds}")
+    screen.info(
+        f"seconds: p50 {p50} p90 {p90_value} max {times[-1]} over_10s {over10}/{len(times)}"
+    )
+    screen.info(f"home: {home}")
+    screen.info(f"seconds: {seconds_path}")
 
 
 if __name__ == "__main__":
