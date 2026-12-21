@@ -3,7 +3,7 @@
 The scripts run in their runtimes' own interpreters, so the suite checks them statically: each is
 declared, its runtime is a declared interpreter, it parses as Python 3.11, and it imports nothing
 of this package beyond the shared core modules those interpreters can load: the paths, the
-fixtures, the host readings and the catalog.
+fixtures, the host readings, the catalog and the screen logger.
 """
 
 import ast
@@ -22,6 +22,7 @@ ALLOWED = {
     "local_models.core.fixtures",
     "local_models.core.host",
     "local_models.core.catalog",
+    "local_models.core.screen",
     "local_models.core",
 }
 
@@ -84,6 +85,7 @@ def test_each_script_parses_as_python_311_and_imports_only_the_shared_core(path)
                     "fixtures",
                     "host",
                     "catalog",
+                    "screen",
                 }
 
 
@@ -94,6 +96,7 @@ IMPORTED_BY_SCRIPTS = [
     "core/fixtures.py",
     "core/host.py",
     "core/catalog.py",
+    "core/screen.py",
 ]
 
 

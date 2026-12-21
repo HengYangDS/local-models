@@ -12,5 +12,6 @@ select = ["E", "F", "B", "I", "UP"]
 "src/local_models/capabilities/*/scripts/**" = "py311"
 "src/local_models/core/paths.py" = "py311"
 "src/local_models/core/fixtures.py" = "py311"
+"src/local_models/core/screen.py" = "py311"
 "src/local_models/__init__.py" = "py311"
 "src/local_models/core/__init__.py" = "py311"
