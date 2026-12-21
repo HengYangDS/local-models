@@ -34,4 +34,4 @@
       error; done when the suite passes.
 - [x] 3.2 Run the ETHOS screen scan on the lane and `mise run check`; done when the scan reports
       only `judge.py` and the check exits 0.
-- [ ] 3.3 Have the change read by an independent reader; done when every finding is answered.
+- [x] 3.3 Have the change read by an independent reader; done when every finding is answered.
