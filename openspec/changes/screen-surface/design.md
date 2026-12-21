@@ -31,6 +31,9 @@ the one module that still writes standard output); changing the `local-models` C
 
 - **All 47 files' prints are diagnostics, not results.** A measurement script's result is the
   report file it writes under `build/evidence/`; its lines are progress, events and summaries.
+  Two scripts had no report file: `asr_zh_numbers.py` printed its normalisation examples and
+  `reorder_regions.py --dry-run` its preview; both print progress to the terminal only, and their
+  lines become log records too.
   The one command whose standard output is a result is `judge.py`, whose answer symphron reads.
   So every flagged print becomes a log record on standard error, and only `judge.py` keeps a
   standard-output write.
@@ -38,8 +41,9 @@ the one module that still writes standard output); changing the `local-models` C
   and parses as Python 3.11, because scripts import it under `-I` in their runtime's interpreter.
   Its handler resolves `sys.stderr` at emit time, so a caller that replaces `sys.stderr` (pytest's
   capture) receives the records; the format is chosen for each record from `LOG_FORMAT` and
-  `sys.stderr.isatty()`, and the level once from `LOG_LEVEL` (info by default, debug when the
-  caller sets `LOG_LEVEL=debug`).
+  `sys.stderr.isatty()`); the level is read from `LOG_LEVEL` per record (info by default, debug
+  when the caller sets `LOG_LEVEL=debug`). A field named like one of the record's own keys is
+  dropped.
 - **Events keep their names and fields.** `{"event": "scored", ...}` becomes
   `screen.event("scored", ...)`, written as one JSON object per line on a non-terminal stderr:
   `time`, `level`, `event`, then the fields. The `utc` field callers passed by hand is dropped;

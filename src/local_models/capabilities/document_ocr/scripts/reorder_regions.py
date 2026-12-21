@@ -23,9 +23,12 @@ Usage:
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
+sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 from local_models.core import screen
 
 IMAGE_PREFIX = "![Image 0-"

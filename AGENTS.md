@@ -29,7 +29,7 @@ own rules; what happened on a given day belongs in `docs/research/workstation/`,
   `local_models.core.fixtures`, `local_models.core.host`, `local_models.core.catalog` and
   `local_models.core.screen`, and parses as Python 3.11 so that every runtime can run it; the
   suite checks this. Diagnostics go through `local_models.core.screen` to standard error; a
-  script writes nothing to standard output. Its first two
+  script writes no result to standard output (argparse's help text is not a result). Its first two
   lines add its own directory and `src/` to `sys.path`, because it runs under `-I`. Paths come
   from `local_models.core.paths`, shared corpora from `fixtures/`, host readings from
   `local_models.core.host` and a pinned snapshot from `catalog.Model.snapshot()`, never from

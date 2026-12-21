@@ -139,10 +139,6 @@ RUNS = [{**p, "width": 768, "height": 512} for p in PROMPTS] + [
 ]
 
 
-def utc() -> str:
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-
 # ---------------------------------------------------------------- gen
 
 

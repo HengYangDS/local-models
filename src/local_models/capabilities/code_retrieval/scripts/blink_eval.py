@@ -71,7 +71,6 @@ DECL = re.compile(
 
 
 def log(event: str, **fields) -> None:
-    fields.pop("utc", None)
     screen.event(event, **fields)
 
 
@@ -241,7 +240,6 @@ def main() -> None:
 
     log(
         event="start",
-        utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         root=str(root),
         chunks=len(index.chunks),
         build_seconds=build,
@@ -289,7 +287,7 @@ def main() -> None:
         )
     )
     log(event="wrote", path=str(path))
-    log(event="end", utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    log(event="end")
 
 
 if __name__ == "__main__":

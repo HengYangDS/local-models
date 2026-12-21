@@ -6,7 +6,8 @@ module is that place for the package and its measurement scripts: `event` writes
 with structured fields, and `info`, `warn`, `error` and `debug` write a message. Each record is
 one JSON object per line when standard error is not a terminal (`LOG_FORMAT=human` overrides)
 and a human-readable line when it is (`LOG_FORMAT=json` overrides). `LOG_LEVEL=debug` enables
-debug records; info is the default.
+debug records; info is the default. A field named like one of the record's own keys (`time`,
+`level`, `event`, `message`) is dropped, so it cannot overwrite them.
 Measurement scripts import this module in their runtimes' own interpreters, so it stays standard
 library only and parseable by Python 3.11.
 """
@@ -61,7 +62,7 @@ class _Stderr(logging.Handler):
             body["event" if name is not None else "message"] = (
                 name if name is not None else record.getMessage()
             )
-            body.update(fields)
+            body.update({key: value for key, value in fields.items() if key not in body})
             line = json.dumps(body, ensure_ascii=False, default=str)
         else:
             text = name if name is not None else record.getMessage()
