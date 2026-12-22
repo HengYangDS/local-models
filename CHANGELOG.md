@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 
 - `local-models`, a command with three verbs: `doctor` compares the catalog with this host, `verify` recomputes a weights package's sizes and hashes, and `eval` lists every evaluation or runs one in its runtime's interpreter, refusing heavy ones outside a host ticket.

@@ -1,3 +1,6 @@
+[protected_refs]
+tags = ["v*"]
+
 [[publication.peers]]
 id = "github"
 provider = "github"
