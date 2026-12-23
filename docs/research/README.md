@@ -37,6 +37,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `speech-recognition`: [Original ASR checkpoints: Qwen3-ASR-1.7B and Nemotron-3.5-ASR pilots (2026-10-12)](speech-recognition/2026-10-12-original-asr-pilots.md)
 - `speech-recognition`: [Chinese speech recognition with Qwen3-ASR (2026-12-09)](speech-recognition/2026-12-09-chinese-asr.md)
 - `speech-recognition`: [Chinese speech recognition on mlx-audio 0.6.13 (2026-12-23)](speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)
+- `speech-recognition`: [Chinese speech recognition under noise on mlx-audio 0.6.13 (2026-12-23)](speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
 - `speech-synthesis`: [Original Qwen3-TTS-CustomVoice source, controls and one stopped load (2026-10-12)](speech-synthesis/2026-10-12-original-tts-source-and-controls.md)
 - `speech-synthesis`: [TTS round trip with Qwen3 on mlx-audio (2026-12-09)](speech-synthesis/2026-12-09-tts-round-trip.md)
 - `speech-synthesis`: [Speech synthesis round trip on mlx-audio 0.6.13 (2026-12-23)](speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md)
