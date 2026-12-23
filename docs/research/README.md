@@ -16,9 +16,11 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 
 - `audio-understanding`: [Gemma 4 audio: an unmeasured candidate (2026-10-12)](audio-understanding/2026-10-12-gemma-audio-candidate.md)
 - `audio-understanding`: [Audio understanding with Qwen2-Audio (2026-12-09)](audio-understanding/2026-12-09-qwen2-audio.md)
+- `audio-understanding`: [Audio understanding with Qwen2-Audio on mlx-audio 0.6.13 (2026-12-23)](audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
 - `computer-use`: [Fara 1.5 first action on a synthetic browser (2026-10-12)](computer-use/2026-10-12-fara-first-action.md)
 - `document-ocr`: [GLM-OCR original checkpoint: one reference recognition (2026-10-12)](document-ocr/2026-10-12-glm-ocr-original-reference.md)
 - `document-ocr`: [Document parsing (OCR) with Qwen4, clean and degraded captures (2026-12-09)](document-ocr/2026-12-09-ocr.md)
+- `document-ocr`: [GLM-OCR and its pipeline on mlx-vlm 0.8.6 (2026-12-23)](document-ocr/2026-12-23-glm-ocr-on-mlx-vlm-0-8-6.md)
 - `image-generation`: [Qwen-Image-2.1: an unmeasured candidate (2026-10-12)](image-generation/2026-10-12-qwen-image-candidate.md)
 - `image-generation`: [Image generation: FLUX.2-klein and Z-Image-Turbo (2026-12-09)](image-generation/2026-12-09-image-generation.md)
 - `instruction-extraction`: [The symphron judge sidecar: interface and sample needs (2026-12-14)](instruction-extraction/2026-12-14-judge-sidecar.md)

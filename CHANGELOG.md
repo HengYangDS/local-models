@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 ### Changed
 
 - `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6, hindsight-embed 1.4.1 and semble 0.9.2, the releases this host has.
+- The pages for document OCR and audio understanding rest on runs of 2026-12-23 on mlx-vlm 0.8.6 and mlx-audio 0.6.13, which gave the same answers as before.
 - The speech pages rest on runs of 2026-12-23 on mlx-audio 0.6.13: recognition gives the same text as before for every recording, alignment the same start for every sentence of the real recordings, and synthesis the same error rate.
 - The reranking page rests on a run of 2026-12-23 whose evidence is kept, and no longer credits reranking with 95% in the top five, which the 0.6B embedding alone already has.
 
