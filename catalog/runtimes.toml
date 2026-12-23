@@ -13,22 +13,22 @@ version = "0.40.25"
 shared = true
 # The keep_alive every declared caller of this shared runtime sends; `doctor` reports a caller that
 # sends another value, and reports when no consumer declares a caller. The owner chose 15 minutes
-# on 2026-12-20 (Hindsight's five plist entries and the judge sidecar).
+# on 2026-12-20. Hindsight's five plist entries are declared; a test holds the judge sidecar to it.
 keep_alive = "15m"
 
 [mlx-audio]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/mlx-audio/bin/python"
-# Upgraded from 0.6.11 on 2026-12-17; the speech numbers in research were measured on earlier releases.
-version = "0.6.12"
+# Upgraded from 0.6.12 on 2026-12-23; the speech numbers in research were measured on 0.6.12 or earlier.
+version = "0.6.13"
 package = "mlx-audio"
 module = "mlx_audio"
 
 [mlx-vlm]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/mlx-vlm/bin/python"
-# Upgraded from 0.8.4 on 2026-12-17; the OCR numbers in research were measured on 0.8.4.
-version = "0.8.5"
+# Upgraded from 0.8.5 on 2026-12-23; the OCR numbers in research were measured on 0.8.4 and 0.8.5.
+version = "0.8.6"
 package = "mlx-vlm"
 module = "mlx_vlm"
 
@@ -36,7 +36,7 @@ module = "mlx_vlm"
 # The interpreter on this host that has both mlx and mlx_lm, which the reranker loads.
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/hindsight-embed/bin/python"
-version = "1.3.2"
+version = "1.4.0"
 package = "hindsight-embed"
 module = "hindsight_embed"
 

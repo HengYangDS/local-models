@@ -1,6 +1,6 @@
 """Instruction extraction: is a person's message a lasting instruction, and what is its reading.
 
-`judge.py` is the sidecar symphron runs by file path with the system's Python 3.14, so it imports
+`judge.py` is the sidecar a caller runs by file path with the system's Python 3.14, so it imports
 the standard library only. The other modules build evaluation sets, judge and score them, and
 render the proposals a person reviews.
 """

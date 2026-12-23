@@ -22,19 +22,6 @@ settings = [
   { file = "~/Library/LaunchAgents/io.vectorize.hindsight.api.plist", key = "EnvironmentVariables.HINDSIGHT_API_LLM_EXTRA_BODY.options.draft_num_predict", runtime = "ollama", setting = "draft_num_predict" },
 ]
 
-[symphron]
-uses = ["instruction-extraction"]
-pins = [
-  { file = "src/local_models/capabilities/instruction_extraction/judge.py", key = "DEFAULT_MODEL", capability = "instruction-extraction" },
-]
-settings = [
-  { file = "src/local_models/capabilities/instruction_extraction/judge.py", key = "KEEP_ALIVE", runtime = "ollama", setting = "keep_alive" },
-  { file = "src/local_models/capabilities/instruction_extraction/judge.py", key = "RUNNER_OPTIONS.draft_num_predict", runtime = "ollama", setting = "draft_num_predict" },
-]
-runs = [
-  { file = "~/.config/symphron/config.toml", key = "judge.args", script = "src/local_models/capabilities/instruction_extraction/judge.py" },
-]
-
 [opencode]
 uses = ["text-generation"]
 pins = [

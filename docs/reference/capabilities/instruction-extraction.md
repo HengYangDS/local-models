@@ -17,9 +17,10 @@ Judge whether a person's message is a lasting instruction, a decision, a task or
 
 The sidecar `src/local_models/capabilities/instruction_extraction/judge.py` judges whether a
 person's message is a lasting instruction, a decision, a task or none, and drafts its
-reading; symphron runs it by file path with the system's Python and uses its answer as a
-proposal a person accepts or rejects. Since 2026-12-16 it uses `qwen3-8-27b`, the model
-Hindsight keeps loaded, so both share one runner.
+reading. No consumer runs it today: symphron started it by file path and offered its answer as
+a proposal for a person to accept or reject, until it removed its judge on 2026-12-19. Since
+2026-12-16 the sidecar uses `qwen3-8-27b`, the model Hindsight keeps loaded, so an evaluation
+shares that runner.
 
 ## Measured on this host
 
@@ -38,12 +39,14 @@ Hindsight keeps loaded, so both share one runner.
 
 ## Limits and unproved
 
-Real use has been replayed on 100 messages only; acceptance on the first 100 real
-proposals is not done. Every caller of the shared Ollama runner sets `keep_alive` and the last
-request wins: Hindsight's five entries and this sidecar all send the 15 minutes the catalog
-declares (`runtimes.ollama` `keep_alive`, the owner's decision of 2026-12-20), and `local-models
-doctor` reports a caller that sends another value. The runner therefore stays loaded up to 15
-minutes after a call.
+Real use has been replayed on 100 messages only; acceptance on the first 100 real proposals was
+not done before symphron removed its judge. `live-replay` imports symphron's `delivery.judge`,
+which 0.7.0 does not have, so it needs `SYMPHRON_SRC` set to the source of an earlier symphron.
+Every caller of the shared Ollama runner sets `keep_alive` and the last request wins:
+Hindsight's five entries and this sidecar all send the 15 minutes the catalog declares
+(`runtimes.ollama` `keep_alive`, the owner's decision of 2026-12-20), `local-models doctor`
+reports a declared caller that sends another value, and a test holds the sidecar to it. The
+runner therefore stays loaded up to 15 minutes after a call.
 
 ## Research
 

@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ## [Unreleased]
 
+### Changed
+
+- `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6 and hindsight-embed 1.4.0, the releases this host has.
+
+### Removed
+
+- The consumer `symphron`, which removed its judge on 2026-12-19. The `instruction-extraction` capability, its sidecar and its evaluations stay; `live-replay` needs the source of a symphron before 0.7.0.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

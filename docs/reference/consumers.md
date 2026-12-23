@@ -27,10 +27,9 @@ keys, not models. A first version was written on 2026-12-10 and is in git histor
 | opencode        | `text-generation`                                            |
 | rethinking-work | `text-generation`, `speech-synthesis`, `image-generation`    |
 | semble          | `code-retrieval`                                             |
-| symphron        | `instruction-extraction`                                     |
 
-hindsight, opencode and semble are not repositories on this host; filmkit, rethinking-work and
-symphron are repositories under `~/projects`. When a consumer starts or stops running a model,
+hindsight, opencode and semble are not repositories on this host; filmkit and rethinking-work
+are repositories under `~/projects`. When a consumer starts or stops running a model,
 `catalog/consumers.toml` changes first and this table follows it.
 
 ## May need a model, none yet
@@ -58,6 +57,7 @@ samples yet; the other four have not been connected to a model.
 | openai-responses-proxy-rust | The same proxy rewritten in Rust                | The same reason as the proxy                                                                                                         |
 | architecture-publications   | The models and finished output of several works | A container for works; the works borrow architecture-publisher's side instead                                                        |
 | data-department-recruitment | Recruitment methodology and job packages        | It holds documents and rules; nothing in it calls a model                                                                            |
+| symphron                    | Keeps a person's instructions across agents     | It ran the `instruction-extraction` sidecar until 2026-12-19, then removed it for a rule that sends each message to a destination    |
 | local-models                | This repository                                 | It declares and checks the models; it runs none for a consumer                                                                       |
 | toolchain-management        | This host's user-level software, declared once  | It compares a declaration with what is installed; nothing in it calls a model                                                        |
 
@@ -81,10 +81,9 @@ gives different results. A pin fixes which model runs, not whether its output is
 model produces times or coordinates, the limits and measurements on its capability page apply, and
 the build needs a check of the result itself.
 
-**4. Connect the places that decide something first.** symphron's reading judgments run through the
-declared `instruction-extraction` sidecar ([its page](capabilities/instruction-extraction.md)).
-architecture-publisher's author side is the open one: the model is written as `model.json` today,
-and the catalog's model for `text-generation` has been measured on long context
+**4. Connect the places that decide something first.** architecture-publisher's author side is
+the open one: the model is written as `model.json` today, and the catalog's model for
+`text-generation` has been measured on long context
 ([its page](capabilities/text-generation.md)).
 
 **5. Listening is a capability of its own, not mixed with transcription.** Only `audio-understanding`

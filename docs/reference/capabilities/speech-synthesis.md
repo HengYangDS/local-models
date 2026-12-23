@@ -35,7 +35,7 @@ files verified; one load on 2026-10-12 stopped on a resource guard before any wa
 ## Limits and unproved
 
 Five sentences in one voice. The cloning claim (a 3-second reference) is the model's
-published capability, used by filmkit; no clone quality was scored here. The measurements used mlx-audio releases before 0.6.12, which this host now has.
+published capability, used by filmkit; no clone quality was scored here. The measurements used mlx-audio releases before 0.6.12.
 
 ## Research
 
