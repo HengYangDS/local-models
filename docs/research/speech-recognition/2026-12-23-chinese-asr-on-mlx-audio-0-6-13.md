@@ -28,7 +28,9 @@ host. They do not show that the release is faster.
 ## How it was run
 
 `local-models eval speech-recognition cer`, alone in its host ticket, admitted at 18:54:20 and
-released at 19:05:40 (UTC+8). mlx-audio 0.6.13, mlx 0.32.5, transformers 5.27.0.
+released at 19:05:40 (UTC+8). mlx-audio 0.6.13, mlx 0.32.5, transformers 5.27.0. The models are
+Qwen3-ASR-1.7B-bf16, from `build/evidence/asr-zh/models/`, and Qwen3-ASR-0.6B-bf16, from the film
+tools' pinned copy `narration-recognizer`: the same folders as on 2026-12-17.
 
 ## Evidence
 
@@ -38,5 +40,5 @@ released at 19:05:40 (UTC+8). mlx-audio 0.6.13, mlx 0.32.5, transformers 5.27.0.
 
 ## Unproved
 
-Recognition under noise was not run again. The clean half of that evaluation reads 100 of the same
-sentences, but its mixes were not heard by this release.
+Recognition under noise was not run again, and neither was the pass that leaves the language to the
+model. Their published figures are from 0.6.12 or earlier.

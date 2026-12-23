@@ -20,7 +20,8 @@ keep_alive = "15m"
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/mlx-audio/bin/python"
 # Upgraded from 0.6.12 on 2026-12-23. Recognition of clean speech, synthesis and alignment were measured
-# again on it that day; recognition under noise, audio understanding and music transcription were not.
+# again on it that day; recognition under noise, audio understanding, music transcription and the
+# listening check of video generation were not.
 version = "0.6.13"
 package = "mlx-audio"
 module = "mlx_audio"
