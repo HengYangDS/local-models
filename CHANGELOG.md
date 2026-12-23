@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 ### Changed
 
 - `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6, hindsight-embed 1.4.1 and semble 0.9.2, the releases this host has.
+- The Chinese sound questions were run again on mlx-audio 0.6.13 on 2026-12-24: the same answers on the 320 recorded clips, and 6 of 72 backgrounds named behind speech against 10, on other audio.
 - GLM-OCR, its pipeline and the three English tasks of audio understanding were run again on 2026-12-23 on mlx-vlm 0.8.6 and mlx-audio 0.6.13, and gave the same answers as before.
 - The speech pages rest on runs of 2026-12-23 on mlx-audio 0.6.13: recognition gives the same text as before for every recording, clean and under noise, alignment the same start for every sentence of the real recordings, and synthesis the same error rate.
 - The reranking page rests on a run of 2026-12-23 whose evidence is kept, and no longer credits reranking with 95% in the top five, which the 0.6B embedding alone already has.
