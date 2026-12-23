@@ -17,18 +17,19 @@ Reorder a shortlist of candidates by relevance to a query. Status in the catalog
 ## Conclusion
 
 `jina-reranker-v3-5` lifts retrieval among near distractors from 35% to 65% at rank one, at a
-median of 23 ms per query. It does not improve the top five there: the embedding alone already
-has the right answer among them for 95% of the questions, and so does the reranked order. Use it
-where only the first result is read. Its licence is CC-BY-NC-4.0: no commercial use; for that,
-use Qwen3-Reranker-0.6B or bge-reranker (Apache-2.0), neither measured here.
-Hindsight uses `mmarco-minilm-l12`, its own choice.
+median of 23 ms per query. The gain measured is at the first place only: after the 0.6B embedding
+the right answer is already in the top five for 95% of the questions, and reranking leaves that
+unchanged. Whether it helps the top five after an embedding with a weaker shortlist is not
+measured. Its licence is CC-BY-NC-4.0: no commercial use; for that, use Qwen3-Reranker-0.6B or
+bge-reranker (Apache-2.0), neither measured here. Hindsight uses `mmarco-minilm-l12`, its own choice.
 
 ## Measured on this host
 
 20 questions over 202 passages (20 targets and 182 near distractors), top 20 from the 0.6B
-embedding, on 2026-12-23: 13 of 20 at rank one after reranking against 7 before, with none lost,
-and 19 of 20 in the top five both before and after. On the 20 targets alone the reranker put all
-20 first. The slowest query took 1,023 ms on the first set and 53 ms on the second. The scores
+embedding. On 2026-12-23, after reranking, 13 of 20 were at rank one and 19 of 20 in the top five.
+Before reranking they are 7 and 19, counted from the order kept from the earlier run and not scored
+again that day; no question lost its first place. On the 20 targets alone the reranker put all 20
+first. The slowest query took 1,023 ms on the first set and 53 ms on the second. The scores
 equal those of 2026-12-09. Evidence: `build/evidence/reranking/`, and
 `build/evidence/loose/retr_hard.json` for the order before reranking.
 
