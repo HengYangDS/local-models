@@ -11,8 +11,8 @@ own rules; what happened on a given day belongs in `docs/research/workstation/`,
 - `catalog/` is the one source of current state: capabilities and their chosen models, models,
   runtimes, consumers and weight records. A page explains a catalog fact; it never restates it.
   When a model, a runtime version or a consumer's pin changes, change the catalog first and run
-  `local-models doctor`. Run it at the start of each day's work too: other sessions upgrade
-  runtimes and change consumers without telling this repository.
+  `local-models doctor`. Run it at the start of each day's work and before a measurement
+  too: other sessions upgrade runtimes and change consumers without telling this repository.
 - A capability is named for its effect for the caller. Its evaluations are declared in
   `src/local_models/capabilities/<capability>/__init__.py`, its conclusion is
   `docs/reference/capabilities/<capability>.md`, and its dated measurements are under
