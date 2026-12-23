@@ -55,7 +55,7 @@ Downloads pin a revision. After downloading or replacing a package, update its r
 ## Writing and checks
 
 - Everything is in English: code, comments, command output and documents. Chinese stays only
-  where it is data (fixtures, a script's prompts and labels, the sidecar's prompt) or the owner's
+  where it is data (fixtures, a script's prompts and labels) or the owner's
   quoted words in dated research.
 - Run `mise run check` before committing: lock, formatting, lint, the suite with coverage,
   OpenSpec and Prettier on all Markdown. After adding a table column, let Prettier realign it.
