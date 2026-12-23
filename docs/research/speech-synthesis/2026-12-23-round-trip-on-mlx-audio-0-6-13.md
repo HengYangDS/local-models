@@ -20,22 +20,27 @@ number in Chinese numerals. The other four sentences come back exactly.
 | 2026-12-23 19:08 | 0.26 to 0.32                        | 1.2 to 2.0             | 28.2 s     | 2.1 s      |
 
 - The run at 18:57 shared the GPU with a recognition run of the same session. The run at 19:08 did
-  not, and it was nearly twice as fast as the one of 2026-12-09.
-- That is not shown to be a gain of the release. The runs are two weeks and more than one release
-  apart, and the load on the host was not the same.
-- The model makes other audio for the same text each time. All five files differ from those of the
-  first run, and the total length differs by up to 3.6 s.
+  not, but another session's ticket was very likely held at the time; whether that one used the GPU is
+  not known.
+- The run at 19:08 was nearly twice as fast as the one of 2026-12-09. That is not shown to be a gain
+  of the release: the runs are two weeks apart, the first was on a release before 0.6.12, and the load
+  on the host then was not recorded.
+- The model makes other audio for the same text each time. All fifteen files of the three runs differ,
+  and the total length ranges from 24.6 to 28.2 s.
 
 ## How it was run
 
 `local-models eval speech-synthesis round-trip`, each run in its own host ticket: 18:57:31 to
-18:58:03 and 19:08:52 to 19:09:04 (UTC+8). mlx-audio 0.6.13, mlx 0.32.5, transformers 5.27.0.
+18:58:03 and 19:08:52 to 19:09:04 (UTC+8). mlx-audio 0.6.13, mlx 0.32.5, transformers 5.27.0. The
+voice is Qwen3-TTS-12Hz-1.7B-Base-bf16 at revision `a6eb4f68` and the recognizer Qwen3-ASR-0.6B-bf16
+at `eae2b51f`.
 
 ## Evidence
 
 - `build/evidence/tts/run-20261223-105731/` and `run-20261223-110852/` hold the samples and rows of
   the two runs, and `tickets-20261223/` their output.
-- `build/evidence/tts/before-20261223/` holds the samples of the first run.
+- `build/evidence/tts/before-20261223/` holds the samples of the first run. Its times were not kept in
+  a file; they rest on the page of that date.
 
 ## Unproved
 

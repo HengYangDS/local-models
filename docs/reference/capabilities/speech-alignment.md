@@ -22,17 +22,19 @@ time. filmkit's longest recording is 166.8 seconds, below that.
 
 ## Measured on this host
 
-- Synthetic speech (2026-12-17 and 2026-12-23, each on its own audio): start error against
-  the acoustic onset at most 110 ms (mean 54 and 72 ms in Chinese, 50 and 24 ms in English),
-  about one 80 ms frame; against the clip start it reaches 520 ms, which is the synthesizer's
-  lead-in silence. Ends overrun by up to 530 ms (2026-12-09, not re-measured). About 130 to
-  170 times real time, and less on the first call of a process (22 times on 2026-12-23).
+- Synthetic speech (2026-12-17 on mlx-audio 0.6.12 and 2026-12-23 on 0.6.13, each on its own
+  audio): start error against the acoustic onset at most 110 ms (mean 54 and 72 ms in
+  Chinese, 50 and 24 ms in English), 1.4 frames of 80 ms; against the clip start it reaches
+  520 ms, which is the synthesizer's lead-in silence. Ends overrun by up to 530 ms
+  (2026-12-09, not re-measured). About 130 to 170 times real time, though the first call of a
+  process can be much slower (22 times on 2026-12-23).
 - Real speech (AISHELL-1, LibriSpeech) aligned in ten-sentence pieces: median 70 ms in
-  Chinese with none over a second, median 55 ms in English with four sentences early by
-  1.6 to 1.7 s at speaker changes.
-- White noise (2026-12-17 and 2026-12-23): at 20 dB errors are about the clean ones; at 10 dB one
-  sentence in each language jumps, to an error of 0.6 to 1.28 s, and at 0 dB two to four of the
-  five do. Unit counts stay full at 111 and 75 in every condition.
+  Chinese with none over a second, median 55 ms in English with four sentences early by 1.6
+  to 1.7 s at speaker changes.
+- White noise (2026-12-17 and 2026-12-23): at 20 dB errors are about the clean ones; at 10 dB
+  one sentence in each language moves by more than 300 ms from its clean place, to an error
+  of 0.6 to 1.28 s, and at 0 dB two to four of the five do. Unit counts stay full at 111 and
+  75 in every condition.
 - Evidence: `build/evidence/align/` (the files of each run are named on the research pages).
 
 ## Run it
@@ -45,8 +47,10 @@ time. filmkit's longest recording is 166.8 seconds, below that.
 The cause of the collapse is not established (position-encoding overflow is ruled out).
 filmkit's own check does not test that times increase, so a collapsed result would pass it;
 this was read from its code, not run against a long recording. A consumer that relies on the
-times needs that check. All five evaluations were run again on mlx-audio 0.6.13 on 2026-12-23;
-on the real recordings every aligned time is the same as in the first run.
+times needs that check. The five evaluations that load the aligner were run again on mlx-audio
+0.6.13 on 2026-12-23. On the real recordings the start of all 100 sentences is the same as in
+the first run, which used a release before 0.6.12; the times of the other words were not kept
+then and could not be compared.
 
 ## Research
 

@@ -9,8 +9,9 @@ to be measured again.
 
 - Three research pages of 2026-12-23 record recognition, synthesis and alignment on 0.6.13 and
   compare them with the earlier runs, value by value where the input was the same.
-- The three reference pages rest on these runs. Two of their statements change: synthesis was faster
-  than published, and the largest start error on synthesized speech is 110 ms, not 100 ms.
+- The three reference pages rest on these runs. Three of their statements change: one synthesis run was
+  faster than published, the largest start error on synthesized speech is 110 ms, not 100 ms, and up
+  to four sentences of five jump under the loudest noise, not three.
 - The comment on mlx-audio in `catalog/runtimes.toml` names what was measured on this release.
 
 ## Capabilities

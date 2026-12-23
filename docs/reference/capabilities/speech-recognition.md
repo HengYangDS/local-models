@@ -46,7 +46,8 @@ The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broa
 (AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room
 reverberation. Live transcription is a separate capability, `streaming-speech-recognition`,
 untested because no consumer needs it. The noise measurements are from 2026-12-17 on mlx-audio
-0.6.12 and were not repeated on 0.6.13.
+0.6.12 and were not repeated on 0.6.13. The 2026-12-09 measurements used releases before
+0.6.12.
 
 ## Research
 

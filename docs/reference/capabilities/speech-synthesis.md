@@ -16,10 +16,11 @@ Read text aloud, optionally in a cloned voice. Status in the catalog: `chosen`; 
 
 ## Conclusion
 
-`qwen3-tts-1-7b` reads text aloud at two to four times real time (real-time factor 0.49 to 0.52
-on 2026-12-09, 0.26 to 0.32 on 2026-12-23) and clones a voice from a short sample. Transcribed
-back by `qwen3-asr-0-6b`, five Chinese sentences came back at a 2.63% character error rate, the
-one difference being a written form ("IP68" came back as 「I P 六十八」, the number in Chinese
+`qwen3-tts-1-7b` reads text aloud at about twice real time or faster (real-time factor 0.49 to
+0.52 on 2026-12-09; 0.44 to 0.58 and 0.26 to 0.32 in two runs on 2026-12-23, which does not
+show a gain of the release) and clones a voice from a short sample. Transcribed back by
+`qwen3-asr-0-6b`, five Chinese sentences came back at a 2.63% character error rate, the one
+difference being a written form ("IP68" came back as 「I P 六十八」, the number in Chinese
 numerals).
 
 ## Measured on this host
@@ -38,8 +39,9 @@ resource guard before any waveform (`build/evidence/local-ai-evals/`).
 
 ## Limits and unproved
 
-Five sentences in one voice. The cloning claim (a 3-second reference) is the model's
-published capability, used by filmkit; no clone quality was scored here.
+Five sentences in one voice. The cloning claim (a 3-second reference) is the model's published
+capability, used by filmkit; no clone quality was scored here. The 2026-12-09 run used an
+mlx-audio release before 0.6.12.
 
 ## Research
 
