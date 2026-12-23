@@ -30,6 +30,8 @@ None.
 
 - `docs/research/reranking/2026-12-23-reranking-measured-again.md`, `2026-12-09-reranking.md` and
   `README.md` beside it
+- `docs/research/README.md`, which also lacked two text-generation pages, and a corrected sentence in
+  `docs/research/multimodal-embedding/2026-12-09-embeddinggemma-2.md`
 - `docs/reference/capabilities/reranking.md`
 - `catalog/runtimes.toml`
 - `CHANGELOG.md`
