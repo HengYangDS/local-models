@@ -40,8 +40,8 @@ shares that runner.
 ## Limits and unproved
 
 Real use has been replayed on 100 messages only; acceptance on the first 100 real proposals was
-not done before symphron removed its judge. `live-replay` imports symphron's `delivery.judge`,
-which 0.7.0 does not have, so it needs `SYMPHRON_SRC` set to the source of an earlier symphron.
+not done before symphron removed its judge. `live-replay` needs `SYMPHRON_SRC` set to the source
+of symphron 0.5.0 (tag `v0.5.0`): 0.6.0 changed the call it makes, and 0.7.0 removed the module.
 Every caller of the shared Ollama runner sets `keep_alive` and the last request wins:
 Hindsight's five entries and this sidecar all send the 15 minutes the catalog declares
 (`runtimes.ollama` `keep_alive`, the owner's decision of 2026-12-20), `local-models doctor`

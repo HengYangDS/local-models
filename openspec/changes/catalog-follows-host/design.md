@@ -33,3 +33,8 @@ changing symphron.
 - `doctor` no longer compares the sidecar's `draft_num_predict` with Hindsight's. The catalog
   declares no value for it, so the test has nothing to hold it to; a difference would make
   Ollama reload the runner while an evaluation runs.
+- No consumer declares `runs` any more, and Hindsight is the only declared sender of
+  `draft_num_predict`, so those two checks of `doctor` have nothing to compare today. Both stay
+  for the next consumer that needs them; removing them would be a separate Change.
+- `live-replay` runs only against symphron 0.5.0. This Change says so and does not port it,
+  because whether the sidecar has a future is open.
