@@ -8,4 +8,4 @@
 
 - [x] 2.1 Have the change read against its evidence by a reader who has not seen it; done when each
       finding is answered.
-- [ ] 2.2 Run `mise run check` on the change; done when it exits 0.
+- [x] 2.2 Run `mise run check` on the change; done when it exits 0.
