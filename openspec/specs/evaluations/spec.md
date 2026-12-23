@@ -108,36 +108,24 @@ optional output's parent directory did not exist.
 - **WHEN** an evaluation fails at a later item
 - **THEN** the rows of every earlier finished item remain in the JSONL output
 
-### Requirement: A destructive operation checks its target
-
-An evaluation that deletes, overwrites or reuses a path SHALL check that path first: a replay
-target is deleted only when it carries the replay's own marker and `--check` deletes nothing;
-reordering regions writes a new output and refuses to overwrite its input; the OCR pipeline
-fails when its server child exits and verifies the served model id before it sends a request.
-
-#### Scenario: The replay target lacks the replay marker
-
-- **WHEN** the live replay is pointed at an existing directory without its marker file
-- **THEN** it exits with an error and deletes nothing
-
 ### Requirement: Invalid input exits non-zero
 
 A measurement or evaluation command SHALL exit non-zero with a message when an argument value is
-unknown (an unknown corpus, shape or variant), when its required input is empty, or when a batch
-cannot be written; it SHALL NOT print a success summary for an empty result. A missing previous
-message id in a transcript SHALL record a null context instead of another message's context.
+unknown (an unknown corpus or variant), when its required input is empty, or when a batch
+cannot be written; it SHALL NOT print a success summary for an empty result.
 
 #### Scenario: An unknown corpus value is given
 
 - **WHEN** a speech-recognition script is given a corpus name it does not know
 - **THEN** it exits non-zero naming the value and writes nothing
 
-### Requirement: A failed model call is retried on resume
+### Requirement: A run checks a path before it deletes, overwrites or reuses it
 
-A judged batch SHALL NOT treat a row whose model call failed as done: a resumed run judges that
-sample again. Each judged row SHALL record how long its request took.
+An evaluation that deletes, overwrites or reuses a path SHALL check that path first: reordering regions
+writes a new output and refuses to overwrite its input; the OCR pipeline fails when its server
+child exits and verifies the served model id before it sends a request.
 
-#### Scenario: A resumed batch contains a failed call
+#### Scenario: The output of a reordering is its input
 
-- **WHEN** a judged output file has a row whose abstain reason starts "model call failed"
-- **THEN** the next run judges that sample again and appends its new row
+- **WHEN** the reordering of regions is given its input's own directory as the output
+- **THEN** it exits with an error and leaves the input unchanged
