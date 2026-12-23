@@ -6,7 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
-- `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6 and hindsight-embed 1.4.0, the releases this host has.
+- `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6, hindsight-embed 1.4.1 and semble 0.9.2, the releases this host has.
+- The reranking page rests on a run of 2026-12-23 whose evidence is kept, and no longer credits reranking with the top five, which the embedding alone already reaches.
 
 ### Removed
 
