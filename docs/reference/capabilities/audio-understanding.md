@@ -29,10 +29,11 @@ everything. No consumer needs this capability today.
 The three English tasks gave the same answers for all 585 clips on mlx-audio 0.6.13
 (2026-12-23, `build/evidence/audio/audio_understanding-115021.out`) as on 0.6.12 (2026-12-17),
 and so did the 320 clips asked in Chinese (2026-12-24,
-`build/evidence/audio/audio_zh_sound-180731.out`). Behind Chinese speech the model named 10 of
-72 backgrounds in one run and 6 in the other, each on its own audio. Loads in a few seconds,
-about 0.4 s per 5-second question, 6.84 to 6.94 GB peak memory in those two runs (5.12 GB in
-the first). Questions must put the options first and ask for one word. Evidence:
+`build/evidence/audio/audio_zh_sound-180731.out`). Loads in a few seconds, about 0.4 s per
+5-second question, 6.84 to 6.94 GB peak memory in the two runs of the English tasks (5.12 GB in
+the first). Behind Chinese speech the model named 10 of 72 backgrounds on 0.6.12 (2026-12-17)
+and 6 on 0.6.13 (2026-12-24); the speech was synthesized anew, so the cause of the difference
+is not known. Questions must put the options first and ask for one word. Evidence:
 `build/evidence/audio/` (`audio_understanding-173550.out`, `audio_zh_sound-175230.out`,
 `emotion_control-165146.out`; re-measured on 2026-12-17).
 
