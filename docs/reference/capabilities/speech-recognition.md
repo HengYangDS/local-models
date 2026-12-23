@@ -8,6 +8,7 @@ relations:
     - ../../research/speech-recognition/2026-10-12-original-asr-pilots.md
     - ../../research/speech-recognition/2026-12-09-chinese-asr.md
     - ../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md
+    - ../../research/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md
 ---
 
 # Speech recognition
@@ -29,9 +30,9 @@ were 6.33% (5.41%) and 6.78% (5.84%).
 - Real noise at four signal-to-noise ratios, on 100 FLEURS sentences: down to 10 dB street
   recordings add about half to one point to the clean rate (6.20% to 7.37% for the 1.7B, 7.02%
   to 7.57% for the 0.6B); at 0 dB they give 11.3% and 12.8%. A real canteen crowd at 0 dB gives
-  12.2% and 13.1%, lower than white noise at 0 dB (12.4% and 15.4%). Re-measured on 2026-12-17
-  as well; the earlier cells were 5.96% and 6.79% clean, and 11.1% and 12.6% for the crowd at
-  0 dB.
+  12.2% and 13.1%, lower than white noise at 0 dB (12.4% and 15.4%). Measured on 2026-12-17 on
+  mlx-audio 0.6.12; on 0.6.13 (2026-12-23) both models wrote the same text for all 1,700 files.
+  The 2026-12-09 cells were 5.96% and 6.79% clean, and 11.1% and 12.6% for the crowd at 0 dB.
 - Evidence: `build/evidence/asr-zh/` (results, logs, noise mixes).
 - Two original checkpoints, `qwen3-asr-1-7b-original` and `nemotron-asr-streaming-0-6b`, failed small bilingual FLEURS pilots on Mandarin on 2026-10-12 (`build/evidence/local-ai-evals/`).
 
@@ -45,12 +46,12 @@ were 6.33% (5.41%) and 6.78% (5.84%).
 The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broadcast sentences
 (AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room
 reverberation. Live transcription is a separate capability, `streaming-speech-recognition`,
-untested because no consumer needs it. The noise measurements are from 2026-12-17 on mlx-audio
-0.6.12 and were not repeated on 0.6.13. The 2026-12-09 measurements used releases before
-0.6.12.
+untested because no consumer needs it. The pass that leaves the language to the model was not
+repeated on mlx-audio 0.6.13. The 2026-12-09 measurements used releases before 0.6.12.
 
 ## Research
 
 - [2026-10-12-original-asr-pilots](../../research/speech-recognition/2026-10-12-original-asr-pilots.md)
 - [2026-12-09-chinese-asr](../../research/speech-recognition/2026-12-09-chinese-asr.md)
 - [2026-12-23-chinese-asr-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)
+- [2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md)

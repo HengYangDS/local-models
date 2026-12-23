@@ -1,7 +1,7 @@
 ## 1. Record
 
-- [ ] 1.1 Write the research page and list it; done when every number names its evidence.
-- [ ] 1.2 Correct the reference page, the catalog comment and the changelog; done when each names the
+- [x] 1.1 Write the research page and list it; done when every number names its evidence.
+- [x] 1.2 Correct the reference page, the catalog comment and the changelog; done when each names the
       release that the figures under noise were last measured on.
 
 ## 2. Checks
