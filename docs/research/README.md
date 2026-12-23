@@ -17,6 +17,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `audio-understanding`: [Gemma 4 audio: an unmeasured candidate (2026-10-12)](audio-understanding/2026-10-12-gemma-audio-candidate.md)
 - `audio-understanding`: [Audio understanding with Qwen2-Audio (2026-12-09)](audio-understanding/2026-12-09-qwen2-audio.md)
 - `audio-understanding`: [Audio understanding with Qwen2-Audio on mlx-audio 0.6.13 (2026-12-23)](audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
+- `audio-understanding`: [Chinese sound questions on mlx-audio 0.6.13 (2026-12-24)](audio-understanding/2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md)
 - `computer-use`: [Fara 1.5 first action on a synthetic browser (2026-10-12)](computer-use/2026-10-12-fara-first-action.md)
 - `document-ocr`: [GLM-OCR original checkpoint: one reference recognition (2026-10-12)](document-ocr/2026-10-12-glm-ocr-original-reference.md)
 - `document-ocr`: [Document parsing (OCR) with Qwen4, clean and degraded captures (2026-12-09)](document-ocr/2026-12-09-ocr.md)
