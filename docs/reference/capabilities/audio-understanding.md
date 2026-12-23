@@ -7,6 +7,7 @@ relations:
   informed_by:
     - ../../research/audio-understanding/2026-10-12-gemma-audio-candidate.md
     - ../../research/audio-understanding/2026-12-09-qwen2-audio.md
+    - ../../research/audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md
 ---
 
 # Audio understanding
@@ -24,10 +25,12 @@ everything. No consumer needs this capability today.
 
 ## Measured on this host
 
-Loads in a few seconds, about 0.4 s per 5-second question, 6.94 GB peak memory in the
-2026-12-17 run (5.12 GB in the first). Questions must put the options first and ask for one
-word. Evidence: `build/evidence/audio/` (`audio_understanding-173550.out`,
-`audio_zh_sound-175230.out`, `emotion_control-165146.out`; re-measured on 2026-12-17).
+The three English tasks gave the same answer to every one of 585 clips on mlx-audio 0.6.13
+(2026-12-23) as on 0.6.12 (2026-12-17). Loads in a few seconds, about 0.4 s per 5-second
+question, 6.84 to 6.94 GB peak memory in those two runs (5.12 GB in the first). Questions must
+put the options first and ask for one word. Evidence: `build/evidence/audio/`
+(`audio_understanding-173550.out`, `audio_zh_sound-175230.out`, `emotion_control-165146.out`;
+re-measured on 2026-12-17).
 
 ## Run it
 
@@ -37,10 +40,12 @@ word. Evidence: `build/evidence/audio/` (`audio_understanding-173550.out`,
 ## Limits and unproved
 
 Its English emotion choice follows the order of the options; in Chinese it answers 「愤怒」
-("anger") almost every time. One model only was measured. The first measurements used
-mlx-audio releases before 0.6.12; the 2026-12-17 re-run used 0.6.12.
+("anger") almost every time. One model only was measured. The first measurements used mlx-audio
+releases before 0.6.12. The Chinese questions, the Chinese emotion set and the control for the
+order of the options were last run on 0.6.12 or earlier, not on 0.6.13.
 
 ## Research
 
 - [2026-10-12-gemma-audio-candidate](../../research/audio-understanding/2026-10-12-gemma-audio-candidate.md)
 - [2026-12-09-qwen2-audio](../../research/audio-understanding/2026-12-09-qwen2-audio.md)
+- [2026-12-23-qwen2-audio-on-mlx-audio-0-6-13](../../research/audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
