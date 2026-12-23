@@ -1,0 +1,43 @@
+---
+subject: local-models:research:speech-synthesis:2026-12-23-round-trip-on-mlx-audio-0-6-13
+role: research
+state: canonical
+relations:
+  informs: ../../reference/capabilities/speech-synthesis.md
+---
+
+# Speech synthesis round trip on mlx-audio 0.6.13 (2026-12-23)
+
+The five Chinese sentences of the [2026-12-09 round trip](2026-12-09-tts-round-trip.md) were
+synthesized and transcribed back twice on mlx-audio 0.6.13. **The character error rate is the same,
+2.63%, in both runs and in the first one**, and so is its only cause: "IP68" comes back with the
+number in Chinese numerals. The other four sentences come back exactly.
+
+| Run              | Seconds to make one second of audio | Seconds for a sentence | Audio made | Model load |
+| ---------------- | ----------------------------------- | ---------------------- | ---------- | ---------- |
+| 2026-12-09       | 0.49 to 0.52                        | 2.0 to 3.1             | 25.8 s     | 4.3 s      |
+| 2026-12-23 18:57 | 0.44 to 0.58                        | 1.9 to 2.9             | 24.6 s     | 2.9 s      |
+| 2026-12-23 19:08 | 0.26 to 0.32                        | 1.2 to 2.0             | 28.2 s     | 2.1 s      |
+
+- The run at 18:57 shared the GPU with a recognition run of the same session. The run at 19:08 did
+  not, and it was nearly twice as fast as the one of 2026-12-09.
+- That is not shown to be a gain of the release. The runs are two weeks and more than one release
+  apart, and the load on the host was not the same.
+- The model makes other audio for the same text each time. All five files differ from those of the
+  first run, and the total length differs by up to 3.6 s.
+
+## How it was run
+
+`local-models eval speech-synthesis round-trip`, each run in its own host ticket: 18:57:31 to
+18:58:03 and 19:08:52 to 19:09:04 (UTC+8). mlx-audio 0.6.13, mlx 0.32.5, transformers 5.27.0.
+
+## Evidence
+
+- `build/evidence/tts/run-20261223-105731/` and `run-20261223-110852/` hold the samples and rows of
+  the two runs, and `tickets-20261223/` their output.
+- `build/evidence/tts/before-20261223/` holds the samples of the first run.
+
+## Unproved
+
+Five sentences in one voice. Nobody listened to the samples for this page, and neither the quality
+of a cloned voice nor the peak memory was measured.
