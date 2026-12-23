@@ -25,12 +25,12 @@ everything. No consumer needs this capability today.
 
 ## Measured on this host
 
-The three English tasks gave the same answer to every one of 585 clips on mlx-audio 0.6.13
-(2026-12-23) as on 0.6.12 (2026-12-17). Loads in a few seconds, about 0.4 s per 5-second
-question, 6.84 to 6.94 GB peak memory in those two runs (5.12 GB in the first). Questions must
-put the options first and ask for one word. Evidence: `build/evidence/audio/`
-(`audio_understanding-173550.out`, `audio_zh_sound-175230.out`, `emotion_control-165146.out`;
-re-measured on 2026-12-17).
+The three English tasks gave the same answers for all 585 clips on mlx-audio 0.6.13
+(2026-12-23, `build/evidence/audio/audio_understanding-115021.out`) as on 0.6.12 (2026-12-17).
+Loads in a few seconds, about 0.4 s per 5-second question, 6.84 to 6.94 GB peak memory in those
+two runs (5.12 GB in the first). Questions must put the options first and ask for one word.
+Evidence: `build/evidence/audio/` (`audio_understanding-173550.out`, `audio_zh_sound-175230.out`,
+`emotion_control-165146.out`; re-measured on 2026-12-17).
 
 ## Run it
 

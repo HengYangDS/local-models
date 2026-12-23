@@ -29,11 +29,12 @@ The two models were run back to back in one ticket on the same pages
 (`build/evidence/ocr-glm-044832.out`, `ocr-degraded-044817.out`), and their degradation runs were
 re-measured on 2026-12-17 (`build/evidence/ocr-glm-191627.out`, `ocr-degraded-182316.out`).
 GLM-OCR alone gave the same text for all nine versions of the page again on 2026-12-23
-(`build/evidence/ocr-glm-113912.out`). The pipeline ran one page end to end in 12 and 13 seconds
-including server start (2026-12-15, `build/evidence/ocr-e2e/`, and 2026-12-23,
-`build/evidence/glmocr-20261223/`), and its output for that page and for a book page is the same
-on mlx-vlm 0.8.6 as before. The original GLM-OCR checkpoint, through Transformers and MPS on
-2026-10-12, returned one literal PNG with zero character errors against 28 reference characters
+(`build/evidence/ocr-glm-113912.out`). The pipeline ran a simple page end to end in 12 and 13
+seconds (2026-12-15, `build/evidence/ocr-e2e/`, and 2026-12-23,
+`build/evidence/glmocr-20261223/`) and a dense book page in 26 seconds, including server start.
+Its output for both pages is the same on mlx-vlm 0.8.6 as on 0.8.4. The original GLM-OCR
+checkpoint, through Transformers and MPS on 2026-10-12, returned one literal PNG with zero
+character errors against 28 reference characters
 (`build/evidence/local-ai-evals/20261012T1025-glm-original-reference-resume/`).
 
 ## Run it
@@ -44,10 +45,12 @@ parsed regions, no model).
 
 ## Limits and unproved
 
-One prompt ("Text Recognition:") was tried; handwriting, stamps, folds and multi-column pages
-are untested; the pipeline's coordinates have no labelled boxes to compare with. GLM-OCR alone
-and the pipeline were last run on mlx-vlm 0.8.6 (2026-12-23); the runs of 2026-12-17 used 0.8.5
-and the earlier ones 0.8.4. `qwen4-35b-a3b` runs in Ollama and does not depend on mlx-vlm.
+One prompt ("Text Recognition:") was tried; handwriting, stamps and folds are untested, and so
+are multi-column pages with GLM-OCR alone; the pipeline read one, with no reference text to
+score it; the pipeline's coordinates have no labelled boxes to compare with. GLM-OCR alone and
+the pipeline were last run on mlx-vlm 0.8.6 (2026-12-23); the run of GLM-OCR alone on
+2026-12-17 used 0.8.5, and the earlier runs of both 0.8.4. `qwen4-35b-a3b` runs in Ollama and
+does not depend on mlx-vlm.
 
 ## Research
 

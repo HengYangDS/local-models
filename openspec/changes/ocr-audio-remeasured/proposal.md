@@ -7,7 +7,8 @@ the same for speech and left these two open.
 ## What Changes
 
 - A research page of 2026-12-23 for each capability compares its run with that of 2026-12-17, answer
-  by answer. The page for OCR also covers the pipeline with layout.
+  by answer. The page for OCR also compares the pipeline with layout with its runs of 2026-12-13 and
+  2026-12-15.
 - The two reference pages and the comments in `catalog/runtimes.toml` say what was measured on which
   release.
 
