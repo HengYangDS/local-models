@@ -46,8 +46,9 @@ were 6.33% (5.41%) and 6.78% (5.84%).
 The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broadcast sentences
 (AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room
 reverberation. Live transcription is a separate capability, `streaming-speech-recognition`,
-untested because no consumer needs it. The pass that leaves the language to the model was not
-repeated on mlx-audio 0.6.13. The 2026-12-09 measurements used releases before 0.6.12.
+untested because no consumer needs it. The check of 100 sentences with automatic language
+detection was not repeated on mlx-audio 0.6.13. The 2026-12-09 measurements used releases
+before 0.6.12.
 
 ## Research
 
