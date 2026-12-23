@@ -43,7 +43,7 @@ parsed regions, no model).
 
 One prompt ("Text Recognition:") was tried; handwriting, stamps, folds and multi-column
 pages are untested; the pipeline's coordinates have no labelled boxes to compare with. The
-2026-12-09 measurements used mlx-vlm 0.8.4; the 2026-12-17 re-run used the pinned 0.8.5.
+2026-12-09 measurements used mlx-vlm 0.8.4; the 2026-12-17 re-run used 0.8.5.
 
 ## Research
 

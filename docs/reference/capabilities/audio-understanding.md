@@ -38,7 +38,7 @@ word. Evidence: `build/evidence/audio/` (`audio_understanding-173550.out`,
 
 Its English emotion choice follows the order of the options; in Chinese it answers 「愤怒」
 ("anger") almost every time. One model only was measured. The first measurements used
-mlx-audio releases before 0.6.12; the 2026-12-17 re-run used the pinned 0.6.12.
+mlx-audio releases before 0.6.12; the 2026-12-17 re-run used 0.6.12.
 
 ## Research
 

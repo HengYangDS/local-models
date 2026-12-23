@@ -63,8 +63,8 @@ Direct use, without an evaluation:
    session that keeps the host admission record. How many tickets a session may hold and which
    steps may share one are the host admission rules, not this page.
 4. **A shared resident model is shared settings.** One Ollama runner serves several callers
-   (since 2026-12-16 the judge sidecar and Hindsight share one resident model; their pins are in
-   `catalog/consumers.toml`). Look at all
+   (the consumers' pins are in `catalog/consumers.toml`; since 2026-12-16 the judge sidecar's
+   evaluations use the model Hindsight keeps loaded). Look at all
    callers together:
    - Keep-alive: every request with `keep_alive` resets the runner's keep time, and the last
      caller wins (Ollama 0.40.22, `server/sched.go` lines 551 to 552). So every caller sends the

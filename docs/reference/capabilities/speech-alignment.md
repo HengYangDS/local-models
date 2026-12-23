@@ -46,8 +46,8 @@ The cause of the collapse is not established (position-encoding overflow is rule
 filmkit's own check does not test that times increase, so a collapsed result would pass it;
 this was read from its code, not run against a long recording. A consumer that relies on the
 times needs that check. The 2026-12-09 measurements used mlx-audio releases before
-0.6.12. The synthetic and noisy evaluations were re-measured on 2026-12-17 with the
-pinned 0.6.12; the real-speech evaluation was not re-run (its script fixes do not change
+0.6.12. The synthetic and noisy evaluations were re-measured on 2026-12-17 with
+0.6.12; the real-speech evaluation was not re-run (its script fixes do not change
 a published value).
 
 ## Research

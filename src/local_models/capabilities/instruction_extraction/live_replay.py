@@ -10,6 +10,8 @@ each sampled message is cut, with the assistant line just before it, into a two-
 `claude_code_previous_message` reads exactly as it reads the original. A message whose
 transcript cannot be found keeps a null context and is counted, not dropped.
 
+symphron removed its judge in 0.7.0, so SYMPHRON_SRC must name the source of an earlier one.
+
 Usage: SYMPHRON_SRC=<symphron>/src local-models eval instruction-extraction live-replay
        [--limit N] [--check]
        [--sidecar PATH] [--timeout SECONDS] [--out DIR] [--home DIR]

@@ -40,9 +40,9 @@ DEFAULT_URL = "http://127.0.0.1:11434/api/chat"
 NUM_CTX = 32768
 RUNNER_OPTIONS = {"draft_num_predict": 4, "num_batch": 512}
 THINK = False
-# The symphron delivery hook allows 15 seconds and keeps 5 for finishing the turn, so this sidecar
-# gets about 10; 8 leaves room for process start and the answer's write-back. A call that has not
-# answered by then returns an abstain instead of holding the hook open.
+# symphron's delivery hook, its caller until 2026-12-19, allowed 15 seconds and kept 5 for finishing
+# the turn, so this sidecar got about 10; 8 leaves room for process start and the answer's
+# write-back. A call that has not answered by then returns an abstain, so it holds no hook open.
 DEFAULT_TIMEOUT = 8
 CONTEXT_LIMIT = 4000
 # How long Ollama keeps the model loaded after a sidecar call. Its default is 5 minutes, and a cold

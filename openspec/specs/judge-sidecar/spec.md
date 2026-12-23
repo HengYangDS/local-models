@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The instruction-extraction sidecar symphron runs: its request and answer, its deadline, and when it abstains instead of judging.
+The instruction-extraction sidecar, which a caller starts by file path: its request and answer, its deadline, and when it abstains instead of judging.
 
 ## Requirements
 

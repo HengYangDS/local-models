@@ -21,8 +21,18 @@ from local_models.capabilities.instruction_extraction.judge import (
     ready,
     split_quote,
 )
+from local_models.core import catalog
 
 START_LOAD = judge.start_load
+
+
+def test_the_sidecar_sends_what_the_catalog_declares():
+    """No consumer declares the sidecar, so `doctor` does not compare it with the catalog."""
+    c = catalog.load()
+    capability = c.capability("instruction-extraction")
+    models = capability.chosen + capability.alternatives
+    assert judge.DEFAULT_MODEL in {c.models[name].id for name in models}
+    assert KEEP_ALIVE == c.runtimes["ollama"].keep_alive
 
 
 def test_sidecar_behaviour(monkeypatch):
