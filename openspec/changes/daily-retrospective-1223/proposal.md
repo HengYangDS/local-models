@@ -12,7 +12,8 @@ repository's doing.
 ## What Changes
 
 - A retrospective of 2026-12-23 covers the period since the 2026-12-20 page.
-- `AGENTS.md` asks for `local-models doctor` at the start of each day's work as well.
+- `AGENTS.md` asks for `local-models doctor` at the start of each day's work and before a
+  measurement as well.
 
 ## Capabilities
 
