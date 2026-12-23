@@ -8,6 +8,8 @@ dynamic = ["version"]
 description = "Which local model does each job on this workstation, how good the evidence is, who depends on it, and how to run it here."
 requires-python = ">=3.14,<3.15"
 dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
 
 [project.scripts]
 local-models = "local_models.cli:main"

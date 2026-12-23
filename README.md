@@ -43,3 +43,7 @@ Moved from `~/qwen4-bench` on 2026-12-12, with the SHA-256 of all 52 scripts and
 unchanged by the move. Reorganised by capability, in English, on 2026-12-16 and 2026-12-17
 ([DR-0001](docs/decisions/dr-0001-capability-layout.md)); the earlier Chinese documents are in
 Git history.
+
+## Licence
+
+[MIT](LICENSE)
