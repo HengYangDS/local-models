@@ -8,7 +8,7 @@
 effect = "Answer, plan, call tools and read long context in text."
 status = "chosen"
 chosen = ["qwen4-35b-a3b"]
-# Hindsight and opencode run qwen3.8; the sidecar moved to it on 2026-12-16 to share Hindsight's runner.
+# Hindsight and opencode run qwen3.8.
 alternatives = ["qwen3-8-27b", "qwen3-8-27b-mlx"]
 
 [visual-understanding]
@@ -24,9 +24,8 @@ alternatives = ["laya-typed-decisions", "laya-multilingual"]
 
 [instruction-extraction]
 effect = "Judge whether a person's message is a lasting instruction, a decision, a task or none, and draft its reading."
-status = "chosen"
-chosen = ["qwen3-8-27b"]
-alternatives = ["qwen4-35b-a3b"]
+status = "omitted"
+reason = "No consumer needs it: symphron ran it until 2026-12-19, then replaced it with a fixed rule and an agent's command. It agreed with the labels on a message's level 96 times in 186."
 
 [speech-recognition]
 effect = "Transcribe recorded speech to text."

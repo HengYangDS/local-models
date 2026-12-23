@@ -4,10 +4,12 @@ role: research
 state: canonical
 relations:
   part_of: 2026-12-14-proposal-contract-and-replays.md
-  informs: ../../reference/capabilities/instruction-extraction.md
+  informs: ../../reference/capabilities/README.md
 ---
 
 # The symphron judge sidecar: interface and sample needs (2026-12-14)
+
+**Retired on 2026-12-23** (note added that day). symphron removed its judge on 2026-12-19 and nothing else ran the sidecar, so its code, tests and evaluations left this repository. The last commit that holds them is `aacc972`. The commands and paths below describe that time.
 
 This page is part 1 of 2 of the symphron judge initiative of 2026-12-14, translated from the Chinese original, which is in git history at `docs/initiatives/symphron-判断层.md`. It covers the original from its start through the batch 9 addendum: what was read in symphron, the proposed sidecar interface (input, output, where it plugs in), the recording rule v2, the sample needs, and evaluation batches 1 to 9. Part 2, [Proposal use, interface contract and live replays](2026-12-14-proposal-contract-and-replays.md), carries the rest: proposal use, the interface contract, the live replays, batch 10, open items and what is unproved. In this record "I" is the agent that wrote it, and "the owner" is the person whose words symphron records.
 

@@ -13,7 +13,7 @@ version = "0.40.25"
 shared = true
 # The keep_alive every declared caller of this shared runtime sends; `doctor` reports a caller that
 # sends another value, and reports when no consumer declares a caller. The owner chose 15 minutes
-# on 2026-12-20. Hindsight's five plist entries are declared; a test holds the judge sidecar to it.
+# on 2026-12-20. Hindsight's five plist entries are declared.
 keep_alive = "15m"
 
 [mlx-audio]

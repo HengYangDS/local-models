@@ -96,7 +96,7 @@ def test_eval_starts_a_script_with_its_arguments(fake_capability):
 
 def test_every_capability_package_is_discovered():
     found = cli.capability_modules()
-    assert "instruction-extraction" in found and "document-ocr" in found
+    assert "speech-recognition" in found and "document-ocr" in found
 
 
 def test_help_lists_the_three_verbs(capsys):

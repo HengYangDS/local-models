@@ -57,7 +57,7 @@ samples yet; the other four have not been connected to a model.
 | openai-responses-proxy-rust | The same proxy rewritten in Rust                | The same reason as the proxy                                                                                                         |
 | architecture-publications   | The models and finished output of several works | A container for works; the works borrow architecture-publisher's side instead                                                        |
 | data-department-recruitment | Recruitment methodology and job packages        | It holds documents and rules; nothing in it calls a model                                                                            |
-| symphron                    | Keeps a person's instructions across agents     | It ran the `instruction-extraction` sidecar until 2026-12-19; a fixed rule and an agent's command replaced it, without a model       |
+| symphron                    | Keeps a person's instructions across agents     | It ran `instruction-extraction` here until 2026-12-19; a fixed rule and an agent's command replaced it, without a model              |
 | local-models                | This repository                                 | It declares and checks the models; it runs none for a consumer                                                                       |
 | toolchain-management        | This host's user-level software, declared once  | It compares a declaration with what is installed; nothing in it calls a model                                                        |
 

@@ -38,10 +38,6 @@ evidence_class = "proof"
 trust_bearing = true
 timeout_seconds = 600
 
-# The modules that write to the screen: the structured logger on standard error, and the sidecar
-# whose answer document is its standard output.
+# The module that writes to the screen: the structured logger on standard error.
 [screen]
-modules = [
-  "src/local_models/core/screen.py",
-  "src/local_models/capabilities/instruction_extraction/judge.py",
-]
+modules = ["src/local_models/core/screen.py"]

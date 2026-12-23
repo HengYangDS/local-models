@@ -20,7 +20,6 @@ interpreter it runs in and whether it needs a host ticket.
 - [Text generation](text-generation.md)
 - [Visual understanding](visual-understanding.md)
 - [Text classification](text-classification.md)
-- [Instruction extraction](instruction-extraction.md)
 - [Speech recognition](speech-recognition.md)
 - [Speech alignment](speech-alignment.md)
 - [Speech synthesis](speech-synthesis.md)
@@ -36,20 +35,23 @@ interpreter it runs in and whether it needs a host ticket.
 
 ## Untested and omitted
 
-The catalog also lists capabilities whose status is `untested`: `streaming-speech-recognition`
-(a model is installed, no measurement yet) and `computer-use`, which no consumer needs. It
-also lists those this host deliberately does without (code completion, translation, voice
-activity detection, source separation, sound effects, image editing, safety filtering,
-speculative drafting, speech-to-speech, speech translation, image perception, video editing,
-3D generation, time-series forecasting, tabular prediction), each with its reason. They have
-no reference page: the reason in the catalog is the whole record. For `computer-use`, the
-2026-10-12 [Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records
-one first action of `fara-1-5-4b` and does not qualify it. The 2026-12-12
-[coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the
-candidates that were considered for each, and the 2026-12-18
-[local model survey at 96 GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md)
-lists the 2026 candidates up to 96 GB for every one of the 33 catalog capabilities, including the
-omitted ones, and the two tier packages on disk.
+The catalog also lists capabilities whose status is `untested`:
+`streaming-speech-recognition` (a model is installed, no measurement yet) and `computer-use`,
+which no consumer needs. It also lists those this host deliberately does without (code
+completion, translation, voice activity detection, source separation, sound effects, image
+editing, safety filtering, speculative drafting, speech-to-speech, speech translation, image
+perception, video editing, 3D generation, time-series forecasting, tabular prediction,
+instruction extraction), each with its reason. They have no reference page: the reason in the
+catalog is the whole record. Instruction extraction is the exception: it was measured and,
+until 2026-12-19, used; its [research pages](../../research/instruction-extraction/README.md)
+keep the numbers. For `computer-use`, the 2026-10-12 [Fara
+pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first action
+of `fara-1-5-4b` and does not qualify it. The 2026-12-12 [coverage
+snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the candidates
+that were considered for each, and the 2026-12-18 [local model survey at 96
+GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md) lists the 2026
+candidates up to 96 GB for every one of the 33 catalog capabilities, including the omitted
+ones, and the two tier packages on disk.
 
 ## Reading the numbers
 

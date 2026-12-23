@@ -11,7 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Removed
 
-- The consumer `symphron`, which removed its judge on 2026-12-19. The `instruction-extraction` capability, its sidecar and its evaluations stay; `live-replay` needs the source of symphron 0.5.0.
+- The consumer `symphron`, which removed its judge on 2026-12-19.
+- **Breaking:** `local-models eval instruction-extraction`, its eight evaluations, the sidecar `judge.py` and their specification. Nothing ran them any more. The catalog lists the capability as `omitted`, and the research pages keep what was measured.
 
 ## [0.1.0] - 2026-12-23
 
