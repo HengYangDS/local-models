@@ -36,7 +36,7 @@ module = "mlx_vlm"
 # The interpreter on this host that has both mlx and mlx_lm, which the reranker loads.
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/hindsight-embed/bin/python"
-version = "1.4.0"
+version = "1.4.1"
 package = "hindsight-embed"
 module = "hindsight_embed"
 
@@ -57,7 +57,7 @@ module = "laya_apple"
 [semble]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/semble/bin/python"
-version = "0.9.1"
+version = "0.9.2"
 package = "semble"
 module = "semble"
 

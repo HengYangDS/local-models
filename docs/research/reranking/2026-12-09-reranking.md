@@ -10,6 +10,8 @@ relations:
 
 This page joins two parts of the 2026-12-09 measurement record: retrieval with near distractors (202 passages, 20 questions), from section 6, and reranking, from section 7. The Chinese original is in git history at docs/records/2026-12-09-测量记录.md.
 
+**Measured again on 2026-12-23** (note added on 12-23). Both reranking sets gave the same scores, and the evidence is kept this time: [the new page](2026-12-23-reranking-measured-again.md). Two statements below need correcting. The embedding alone already has 95% in the top five, so that figure is not a gain from reranking. And the distractors number 182, not 180.
+
 ## Retrieval with near distractors (20 questions over 202 passages)
 
 The 20 target passages plus 180 near distractors on the same topics (sharing vocabulary, differing in key facts); each question looks only at the top 20 candidates.
