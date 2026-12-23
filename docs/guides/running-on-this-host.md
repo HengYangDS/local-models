@@ -66,9 +66,11 @@ Direct use, without an evaluation:
    (the consumers' pins are in `catalog/consumers.toml`), and an evaluation here that calls Ollama
    is one more. Look at all callers together:
    - Keep-alive: every request with `keep_alive` resets the runner's keep time, and the last
-     caller wins (Ollama 0.40.22, `server/sched.go` lines 551 to 552). So every caller sends the
-     one value the catalog declares (`runtimes.ollama` `keep_alive`), and `doctor` reports a
-     declared caller that sends another.
+     caller wins (Ollama 0.40.22, `server/sched.go` lines 551 to 552). So every declared caller
+     sends the one value the catalog declares (`runtimes.ollama` `keep_alive`), and `doctor`
+     reports one that sends another. The evaluations here send their own (2 or 10 minutes), and
+     `answer-score` unloads each Ollama model when it is done, Hindsight's too if it was the one
+     scored.
    - Runner options: a request whose `num_ctx`, `num_batch` or `draft_num_predict` differs from
      the loaded runner makes Ollama reload it whole (log line `runner options changed`). Judge
      by the llama-server arguments in Ollama's log, not by the other caller's configuration

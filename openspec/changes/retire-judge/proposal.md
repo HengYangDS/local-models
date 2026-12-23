@@ -2,9 +2,9 @@
 
 Nothing runs the instruction-extraction sidecar. symphron, its only consumer, removed its judge on
 2026-12-19 (its Change `destinations`) because the judge added a model call and two ledgers for a
-reading that a person still had to reconcile. The sidecar is 3,619 of the 17,291 lines of Python
+reading that a person still had to reconcile. The sidecar is 3,412 of the 17,291 lines of Python
 under `src/local_models` and `tests`, has its own specification, and agreed with the labels on the
-level of a message 96 times in 186. Every change of a rule or a release has to carry it along.
+level of a message 96 times in 186. Every rule change and every release has to carry it along.
 
 The owner decided on 2026-12-23 to retire it.
 

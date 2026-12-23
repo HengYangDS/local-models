@@ -25,7 +25,7 @@ alternatives = ["laya-typed-decisions", "laya-multilingual"]
 [instruction-extraction]
 effect = "Judge whether a person's message is a lasting instruction, a decision, a task or none, and draft its reading."
 status = "omitted"
-reason = "No consumer needs it: symphron ran it until 2026-12-19, then replaced it with a fixed rule and an agent's command. It agreed with the labels on a message's level 96 times in 186."
+reason = "No consumer needs it: symphron ran it until 2026-12-19, then replaced it with a fixed rule and an agent's command. With its last model, the judge agreed with the labels on a message's level 96 times in 186."
 
 [speech-recognition]
 effect = "Transcribe recorded speech to text."
