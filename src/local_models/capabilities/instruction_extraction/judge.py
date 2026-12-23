@@ -1,4 +1,4 @@
-"""Judge one message for symphron: what it is, and a reading draft.
+"""Judge one message for a caller: what it is, and a reading draft.
 
 Reads the interface on standard input and answers on standard output; see "Interface contract" in
 `docs/research/instruction-extraction/2026-12-14-proposal-contract-and-replays.md`. Agreement is
@@ -49,9 +49,10 @@ CONTEXT_LIMIT = 4000
 # load (about 15.6 s on 2026-12-15) outlasts the hook's 8 s, so the first proposal after every idle
 # gap timed out (4 of the first 5 live calls). The owner chose 30 minutes on 2026-12-15 and, on
 # 2026-12-20, 15 minutes for every caller of the shared runner: catalog/runtimes.toml [ollama]
-# declares that value and `doctor` reports a caller that sends another. About 22 GiB stay resident
-# while it is set (measured 2026-12-15 18:31: llama-server RSS 21.9 GiB, mostly the mapped model
-# file; Ollama's /api/ps size 20.4 GiB).
+# declares that value. `doctor` reports a declared caller that sends another; the sidecar is not
+# declared, so a test holds this value. About 22 GiB stay resident while it is set (measured
+# 2026-12-15 18:31: llama-server RSS 21.9 GiB, mostly the mapped model file; Ollama's /api/ps
+# size 20.4 GiB).
 # Known limit (Ollama log, 2026-12-15 17:39): keep_alive applies only once a load completes;
 # a cold call that times out closes the connection and Ollama aborts the load.
 # Known limit (Ollama 0.40.22 server/sched.go:551-552, useLoadedRunner): a request that carries
@@ -489,8 +490,8 @@ def decide(payload, ask):
     except TimeoutError:
         return abstain("deadline reached; no proposal")
     except Exception as error:
-        # The hook gets one JSON object back whatever the model or server did; a crash would leave
-        # symphron with no proposal and no way to tell why.
+        # The caller gets one JSON object back whatever the model or server did; a crash would
+        # leave it with no proposal and no way to tell why.
         return abstain(f"model call failed: {type(error).__name__}: {error}")
     try:
         return validate(answer, payload)
@@ -506,8 +507,7 @@ def main(argv=None):
         "--timeout",
         type=float,
         default=DEFAULT_TIMEOUT,
-        help="seconds before the model call is abandoned and an abstain returned "
-        "(the delivery hook leaves about 10)",
+        help="seconds before the model call is abandoned and an abstain returned",
     )
     ap.add_argument("--dry-run", action="store_true", help="print the prompt, call no model")
     args = ap.parse_args(argv)

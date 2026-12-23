@@ -69,7 +69,7 @@ Direct use, without an evaluation:
    - Keep-alive: every request with `keep_alive` resets the runner's keep time, and the last
      caller wins (Ollama 0.40.22, `server/sched.go` lines 551 to 552). So every caller sends the
      one value the catalog declares (`runtimes.ollama` `keep_alive`), and `doctor` reports a
-     caller that sends another.
+     declared caller that sends another.
    - Runner options: a request whose `num_ctx`, `num_batch` or `draft_num_predict` differs from
      the loaded runner makes Ollama reload it whole (log line `runner options changed`). Judge
      by the llama-server arguments in Ollama's log, not by the other caller's configuration

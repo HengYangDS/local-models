@@ -34,6 +34,6 @@ None.
 - `docs/reference/consumers.md` and the capability pages for instruction extraction, document
   OCR, speech alignment, speech synthesis and audio understanding
 - `docs/guides/running-on-this-host.md`
-- The Purpose line of `openspec/specs/judge-sidecar/spec.md`, and comments in the sidecar's
-  package; no requirement and no behaviour changes
+- The Purpose line of `openspec/specs/judge-sidecar/spec.md`, and comments and one
+  `--help` line in the sidecar's package; no requirement and no judgment changes
 - `CHANGELOG.md`

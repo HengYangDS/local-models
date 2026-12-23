@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Removed
 
-- The consumer `symphron`, which removed its judge on 2026-12-19. The `instruction-extraction` capability, its sidecar and its evaluations stay; `live-replay` needs the source of a symphron before 0.7.0.
+- The consumer `symphron`, which removed its judge on 2026-12-19. The `instruction-extraction` capability, its sidecar and its evaluations stay; `live-replay` needs the source of symphron 0.5.0.
 
 ## [0.1.0] - 2026-12-23
 
