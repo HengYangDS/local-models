@@ -7,6 +7,7 @@ relations:
   informed_by:
     - ../../research/speech-recognition/2026-10-12-original-asr-pilots.md
     - ../../research/speech-recognition/2026-12-09-chinese-asr.md
+    - ../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md
 ---
 
 # Speech recognition
@@ -19,9 +20,9 @@ Transcribe recorded speech to text. Status in the catalog: `chosen`; chosen `qwe
 on purpose. On 1,309 real Chinese recordings the 1.7B has a character error rate of 6.37%
 (5.45% with numbers normalised) against 6.82% (5.87%) for the 0.6B, at twice the memory
 (5.52 GB against 2.8 GB peak) and about two-thirds the speed (29 against 45 times real time).
-Re-measured on 2026-12-17 on mlx-audio 0.6.12 after the script fixes in
-`repair-sidecar-and-scripts`; the 2026-12-09 numbers on 1,308 recordings were 6.33% (5.41%) and
-6.78% (5.84%).
+Measured on 2026-12-17 on mlx-audio 0.6.12; on 2026-12-23, on 0.6.13, both models wrote the same
+text for every recording. The 2026-12-09 numbers, before script fixes and on 1,308 recordings,
+were 6.33% (5.41%) and 6.78% (5.84%).
 
 ## Measured on this host
 
@@ -42,12 +43,13 @@ Re-measured on 2026-12-17 on mlx-audio 0.6.12 after the script fixes in
 ## Limits and unproved
 
 The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broadcast sentences
-(AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room reverberation. Live transcription is a
-separate capability, `streaming-speech-recognition`, untested because no consumer needs it. The
-measurements were re-run on mlx-audio 0.6.12 on 2026-12-17; the 2026-12-09 measurements used
-earlier mlx-audio releases.
+(AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room
+reverberation. Live transcription is a separate capability, `streaming-speech-recognition`,
+untested because no consumer needs it. The noise measurements are from 2026-12-17 on mlx-audio
+0.6.12 and were not repeated on 0.6.13.
 
 ## Research
 
 - [2026-10-12-original-asr-pilots](../../research/speech-recognition/2026-10-12-original-asr-pilots.md)
 - [2026-12-09-chinese-asr](../../research/speech-recognition/2026-12-09-chinese-asr.md)
+- [2026-12-23-chinese-asr-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)

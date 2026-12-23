@@ -7,6 +7,7 @@ relations:
   informed_by:
     - ../../research/speech-synthesis/2026-10-12-original-tts-source-and-controls.md
     - ../../research/speech-synthesis/2026-12-09-tts-round-trip.md
+    - ../../research/speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md
 ---
 
 # Speech synthesis
@@ -15,18 +16,21 @@ Read text aloud, optionally in a cloned voice. Status in the catalog: `chosen`; 
 
 ## Conclusion
 
-`qwen3-tts-1-7b` reads text aloud at about twice real time (real-time factor 0.49 to 0.52)
-and clones a voice from a short sample. Transcribed back by `qwen3-asr-0-6b`, five Chinese
-sentences came back at a 2.63% character error rate, the one difference being a written
-form ("IP68" came back as 「I P 六十八」, the number in Chinese numerals).
+`qwen3-tts-1-7b` reads text aloud at two to four times real time (real-time factor 0.49 to 0.52
+on 2026-12-09, 0.26 to 0.32 on 2026-12-23) and clones a voice from a short sample. Transcribed
+back by `qwen3-asr-0-6b`, five Chinese sentences came back at a 2.63% character error rate, the
+one difference being a written form ("IP68" came back as 「I P 六十八」, the number in Chinese
+numerals).
 
 ## Measured on this host
 
-Load 4.3 s; 2.0 to 3.1 s per sentence. Samples in `build/evidence/tts/`. The peak memory of
-about 6.2 GB comes from the 2026-12-09 survey's summary table; no file under `tts/` holds it.
-The original `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice` (revision `0c0e3051…`) has its 13 source
-files verified; one load on 2026-10-12 stopped on a resource guard before any waveform
-(`build/evidence/local-ai-evals/`).
+Two runs on mlx-audio 0.6.13 on 2026-12-23 gave the same character error rate as the first one
+of 2026-12-09, from the same difference. Load 2.1 to 4.3 s; 1.2 to 3.1 s per sentence over the
+three runs. The audio for a text is not the same from run to run. Samples in
+`build/evidence/tts/`. The peak memory of about 6.2 GB comes from the 2026-12-09 survey's
+summary table; no file under `tts/` holds it. The original `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`
+(revision `0c0e3051…`) has its 13 source files verified; one load on 2026-10-12 stopped on a
+resource guard before any waveform (`build/evidence/local-ai-evals/`).
 
 ## Run it
 
@@ -35,9 +39,10 @@ files verified; one load on 2026-10-12 stopped on a resource guard before any wa
 ## Limits and unproved
 
 Five sentences in one voice. The cloning claim (a 3-second reference) is the model's
-published capability, used by filmkit; no clone quality was scored here. The measurements used mlx-audio releases before 0.6.12.
+published capability, used by filmkit; no clone quality was scored here.
 
 ## Research
 
 - [2026-10-12-original-tts-source-and-controls](../../research/speech-synthesis/2026-10-12-original-tts-source-and-controls.md)
 - [2026-12-09-tts-round-trip](../../research/speech-synthesis/2026-12-09-tts-round-trip.md)
+- [2026-12-23-round-trip-on-mlx-audio-0-6-13](../../research/speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md)

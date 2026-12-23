@@ -1,7 +1,7 @@
 ## 1. Record
 
-- [ ] 1.1 Write the three research pages and list them; done when every number names its evidence.
-- [ ] 1.2 Correct the three reference pages, the catalog comment and the changelog; done when each
+- [x] 1.1 Write the three research pages and list them; done when every number names its evidence.
+- [x] 1.2 Correct the three reference pages, the catalog comment and the changelog; done when each
       published speech number names the release it was last measured on.
 
 ## 2. Checks
