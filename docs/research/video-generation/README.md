@@ -11,3 +11,4 @@ The held Lightricks LTX-2.5 original candidate, and the measurements of LTX-2.3 
 
 - [Lightricks LTX-2.5 original: a held candidate (2026-10-12)](2026-10-12-ltx-original-candidate.md)
 - [Video generation: LTX-2.3 and LTX-2.5 (2026-12-09)](2026-12-09-ltx.md)
+- [Video listening on mlx-audio 0.6.13 (2026-12-24)](2026-12-24-video-listening-on-mlx-audio-0-6-13.md)

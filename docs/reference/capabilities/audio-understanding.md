@@ -9,6 +9,7 @@ relations:
     - ../../research/audio-understanding/2026-12-09-qwen2-audio.md
     - ../../research/audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md
     - ../../research/audio-understanding/2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md
+    - ../../research/audio-understanding/2026-12-24-emotion-with-options-in-another-order-and-in-chinese.md
 ---
 
 # Audio understanding
@@ -34,8 +35,7 @@ and so did the 320 clips asked in Chinese (2026-12-24,
 the first). Behind Chinese speech the model named 10 of 72 backgrounds on 0.6.12 (2026-12-17)
 and 6 on 0.6.13 (2026-12-24); the speech was synthesized anew, so the cause of the difference
 is not known. Questions must put the options first and ask for one word. Evidence:
-`build/evidence/audio/` (`audio_understanding-173550.out`, `audio_zh_sound-175230.out`,
-`emotion_control-165146.out`; re-measured on 2026-12-17).
+`build/evidence/audio/` (the files of the earlier runs; those of 2026-12-23 and 2026-12-24 are named on the research pages).
 
 ## Run it
 
@@ -46,8 +46,7 @@ is not known. Questions must put the options first and ask for one word. Evidenc
 
 Its English emotion choice follows the order of the options; in Chinese it answers 「愤怒」
 ("anger") almost every time. One model only was measured. The first measurements used mlx-audio
-releases before 0.6.12. The Chinese emotion set and the control for the order of the options
-were last run on 0.6.12 or earlier, not on 0.6.13.
+releases before 0.6.12. The Chinese emotion set (2026-12-24, `build/evidence/audio/emotion_zh-022734.out`) and the control for the order of the options (`emotion_control-022125.out`) gave the same answers on 0.6.13 as before.
 
 ## Research
 
@@ -55,3 +54,4 @@ were last run on 0.6.12 or earlier, not on 0.6.13.
 - [2026-12-09-qwen2-audio](../../research/audio-understanding/2026-12-09-qwen2-audio.md)
 - [2026-12-23-qwen2-audio-on-mlx-audio-0-6-13](../../research/audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
 - [2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13](../../research/audio-understanding/2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md)
+- [2026-12-24-emotion-with-options-in-another-order-and-in-chinese](../../research/audio-understanding/2026-12-24-emotion-with-options-in-another-order-and-in-chinese.md)

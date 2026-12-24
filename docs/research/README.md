@@ -18,6 +18,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `audio-understanding`: [Audio understanding with Qwen2-Audio (2026-12-09)](audio-understanding/2026-12-09-qwen2-audio.md)
 - `audio-understanding`: [Audio understanding with Qwen2-Audio on mlx-audio 0.6.13 (2026-12-23)](audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
 - `audio-understanding`: [Chinese sound questions on mlx-audio 0.6.13 (2026-12-24)](audio-understanding/2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md)
+- `audio-understanding`: [Emotion in the voice: option order and Chinese, on mlx-audio 0.6.13 (2026-12-24)](audio-understanding/2026-12-24-emotion-with-options-in-another-order-and-in-chinese.md)
 - `computer-use`: [Fara 1.5 first action on a synthetic browser (2026-10-12)](computer-use/2026-10-12-fara-first-action.md)
 - `document-ocr`: [GLM-OCR original checkpoint: one reference recognition (2026-10-12)](document-ocr/2026-10-12-glm-ocr-original-reference.md)
 - `document-ocr`: [Document parsing (OCR) with Qwen4, clean and degraded captures (2026-12-09)](document-ocr/2026-12-09-ocr.md)
@@ -30,6 +31,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `multimodal-embedding`: [Multimodal embedding: EmbeddingGemma 2, 4-bit (2026-12-09)](multimodal-embedding/2026-12-09-embeddinggemma-2.md)
 - `music-generation`: [ACE-Step XL Turbo source identity and the MiniMax Music 3 alternative (2026-10-12)](music-generation/2026-10-12-ace-step-pipeline-decision.md)
 - `music-generation`: [Music generation: ACE-Step 1.5 (2026-12-09)](music-generation/2026-12-09-ace-step.md)
+- `music-generation`: [Music transcription on mlx-audio 0.6.13 (2026-12-24)](music-generation/2026-12-24-music-transcription-on-mlx-audio-0-6-13.md)
 - `reranking`: [jina-reranker-v3.5 native pilots: authored bilingual corpus and SciFact (2026-10-12)](reranking/2026-10-12-jina-native-reranker-pilots.md)
 - `reranking`: [Retrieval with near distractors, and reranking (2026-12-09)](reranking/2026-12-09-reranking.md)
 - `reranking`: [Reranking measured again, with evidence kept (2026-12-23)](reranking/2026-12-23-reranking-measured-again.md)
@@ -52,6 +54,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `text-generation`: [Deeper measurements of the Qwen4 tier package (2026-12-19)](text-generation/2026-12-19-tier-packages-deeper-measurements.md)
 - `video-generation`: [Lightricks LTX-2.5 original: a held candidate (2026-10-12)](video-generation/2026-10-12-ltx-original-candidate.md)
 - `video-generation`: [Video generation: LTX-2.3 and LTX-2.5 (2026-12-09)](video-generation/2026-12-09-ltx.md)
+- `video-generation`: [Video listening on mlx-audio 0.6.13 (2026-12-24)](video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md)
 - `visual-understanding`: [Video understanding: sampled frames and native video input (2026-12-09)](visual-understanding/2026-12-09-video-understanding.md)
 
 ## Workstation

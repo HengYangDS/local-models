@@ -7,6 +7,7 @@ relations:
   informed_by:
     - ../../research/music-generation/2026-10-12-ace-step-pipeline-decision.md
     - ../../research/music-generation/2026-12-09-ace-step.md
+    - ../../research/music-generation/2026-12-24-music-transcription-on-mlx-audio-0-6-13.md
 ---
 
 # Music generation
@@ -25,9 +26,7 @@ No consumer uses it: the films are designed without music.
 
 20 of the official examples, 10 Chinese and 10 English, every length as requested. Peak
 memory 16.8 to 19.0 GB a song in MLX. The output is not
-reproducible with the same seed. Re-scored on 2026-12-17 from the saved transcripts with the
-corrected `music_eval.py` rules: the medians are unchanged, and the worst songs are 30.5% and
-10.5% against 30.3% and 10.7% before. Evidence: `build/evidence/music/`. The absorbed record's
+reproducible with the same seed. Re-scored on 2026-12-17 from the saved transcripts with the corrected `music_eval.py` rules; transcribed again on mlx-audio 0.6.13 on 2026-12-24 (`build/evidence/remeasure-20261223/music/transcripts-212401.json`) with the same 20 transcripts and the same rating. Evidence: `build/evidence/music/`. The absorbed record's
 `ACE-Step/acestep-v15-xl-turbo` candidate is a different checkpoint from `ace-step-1-5`; on
 2026-10-12 it was not downloaded (`build/evidence/local-ai-evals/`).
 
@@ -47,3 +46,4 @@ re-run after the rebuild.
 
 - [2026-10-12-ace-step-pipeline-decision](../../research/music-generation/2026-10-12-ace-step-pipeline-decision.md)
 - [2026-12-09-ace-step](../../research/music-generation/2026-12-09-ace-step.md)
+- [2026-12-24-music-transcription-on-mlx-audio-0-6-13](../../research/music-generation/2026-12-24-music-transcription-on-mlx-audio-0-6-13.md)

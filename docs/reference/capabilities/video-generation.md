@@ -7,6 +7,7 @@ relations:
   informed_by:
     - ../../research/video-generation/2026-10-12-ltx-original-candidate.md
     - ../../research/video-generation/2026-12-09-ltx.md
+    - ../../research/video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md
 ---
 
 # Video generation
@@ -26,8 +27,7 @@ pictures are drawn by code.
 Image to video keeps the first frame (PSNR 38.5 and 41.1 dB). The two-stage pipeline takes
 413 s and needs `--low-ram`. A local vision judge said yes to 21 of 24 on-topic questions for
 LTX-2.3, against 2 of 24 for the wrong clip; for LTX-2.5 it said yes to 16 of 24 (1 of 24 for
-the control), and looking at the frames overturned 7 of its "no" answers. Evidence:
-`build/evidence/video/`.
+the control), and looking at the frames overturned 7 of its "no" answers. Listening to the two stored clips with the recogniser gave the same words on mlx-audio 0.6.13 on 2026-12-24 (`build/evidence/remeasure-20261223/video/`). Evidence: `build/evidence/video/`.
 
 ## Run it
 
@@ -46,3 +46,4 @@ quality between the pipelines is not compared objectively.
 
 - [2026-10-12-ltx-original-candidate](../../research/video-generation/2026-10-12-ltx-original-candidate.md)
 - [2026-12-09-ltx](../../research/video-generation/2026-12-09-ltx.md)
+- [2026-12-24-video-listening-on-mlx-audio-0-6-13](../../research/video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md)
