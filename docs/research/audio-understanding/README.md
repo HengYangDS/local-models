@@ -14,3 +14,4 @@ host, with the English tasks and the Chinese sound questions repeated on mlx-aud
 - [Audio understanding with Qwen2-Audio (2026-12-09)](2026-12-09-qwen2-audio.md)
 - [Audio understanding with Qwen2-Audio on mlx-audio 0.6.13 (2026-12-23)](2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
 - [Chinese sound questions on mlx-audio 0.6.13 (2026-12-24)](2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md)
+- [Emotion in the voice: option order and Chinese, on mlx-audio 0.6.13 (2026-12-24)](2026-12-24-emotion-with-options-in-another-order-and-in-chinese.md)
