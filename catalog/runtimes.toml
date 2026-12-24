@@ -19,9 +19,10 @@ keep_alive = "15m"
 [mlx-audio]
 kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/mlx-audio/bin/python"
-# Upgraded from 0.6.12 on 2026-12-23. Every speech and audio evaluation that loads a model was
-# measured again on it by 2026-12-24, except the check with automatic language detection; the
-# model-free `onsets` was not.
+# Upgraded from 0.6.12 on 2026-12-23. Every declared speech and audio evaluation that loads a model
+# was measured again on it by 2026-12-24. Two checks of 2026-12-09 that are not declared evaluations
+# were not repeated: automatic language detection and the five synthesized sentences under white
+# noise; the model-free `onsets` was not run again either.
 version = "0.6.13"
 package = "mlx-audio"
 module = "mlx_audio"
