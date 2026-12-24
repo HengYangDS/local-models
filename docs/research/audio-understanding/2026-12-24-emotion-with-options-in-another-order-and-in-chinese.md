@@ -59,5 +59,6 @@ them reversed, and open, and asked in English two ways. All answers are the same
 
 ## Unproved
 
-48 clips of acted readings in each set. The Chinese set was last measured on a release before 0.6.12
-and the script changed since; the answers being the same shows those changes did not move them.
+48 clips of acted readings in each set. Both earlier runs came before later changes to the scripts
+(the Chinese set on a release before 0.6.12, the control before 2026-12-18); the answers being the
+same shows those changes did not move them.

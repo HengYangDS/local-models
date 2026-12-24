@@ -1,7 +1,7 @@
 ## Why
 
-The Changes `ocr-audio-remeasured` and `chinese-sound-remeasured` compared on mlx-audio 0.6.13 the
-speech, OCR and audio evaluations the owner had asked for. Four evaluations of audio understanding,
+Earlier Changes compared on mlx-audio 0.6.13 the speech, OCR and audio evaluations the owner had
+asked for. Four evaluations of audio understanding,
 music generation and video generation were left out. The owner then asked for every remaining
 comparison except the Nemotron measurements.
 

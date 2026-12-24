@@ -27,7 +27,7 @@ pictures are drawn by code.
 Image to video keeps the first frame (PSNR 38.5 and 41.1 dB). The two-stage pipeline takes
 413 s and needs `--low-ram`. A local vision judge said yes to 21 of 24 on-topic questions for
 LTX-2.3, against 2 of 24 for the wrong clip; for LTX-2.5 it said yes to 16 of 24 (1 of 24 for
-the control), and looking at the frames overturned 7 of its "no" answers. Listening to the two stored clips with the recogniser gave the same words on mlx-audio 0.6.13 on 2026-12-24 (`build/evidence/remeasure-20261223/video/`). Evidence: `build/evidence/video/`.
+the control), and looking at the frames overturned 7 of its "no" answers. Listening to the speaker clip of the LTX-2.3 and LTX-2.5 clips with the recogniser gave the same words on mlx-audio 0.6.13 on 2026-12-24 (`build/evidence/remeasure-20261223/video/`). Evidence: `build/evidence/video/`.
 
 ## Run it
 
