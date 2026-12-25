@@ -73,17 +73,17 @@ department's own samples. The vision-language models of D1 also read tables.
 
 ### A2. Speech recognition
 
-| Model                                  | Params | Licence     | Tier | Note                                            |
-| -------------------------------------- | ------ | ----------- | ---- | ----------------------------------------------- |
-| Qwen/Qwen3-ASR-1.7B                    | 2.35B  | Apache-2.0  | ≤32  | chosen; measured (speech-recognition reference) |
-| Qwen/Qwen3-ASR-0.6B                    | 0.94B  | Apache-2.0  | ≤32  | smaller sibling                                 |
-| microsoft/VibeVoice-ASR                | 8.67B  | MIT         | ≤32  | long audio with speakers; BF16 about 19 GB      |
-| CohereLabs/cohere-transcribe-2.0       | 2.15B  | Apache-2.0  | ≤32  | multilingual transcription                      |
-| openai/whisper-large-v3-turbo          | 0.81B  | MIT         | ≤32  | transcription and English translation           |
-| FunAudioLLM/Fun-ASR-Nano-2512          | ~0.8B  | Apache-2.0  | ≤32  | lightweight                                     |
-| nvidia/nemotron-3.5-asr-streaming-0.6b | 0.64B  | OpenMDW-1.1 | ≤32  | streaming                                       |
-| nvidia/parakeet-tdt-0.6b-v3            | 0.63B  | CC-BY-4.0   | ≤32  | English                                         |
-| nvidia/canary-qwen-2.5b                | 2.56B  | CC-BY-4.0   | ≤32  | English                                         |
+| Model                                  | Params | Licence             | Tier | Note                                                           |
+| -------------------------------------- | ------ | ------------------- | ---- | -------------------------------------------------------------- |
+| Qwen/Qwen3-ASR-1.7B                    | 2.35B  | Apache-2.0          | ≤32  | chosen; measured (speech-recognition reference)                |
+| Qwen/Qwen3-ASR-0.6B                    | 0.94B  | Apache-2.0          | ≤32  | smaller sibling                                                |
+| microsoft/VibeVoice-ASR                | 8.67B  | MIT                 | ≤32  | long audio with speakers; BF16 about 19 GB                     |
+| CohereLabs/cohere-transcribe-2.0       | 2.15B  | Apache-2.0          | ≤32  | multilingual transcription                                     |
+| openai/whisper-large-v3-turbo          | 0.81B  | MIT                 | ≤32  | transcription and English translation                          |
+| FunAudioLLM/Fun-ASR-Nano-2512          | ~0.8B  | Apache-2.0          | ≤32  | lightweight                                                    |
+| nvidia/nemotron-3.5-asr-streaming-0.6b | 0.64B  | other (OpenMDW-1.1) | ≤32  | streaming; the card names OpenMDW-1.1, the API reports `other` |
+| nvidia/parakeet-tdt-0.6b-v3            | 0.63B  | CC-BY-4.0           | ≤32  | English                                                        |
+| nvidia/canary-qwen-2.5b                | 2.56B  | CC-BY-4.0           | ≤32  | English                                                        |
 
 These serve earnings-call, roadshow and phone recordings.
 
@@ -105,9 +105,9 @@ These serve earnings-call, roadshow and phone recordings.
 
 ### A5. Speech synthesis
 
-| Model                                                        | Params | Licence    | Tier | Note                                                                      |
-| ------------------------------------------------------------ | ------ | ---------- | ---- | ------------------------------------------------------------------------- |
-| Qwen3-TTS-1.7B (mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16) | 1.7B   | Apache-2.0 | ≤32  | chosen; measured (speech-synthesis reference); synthesised test data only |
+| Model                                                        | Params                                      | Licence    | Tier | Note                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------- | ---------- | ---- | ------------------------------------------------------------------------- |
+| Qwen3-TTS-1.7B (mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16) | 1.93B (MLX repo; the model is the 1.7B one) | Apache-2.0 | ≤32  | chosen; measured (speech-synthesis reference); synthesised test data only |
 
 Synthetic audio must be labelled as generated.
 
@@ -118,11 +118,11 @@ Synthetic audio must be labelled as generated.
 | Model                             | Params | Licence         | Tier | Note                                             |
 | --------------------------------- | ------ | --------------- | ---- | ------------------------------------------------ |
 | ProsusAI/finbert                  | 0.11B  | CC-BY-NC-SA-4.0 | ≤32  | English financial-news sentiment; non-commercial |
-| yiyanghkust/finbert-tone          | 0.11B  | undeclared      | ≤32  | English tone                                     |
+| yiyanghkust/finbert-tone          | n/r    | undeclared      | ≤32  | English tone; the card gives no size             |
 | yiyanghkust/finbert-tone-chinese  | 0.10B  | Apache-2.0      | ≤32  | Chinese tone                                     |
 | bardsai/finance-sentiment-zh-base | 0.10B  | Apache-2.0      | ≤32  | Chinese sentiment                                |
-| ahmedrachid/FinancialBERT         | 0.11B  | undeclared      | ≤32  | English sentiment                                |
-| nlpaueb/sec-bert-base             | 0.11B  | CC-BY-SA-4.0    | ≤32  | US SEC filing classification                     |
+| ahmedrachid/FinancialBERT         | n/r    | undeclared      | ≤32  | English sentiment; the card gives no size        |
+| nlpaueb/sec-bert-base             | ~0.11B | CC-BY-SA-4.0    | ≤32  | US SEC filing classification                     |
 | nbroad/ESG-BERT                   | 0.11B  | undeclared      | ≤32  | ESG topic classification                         |
 
 ### B2. Entity and relation extraction
@@ -151,7 +151,7 @@ Finance classifiers are English-heavy; validate any Chinese use on a labelled sa
 | ----------------------------------------------- | ------ | ------------ | ---- | ------------------------------------------------- |
 | Qwen/Qwen3-Embedding-0.6B                       | 0.60B  | Apache-2.0   | ≤32  | about 1.3 GB BF16                                 |
 | Qwen/Qwen3-Embedding-4B                         | 4.02B  | Apache-2.0   | ≤32  | about 8.8 GB                                      |
-| Qwen/Qwen3-Embedding-8B                         | 7.57B  | Apache-2.0   | ≤32  | about 17.6 GB; chosen (text-embedding reference)  |
+| Qwen/Qwen3-Embedding-8B                         | 7.57B  | Apache-2.0   | ≤32  | about 16.7 GB; chosen (text-embedding reference)  |
 | Qwen/Qwen3-VL-Embedding-2B                      | 2.13B  | Apache-2.0   | ≤32  | text and image                                    |
 | Qwen/Qwen3-VL-Embedding-8B                      | 8.14B  | Apache-2.0   | ≤32  | text and image                                    |
 | BAAI/bge-m3                                     | ~0.6B  | MIT          | ≤32  | dense, sparse and multi-vector retrieval          |
@@ -223,8 +223,8 @@ first and validate any finance model on the department's own labelled set.
 | --------------------------------------------- | ------ | -------------------------------------- | ---- | ----------------------- |
 | amazon/chronos-3                              | 0.47B  | Apache-2.0                             | ≤32  | probabilistic zero-shot |
 | amazon/chronos-bolt-base                      | 0.21B  | Apache-2.0                             | ≤32  |                         |
-| google/timesfm-2.5-200m                       | 0.23B  | Apache-2.0                             | ≤32  |                         |
-| google/timesfm-3.0                            | 0.33B  | other (non-commercial TimesFM licence) | ≤32  | internal research only  |
+| google/timesfm-2.5-200m-pytorch               | 0.23B  | Apache-2.0                             | ≤32  |                         |
+| google/timesfm-3.0-pytorch                    | 0.33B  | other (TimesFM non-commercial licence) | ≤32  | internal research only  |
 | ibm-granite/granite-timeseries-patchtst-fm-r2 | 0.38B  | OpenMDW-1.0                            | ≤32  |                         |
 | ibm-granite/granite-timeseries-ttm-r3         | 1.4M   | Apache-2.0                             | ≤32  |                         |
 | mistralai/Timestral-209M                      | 0.21B  | other (modified MIT per card)          | ≤32  |                         |
@@ -348,7 +348,7 @@ trading logic needs human review and a backtest before use.
 | mistralai/Shieldstral-1.0-3B        | 3.8B   | Apache-2.0                   | ≤32  | safety filtering                     |
 | Qwen/Qwen3Guard-Gen-8B              | 8.2B   | Apache-2.0                   | ≤32  | safety filtering                     |
 | meta-llama/Llama-Guard-4-12B        | 12.0B  | other (Llama licence, gated) | ≤32  | safety filtering                     |
-| google/shieldgemma-2-4b-it          | 4.3B   | gemma (gated)                | ≤32  | safety filtering                     |
+| google/shieldgemma-2-4b-it          | 4.3B   | Gemma Terms (gated)          | ≤32  | safety filtering                     |
 | openai/privacy-filter               | 1.4B   | Apache-2.0                   | ≤32  | PII detection and redaction          |
 
 ## K. Evaluation benchmarks
@@ -369,10 +369,10 @@ department's own labelled samples, especially for Chinese data.
 | Category       | Licences                                                                                                          | Examples                                                                                                                               |
 | -------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Commercial use | Apache-2.0, MIT, BSD-3-Clause, OpenMDW, CC-BY-4.0 (attribution)                                                   | Qwen series, GLM, gemma-4, Ling, Qwen3-Embedding, GLM-OCR, Chronos-3, TabICL v2, Qwen3-Coder, Kronos, Sundial, Toto                    |
-| Conditional    | Qwen licence, Llama 2/3/4 licences, Gemma Terms, DeepSeek licence, CC-BY-SA-4.0, Apache-2.0 with additional terms | Qwen2.5-VL-72B, XuanYuan, TranslateGemma, DeepSeek-Coder-V2-Lite, sec-bert-base, MinerU                                                |
+| Conditional    | Qwen licence, Llama 2/3/4 licences, Gemma Terms, DeepSeek licence, CC-BY-SA-4.0, Apache-2.0 with additional terms | Qwen2.5-VL-72B, XuanYuan, TranslateGemma, DeepSeek-Coder-V2-Lite, sec-bert-base, MinerU, ShieldGemma                                   |
 | Non-commercial | CC-BY-NC family, TimesFM licence, TabPFN licence, jina non-commercial                                             | FinBERT, mREBEL, jina-reranker-v3.5, TimesFM 3.0, moirai, TabPFN 3.5, NLLB-200, finance-embeddings-investopedia, FinanceBench, FinEval |
 | Undeclared     | no licence field; all rights reserved                                                                             | finbert-tone, FinancialBERT, ESG-BERT, ICT-FinD-Lab/alphagen                                                                           |
-| Read the card  | `other` from the API                                                                                              | Timestral, EconML, CausalML, ElegantRL, alibi-detect, Llama-Guard-4, ShieldGemma                                                       |
+| Read the card  | `other` from the API                                                                                              | Timestral, EconML, CausalML, ElegantRL, alibi-detect, Llama-Guard-4, nemotron-3.5-asr-streaming                                        |
 
 External deliverables use only the commercial-use row. The conditional row needs the full text
 read and its conditions met. Non-commercial and undeclared models stay in internal research
@@ -421,7 +421,7 @@ Three workload sets:
   department's own labelled samples first.
 - Not verified: the licence of MinerU2.5-Pro weights (repository gated), the FinanceMTEB
   datasets, the `other` licences (Timestral, EconML, CausalML, ElegantRL, alibi-detect,
-  Llama-Guard-4, ShieldGemma), and the `undeclared` ones (finbert-tone, FinancialBERT,
+  Llama-Guard-4, nemotron-3.5-asr-streaming), and the `undeclared` ones (finbert-tone, FinancialBERT,
   ESG-BERT, alphagen).
 - Not covered: a model the searches did not return; publisher benchmark results are not quoted
   here as host evidence.
