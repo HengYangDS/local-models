@@ -27,9 +27,12 @@ names. Library licences come from the GitHub API on 2026-12-26. No library was r
 
 - Quant decision models are mostly training frameworks rather than downloadable inference
   weights; the survey names no checkpoint for this capability.
-- The card fits training small policy networks, offline RL and simulation; replay buffers and
-  simulators take the memory. It is not for online high-frequency trading, and any trading
-  decision needs human and risk review.
+- The RTX 6000 Pro card fits training small policy networks, offline RL and simulation; replay
+  buffers and simulators take the memory. It is not for online high-frequency trading, and any
+  trading decision needs human and risk review.
+- `AlphaGPT` and `alphagen`, the RL formula generators listed under
+  [symbolic regression](../symbolic-regression/2026-12-26-quant-finance-candidates.md), train a
+  policy with reinforcement learning; their output, a formula, belongs to `symbolic-regression`.
 - Deterministic optimisation solvers (`cvxpy`, OR-Tools) are not a model capability and stay on
   the [quant-finance survey](../quant-finance/2026-12-26-quant-finance-model-survey.md).
 - No candidate was run on this host.

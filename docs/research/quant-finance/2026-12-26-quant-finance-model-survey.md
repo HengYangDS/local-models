@@ -57,7 +57,7 @@ are not capabilities; the map says so, and they stay in this page.
 | Prediction                | time-series foundation models; candlestick model; deep forecasting libraries; tabular models and boosted trees; anomaly and drift detection | `time-series-forecasting`, `tabular-prediction`, `anomaly-detection`                           | E1 to E3, F1 to F2 |
 | Decision and optimisation | reinforcement-learning trading frameworks; offline RL; optimisation solvers                                                                 | `policy-learning`                                                                              | G1 to G2           |
 | Factors and causality     | symbolic regression and alpha mining; causal inference                                                                                      | `symbolic-regression`, `causal-inference`                                                      | H1 to H2           |
-| Development support       | code models; fine-tuning bases                                                                                                              | `text-generation`, `code-completion`                                                           | I                  |
+| Development support       | code models; fine-tuning bases                                                                                                              | `code-completion`; fine-tuning bases: training input, not a capability                         | I                  |
 | Compliance and safety     | guardrails; PII filters                                                                                                                     | `safety-filtering`, `pii-redaction`                                                            | J                  |
 | Evaluation                | finance benchmarks                                                                                                                          | none: evaluation data, not a model effect                                                      | K                  |
 
@@ -337,8 +337,8 @@ here rather than under text signals.
 | meta-llama/Llama-3.2-3B-Instruct | 3.21B  | Llama 3.2 licence (gated) | ≤32  |      |
 | google/gemma-3-4b-it             | 4.30B  | Gemma Terms (gated)       | ≤32  |      |
 
-The 2026 sweep retires a 2025 model when a newer release supersedes it; no 2026-generation base
-was listed for this role. The general LLMs of D1 also write code. A code model can produce
+The 2026-12-18 survey retires a 2025 model when a newer release supersedes it; the four bases
+above are the ones the quant-finance survey names, and none is from the 2026 generation. The general LLMs of D1 also write code. A code model can produce
 plausible but wrong logic: trading logic needs human review and a backtest before use.
 
 ## J. Compliance and safety
@@ -366,10 +366,9 @@ capability `pii-redaction` (omitted); its candidate `openai/privacy-filter` is o
 | FinanceMTEB datasets (FinanceMTEB/FinanceBench, FinanceMTEB/TATQA) | licence not checked | retrieval embedding benchmark             |
 
 FinanceMTEB measures retrieval embeddings (`text-embedding`); the other four measure question
-answering over filings and reports. Benchmark scores are publisher or third-party results, not
-host measurements. Validate on the department's own labelled samples, especially for Chinese
-data. Judging answers by a dedicated reward model is not a separate capability: the general text
-model serves it under `text-classification` and `text-generation`.
+answering over filings and reports, or Chinese finance knowledge (FinEval). Benchmark scores
+are publisher or third-party results, not host measurements. Validate on the department's own
+labelled samples, especially for Chinese data.
 
 ## L. Licence red lines
 
