@@ -48,20 +48,20 @@ are not capabilities; the map says so, and they stay in this page.
 
 ## Scenario map
 
-| Scenario                  | Model kinds                                                                                                                                 | Capabilities                                                                                   | Section            |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------ |
-| Data production           | document OCR, layout and table parsing; speech recognition; speech understanding; translation; speech synthesis                             | `document-ocr`, `speech-recognition`, `audio-understanding`, `translation`, `speech-synthesis` | A1 to A5           |
-| Text signals (System 1)   | finance sentiment and classification; entity and relation extraction                                                                        | `text-classification`, `entity-relation-extraction`                                            | B1 to B2           |
-| Retrieval and RAG         | text and vision embeddings; rerankers; code retrieval                                                                                       | `text-embedding`, `multimodal-embedding`, `reranking`, `code-retrieval`                        | C1 to C2           |
-| Research and generation   | general LLMs and vision-language models; finance-tuned LLMs                                                                                 | `text-generation`, `visual-understanding`                                                      | D1 to D2           |
-| Prediction                | time-series foundation models; candlestick model; deep forecasting libraries; tabular models and boosted trees; anomaly and drift detection | `time-series-forecasting`, `tabular-prediction`, `anomaly-detection`                           | E1 to E3, F1 to F2 |
-| Decision and optimisation | reinforcement-learning trading frameworks; offline RL; optimisation solvers                                                                 | `policy-learning`                                                                              | G1 to G2           |
-| Factors and causality     | symbolic regression and alpha mining; causal inference                                                                                      | `symbolic-regression`, `causal-inference`                                                      | H1 to H2           |
-| Development support       | code models; fine-tuning bases                                                                                                              | `code-completion`; fine-tuning bases: training input, not a capability                         | I                  |
-| Compliance and safety     | guardrails; PII filters                                                                                                                     | `safety-filtering`, `pii-redaction`                                                            | J                  |
-| Evaluation                | finance benchmarks                                                                                                                          | none: evaluation data, not a model effect                                                      | K                  |
+| Scenario                  | Model kinds                                                                                                                                 | Capabilities                                                                                   | Section     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| Data production           | document OCR, layout and table parsing; speech recognition; speech understanding; translation; speech synthesis                             | `document-ocr`, `speech-recognition`, `audio-understanding`, `translation`, `speech-synthesis` | A1 to A5    |
+| Text signals (System 1)   | finance sentiment and classification; entity and relation extraction                                                                        | `text-classification`, `entity-relation-extraction`                                            | B1 to B2    |
+| Retrieval and RAG         | text and vision embeddings; rerankers; code retrieval                                                                                       | `text-embedding`, `multimodal-embedding`, `reranking`, `code-retrieval`                        | C1 to C2    |
+| Research and generation   | general LLMs and vision-language models; finance-tuned LLMs                                                                                 | `text-generation`, `visual-understanding`                                                      | D1 to D2    |
+| Prediction                | time-series foundation models; candlestick model; deep forecasting libraries; tabular models and boosted trees; anomaly and drift detection | `time-series-forecasting`, `tabular-prediction`, `anomaly-detection`                           | E, F1 to F2 |
+| Decision and optimisation | reinforcement-learning trading frameworks; offline RL; optimisation solvers                                                                 | `policy-learning`                                                                              | G1 to G2    |
+| Factors and causality     | symbolic regression and alpha mining; causal inference                                                                                      | `symbolic-regression`, `causal-inference`                                                      | H1 to H2    |
+| Development support       | code models; fine-tuning bases                                                                                                              | `code-completion`; fine-tuning bases: training input, not a capability                         | I           |
+| Compliance and safety     | guardrails; PII filters                                                                                                                     | `safety-filtering`, `pii-redaction`                                                            | J           |
+| Evaluation                | finance benchmarks                                                                                                                          | none: evaluation data, not a model effect                                                      | K           |
 
-Deep forecasting libraries (E3), optimisation solvers (G2) and benchmarks (K) are not
+Deep forecasting libraries (E), optimisation solvers (G2) and benchmarks (K) are not
 capabilities: the catalog names jobs a local model does. Registries, solvers and datasets stay
 in this page.
 
@@ -108,13 +108,8 @@ These serve earnings-call, roadshow and phone recordings.
 
 ### A4. Translation
 
-| Model                            | Params | Licence             | Tier | Note            |
-| -------------------------------- | ------ | ------------------- | ---- | --------------- |
-| tencent/Hy-MT3-7B                | 7.5B   | Apache-2.0          | ≤32  | multilingual    |
-| IndexTeam/Index-Translate-9B     | 9.65B  | Apache-2.0          | ≤32  | multilingual    |
-| IndexTeam/Index-Translate-2B     | 2.27B  | Apache-2.0          | ≤32  | smaller sibling |
-| google/translategemma-4b-it      | 4.3B   | Gemma Terms (gated) | ≤32  | multilingual    |
-| facebook/nllb-200-distilled-600M | ~0.6B  | CC-BY-NC-4.0        | ≤32  | non-commercial  |
+Capability `translation` (omitted): its five candidates are on
+[the capability's candidates page](../translation/2026-12-26-quant-finance-candidates.md).
 
 ### A5. Speech synthesis
 
@@ -219,65 +214,20 @@ first and validate any finance model on the department's own labelled set.
 
 ## E. Prediction: time series
 
-### E1. Time-series foundation models
+### E1. Time-series foundation models, candlestick model and deep forecasting libraries
 
-| Model                                         | Params | Licence                                | Tier | Note                    |
-| --------------------------------------------- | ------ | -------------------------------------- | ---- | ----------------------- |
-| amazon/chronos-3                              | 0.47B  | Apache-2.0                             | ≤32  | probabilistic zero-shot |
-| amazon/chronos-bolt-base                      | 0.21B  | Apache-2.0                             | ≤32  |                         |
-| google/timesfm-2.5-200m-pytorch               | 0.23B  | Apache-2.0                             | ≤32  |                         |
-| google/timesfm-3.0-pytorch                    | 0.33B  | other (TimesFM non-commercial licence) | ≤32  | internal research only  |
-| ibm-granite/granite-timeseries-patchtst-fm-r2 | 0.38B  | OpenMDW-1.0                            | ≤32  |                         |
-| ibm-granite/granite-timeseries-ttm-r3         | 1.4M   | Apache-2.0                             | ≤32  |                         |
-| mistralai/Timestral-209M                      | 0.21B  | other (modified MIT per card)          | ≤32  |                         |
-| thuml/sundial-base-128m                       | 0.13B  | Apache-2.0                             | ≤32  |                         |
-| Datadog/Toto-Open-Base-1.0                    | 0.15B  | Apache-2.0                             | ≤32  |                         |
-| AutonLab/MOMENT-1-large                       | 0.35B  | MIT                                    | ≤32  |                         |
-| time-series-foundation-models/Lag-Llama       | 2.4M   | Apache-2.0                             | ≤32  |                         |
-| salesforce/moirai-2.0-R-small                 | 11M    | CC-BY-NC-4.0                           | ≤32  | non-commercial          |
-| salesforce/moirai-1.1-R-base                  | 91M    | CC-BY-NC-4.0                           | ≤32  | non-commercial          |
-
-All of E1 fit the 32 GB tier. They output probability distributions for volatility, volume and
-macro series; they do not replace econometric models, and any use needs out-of-sample
-validation.
-
-### E2. Financial candlestick model
-
-| Model                           | Params | Licence | Tier | Note                                     |
-| ------------------------------- | ------ | ------- | ---- | ---------------------------------------- |
-| NeoQuasar/Kronos-base           | 102M   | MIT     | ≤32  | K-line (OHLCV) sequence foundation model |
-| NeoQuasar/Kronos-small          | 24.7M  | MIT     | ≤32  |                                          |
-| NeoQuasar/Kronos-mini           | 4.1M   | MIT     | ≤32  |                                          |
-| NeoQuasar/Kronos-Tokenizer-base | 4.0M   | MIT     | ≤32  | tokeniser used with the models above     |
-
-Code: `shiyu-coder/Kronos` (MIT). Not measured on this host.
-
-### E3. Deep forecasting libraries (training code, not weights)
-
-| Project                            | Licence    | Note                                                                       |
-| ---------------------------------- | ---------- | -------------------------------------------------------------------------- |
-| Nixtla/neuralforecast              | Apache-2.0 | PatchTST, iTransformer, N-HiTS, TFT, TimeMixer and others with one trainer |
-| thuml/Time-Series-Library          | MIT        | long-horizon forecasting and anomaly-detection implementations             |
-| yuqinie98/PatchTST                 | Apache-2.0 | reference implementation                                                   |
-| Nixtla/statsforecast               | Apache-2.0 | classical statistical baselines                                            |
-| ibm-granite/granite-tsfm           | Apache-2.0 | IBM's time-series foundation model code                                    |
-| amazon-science/chronos-forecasting | Apache-2.0 | Chronos code                                                               |
-| google-research/timesfm            | Apache-2.0 | code only; the weights licence is separate                                 |
-| SalesforceAIResearch/uni2ts        | Apache-2.0 | Moirai code (weights CC-BY-NC-4.0)                                         |
-
-Their parameter counts are in the millions: the card's memory goes to data and batch size, not
-to weights.
+Capability `time-series-forecasting` (omitted): its 13 foundation models, the four Kronos
+candlestick models and the eight deep forecasting libraries (training code, not a capability)
+are on
+[the capability's candidates page](../time-series-forecasting/2026-12-26-quant-finance-candidates.md).
 
 ## F. Prediction: tabular models and anomalies
 
 ### F1. Tabular foundation models and boosted trees
 
-| Model                                   | Params | Licence                                | Tier | Note                                              |
-| --------------------------------------- | ------ | -------------------------------------- | ---- | ------------------------------------------------- |
-| Prior-Labs/tabpfn_3_5                   | ~100M  | other (TabPFN licence, non-commercial) | ≤32  | small-sample classification and regression        |
-| general-forecast/tabicl-v2-classifier   | 27.6M  | BSD-3-Clause                           | ≤32  | classification; a regressor variant exists        |
-| nvidia/Kumo-Tabular                     | ~4.2B  | OpenMDW-1.1                            | ≤32  | BF16 about 9 GB; tabular prediction               |
-| XGBoost, LightGBM, CatBoost (libraries) | —      | Apache-2.0, MIT, Apache-2.0            | CPU  | the practical baseline for credit and risk models |
+Capability `tabular-prediction` (omitted): its three foundation models and the boosted-tree
+libraries are on
+[the capability's candidates page](../tabular-prediction/2026-12-26-quant-finance-candidates.md).
 
 ### F2. Anomaly and drift detection
 
@@ -343,16 +293,10 @@ plausible but wrong logic: trading logic needs human review and a backtest befor
 
 ## J. Compliance and safety
 
-| Model                               | Params | Licence                      | Tier | Note                                 |
-| ----------------------------------- | ------ | ---------------------------- | ---- | ------------------------------------ |
-| ibm-granite/granite-guardian-4.1-8b | 8.4B   | Apache-2.0                   | ≤32  | input and output risk classification |
-| mistralai/Shieldstral-1.0-3B        | 3.8B   | Apache-2.0                   | ≤32  | safety filtering                     |
-| Qwen/Qwen3Guard-Gen-8B              | 8.2B   | Apache-2.0                   | ≤32  | safety filtering                     |
-| meta-llama/Llama-Guard-4-12B        | 12.0B  | other (Llama licence, gated) | ≤32  | safety filtering                     |
-| google/shieldgemma-2-4b-it          | 4.3B   | Gemma Terms (gated)          | ≤32  | safety filtering                     |
-
-The guardrail models serve `safety-filtering` (omitted). PII redaction is the separate
-capability `pii-redaction` (omitted); its candidate `openai/privacy-filter` is on
+Capability `safety-filtering` (omitted): its five guardrail models are on
+[the capability's candidates page](../safety-filtering/2026-12-26-quant-finance-candidates.md).
+PII redaction is the separate capability `pii-redaction` (omitted); its candidate
+`openai/privacy-filter` is on
 [the capability's candidates page](../pii-redaction/2026-12-26-quant-finance-candidates.md).
 
 ## K. Evaluation benchmarks
