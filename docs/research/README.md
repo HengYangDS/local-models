@@ -52,6 +52,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `text-generation`: [Qwen4-35B-A3B measurements and long context (2026-12-09)](text-generation/2026-12-09-qwen4-measurements.md)
 - `text-generation`: [llama.cpp smoke of the two tier packages (2026-12-18)](text-generation/2026-12-18-tier-packages-llama-smoke.md)
 - `text-generation`: [Deeper measurements of the Qwen4 tier package (2026-12-19)](text-generation/2026-12-19-tier-packages-deeper-measurements.md)
+- `text-generation`: [Nemotron tier package: scored answers and long-context attempts (2026-12-24)](text-generation/2026-12-24-nemotron-scored-answers.md)
 - `video-generation`: [Lightricks LTX-2.5 original: a held candidate (2026-10-12)](video-generation/2026-10-12-ltx-original-candidate.md)
 - `video-generation`: [Video generation: LTX-2.3 and LTX-2.5 (2026-12-09)](video-generation/2026-12-09-ltx.md)
 - `video-generation`: [Video listening on mlx-audio 0.6.13 (2026-12-24)](video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md)
