@@ -41,17 +41,21 @@ which no consumer needs. It also lists those this host deliberately does without
 completion, translation, voice activity detection, source separation, sound effects, image
 editing, safety filtering, speculative drafting, speech-to-speech, speech translation, image
 perception, video editing, 3D generation, time-series forecasting, tabular prediction,
-instruction extraction), each with its reason. They have no reference page: the reason in the
-catalog is the whole record. Instruction extraction is the exception: it was measured and,
-until 2026-12-19, used; its [research pages](../../research/instruction-extraction/README.md)
-keep the numbers. For `computer-use`, the 2026-10-12 [Fara
-pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first action
-of `fara-1-5-4b` and does not qualify it. The 2026-12-12 [coverage
+instruction extraction, entity and relation extraction, anomaly detection, symbolic regression,
+causal inference, policy learning, PII redaction), each with its reason. They have no
+reference page: the reason in the catalog is the whole record. Instruction extraction is the
+exception: it was measured and, until 2026-12-19, used; its
+[research pages](../../research/instruction-extraction/README.md) keep the numbers. The six
+added from the 2026-12-26 quant-finance survey (entity and relation extraction, anomaly
+detection, symbolic regression, causal inference, policy learning, PII redaction) have a
+candidate survey each under `docs/research/<capability>/`. For `computer-use`, the 2026-10-12
+[Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first
+action of `fara-1-5-4b` and does not qualify it. The 2026-12-12 [coverage
 snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the candidates
 that were considered for each, and the 2026-12-18 [local model survey at 96
 GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md) lists the 2026
-candidates up to 96 GB for every one of the 33 catalog capabilities, including the omitted
-ones, and the two tier packages on disk.
+candidates up to 96 GB for every one of the 33 capabilities the catalog then listed,
+including the omitted ones, and the two tier packages on disk.
 
 ## Reading the numbers
 

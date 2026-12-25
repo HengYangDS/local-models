@@ -177,3 +177,33 @@ reason = "No consumer forecasts a series with a learned model yet."
 effect = "Classify or score rows of a table."
 status = "omitted"
 reason = "No consumer predicts from rows of a table with a learned model."
+
+[entity-relation-extraction]
+effect = "Pull named entities and the relations between them out of text."
+status = "omitted"
+reason = "No consumer extracts entities and relations with a learned model yet; the 2026-12-26 quant-finance survey names two candidates."
+
+[anomaly-detection]
+effect = "Flag values, events or distribution shifts that depart from a normal pattern."
+status = "omitted"
+reason = "No consumer detects anomalies or drift with a learned model yet; the 2026-12-26 quant-finance survey names two libraries."
+
+[symbolic-regression]
+effect = "Search for an explicit formula that fits a numeric target."
+status = "omitted"
+reason = "No consumer searches for formulas with a learned model yet; the 2026-12-26 quant-finance survey names libraries and alpha-mining tools."
+
+[causal-inference]
+effect = "Estimate the causal effect of a factor or treatment from observational data."
+status = "omitted"
+reason = "No consumer estimates causal effects with a learned model yet; the 2026-12-26 quant-finance survey names three libraries."
+
+[policy-learning]
+effect = "Learn a policy that chooses actions in sequence from rewards or logged decisions."
+status = "omitted"
+reason = "No consumer trains a decision policy; the 2026-12-26 quant-finance survey names training frameworks, not installed weights."
+
+[pii-redaction]
+effect = "Find personal identifiers in text and remove or mask them."
+status = "omitted"
+reason = "No consumer redacts personal data with a learned model yet; the 2026-12-26 quant-finance survey names one candidate."
