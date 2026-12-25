@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 ### Changed
 
 - `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6, hindsight-embed 1.4.1 and semble 0.9.2, the releases this host has.
-- The Nemotron tier package `nemotron-3.5-super-vl-120b-a12b-q4-0` passed all 16 checks of the four scored smoke answers on 2026-12-24; its long-context evaluation was attempted three times without a result and its reasoning-level evaluation has not run.
+- The Nemotron tier package `nemotron-3.5-super-vl-120b-a12b-q4-0` passed all 16 checks of the four scored smoke answers on 2026-12-24, passed the math question at all three levels of its thinking switch on 2026-12-26, and found the needle at the start of a 131k-token prompt on 2026-12-26 before the server was stopped on memory pressure (the other five needle cases have no result).
 - The emotion evaluations of audio understanding, music transcription and the listening check of video generation were run again on 2026-12-24 on mlx-audio 0.6.13 and gave the same answers.
 - The Chinese sound questions were run again on mlx-audio 0.6.13 on 2026-12-24: the same answers on the 320 recorded clips, and 6 of 72 backgrounds named behind speech, 10 before, on newly synthesized speech.
 - GLM-OCR, its pipeline and the three English tasks of audio understanding were run again on 2026-12-23 on mlx-vlm 0.8.6 and mlx-audio 0.6.13, and gave the same answers as before.
