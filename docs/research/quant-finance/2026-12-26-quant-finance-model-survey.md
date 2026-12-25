@@ -26,7 +26,8 @@ until this page; they are now `omitted` entries in `catalog/capabilities.toml`, 
 candidate tables live under `docs/research/<capability>/` rather than here: entity and relation
 extraction, anomaly and drift detection, symbolic regression, causal inference, policy learning
 and PII redaction. Fine-tuning bases, training libraries, optimisation solvers and benchmarks
-are not capabilities; the map says so, and they stay in this page.
+are not capabilities; the map says so, and they stay in the sections or capability pages that name
+them.
 
 ## Scope and method
 
@@ -62,8 +63,8 @@ are not capabilities; the map says so, and they stay in this page.
 | Evaluation                | finance benchmarks                                                                                                                          | none: evaluation data, not a model effect                                                      | K           |
 
 Deep forecasting libraries (E), optimisation solvers (G2) and benchmarks (K) are not
-capabilities: the catalog names jobs a local model does. Registries, solvers and datasets stay
-in this page.
+capabilities: the catalog names jobs a local model does. The deep forecasting libraries sit on
+the time-series-forecasting candidates page; solvers and benchmarks stay in this page.
 
 ## A. Data production
 
