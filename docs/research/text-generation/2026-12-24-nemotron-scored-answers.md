@@ -36,8 +36,8 @@ temperature 0.7 and top-p 0.8, and scores each answer with the deterministic rub
 | Case     | Thinking | Generated | Rate   | Wall   | Resident | Checks |
 | -------- | -------- | --------- | ------ | ------ | -------- | ------ |
 | zh-short | off      | 74 tok    | 32.3/s | 2.8 s  | 68.9 GiB | 2 / 2  |
-| math     | on       | 990 tok   | 32.7/s | 30.8 s |          | 2 / 2  |
-| code     | off      | 505 tok   | 33.3/s | 15.5 s |          | 6 / 6  |
+| math     | on       | 990 tok   | 32.7/s | 30.8 s | 69.4 GiB | 2 / 2  |
+| code     | off      | 505 tok   | 33.3/s | 15.5 s | 69.9 GiB | 6 / 6  |
 | vision   | off      | 90 tok    | 33.4/s | 3.9 s  | 70.5 GiB | 6 / 6  |
 
 All 16 checks passed. The math answer reasoned for 546 characters before answering. Resident
@@ -59,22 +59,23 @@ result.
 | 2026-12-25 07:47:06 | 07:47:06      | 07:47:06        | Loaded in 27.1 s at ctx=131,072; stopped on pressure 3 s into edge-00 |
 
 The first two reports (`llama-longctx-...-20261224-061803.json` and `-064138.json`) record a
-`kill_reason` of `headroom`: another caller of the host had reloaded the shared Ollama model
-while the ticket waited, so less memory was available when the ticket was admitted than the
-guard needs. The third report (`llama-longctx-...-20261225-074706.json`) records a successful
+`kill_reason` of `headroom` with those two available figures, so the guard refused before any
+load. Their ticket logs record queue waits of 10 minutes and under one minute. The third report (`llama-longctx-...-20261225-074706.json`) records a successful
 load (27.1 s, 163,840-token window, 4 slots, 1.022 characters per token) and six cases ending
 in HTTP 503 when the evaluation's own watchdog stopped the server: the kernel's memory-pressure
 level reached 2 about 3 s into the first prompt (`edge-00`, 134,034 characters), with swap peak
 19.2 MiB and `kill_reason` `pressure`. No prefill or generation timing was recorded.
 
-Of the model metadata, the package has 8 attention layers of 88 (the others are state-space
-layers), so KV cache is about 8 KiB per token and about 1.25 GiB for 131,072 tokens of one slot;
-the state is about 328 MiB per sequence. The pressure came from the prompt's prefill buffers,
-not from the KV cache.
+From the model metadata, the package has 8 attention layers of 88 (the others are state-space
+layers), 2 KV heads per attention layer and 128 dimensions each, so the KV cache is about 8 KiB
+per token, or 1 GiB for 131,072 tokens in one slot and 1.25 GiB for the full 163,840-token
+window. The report recorded no peak resident memory (`peak_rss_bytes` is null) and no timing
+for the prompt, so what used the memory during prefill was not sampled; the KV cache alone is
+far below the package's 68.7 GiB of weights plus the memory the load leaves.
 
 ## Not run
 
-- `llama-reasoning nemotron-3.5-super-vl-120b-a12b-q4-0 --max-tokens 6144` has not run: after
-  each long-context attempt the memory available was below what the guard needs.
+- `llama-reasoning nemotron-3.5-super-vl-120b-a12b-q4-0 --max-tokens 6144` has not been
+  attempted: its guard needs 78,607 MiB available, and no ticket has been queued for it.
 - No result exists for this package beyond the four scored smoke answers and the 2026-12-18
   smoke.

@@ -43,7 +43,7 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
   cap. Evidence:
   `build/evidence/text-generation/llama-smoke-nemotron-3.5-super-vl-120b-a12b-q4-0-20261218-133938.json`.
 - `nemotron-3.5-super-vl-120b-a12b-q4-0` against the deterministic rubric of the four smoke
-  answers, 2026-12-24: ready in 30.2 s at an 8,192-token context, 68.9 and 70.5 GiB resident
+  answers, 2026-12-24: ready in 30.2 s at an 8,192-token context, 68.9 to 70.5 GiB resident
   (`ps`), 32.3 to 33.4 tokens a second generated, and all 16 checks passed. Its long-context
   evaluation has not produced a result: two attempts of 2026-12-24 were refused for memory
   before load, and one of 2026-12-25 loaded and was stopped on memory pressure about 3 s into
