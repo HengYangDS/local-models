@@ -10,7 +10,7 @@ relations: {}
 This repository answers one question for this host: **which local model does each job, how good
 is the evidence, and who runs it.** The declared facts (capabilities, models, runtimes,
 consumers, weight records) are in `catalog/`; these pages explain them and keep the record of how
-they were reached. Documents are organised by their role, and below that by capability.
+they were reached. Documents are organised by their role, and below that by capability or scenario.
 
 | Where                                                       | What it holds                                                                               | Read it when                                                     |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -19,7 +19,7 @@ they were reached. Documents are organised by their role, and below that by capa
 | [guides/](guides/README.md)                                 | Running on this host and keeping the weights verified                                       | Before the first run, or on another machine                      |
 | [governance/evidence.md](governance/evidence.md)            | What a number must rest on                                                                  | Before you measure or report                                     |
 | [decisions/](decisions/README.md)                           | Decisions about the repository itself                                                       | You want to know why it is laid out this way                     |
-| [research/](research/README.md)                             | Dated measurements and surveys, by capability, and the daily retrospectives                 | You need how a number was obtained and what qualified it         |
+| [research/](research/README.md)                             | Dated measurements and surveys, by capability or scenario, and the daily retrospectives     | You need how a number was obtained and what qualified it         |
 | [plans/](plans/README.md)                                   | Dated plans                                                                                 | You pick up the OCR pipeline or the overall roadmap              |
 
 Current state lives in one place: the catalog and the reference pages. Research pages and
