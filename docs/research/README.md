@@ -7,8 +7,8 @@ relations: {}
 
 # Research
 
-Dated measurements and surveys, grouped by the capability they inform, and the record of the work
-itself under `workstation/`. A research page reports what was measured on its date and keeps its
+Dated measurements and surveys, grouped by the capability they inform or the scenario they serve,
+and the record of the work itself under `workstation/`. A research page reports what was measured on its date and keeps its
 qualifications; it is not updated afterwards. The current conclusion for each capability is its
 [reference page](../reference/capabilities/README.md).
 
@@ -58,6 +58,10 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `video-generation`: [Video generation: LTX-2.3 and LTX-2.5 (2026-12-09)](video-generation/2026-12-09-ltx.md)
 - `video-generation`: [Video listening on mlx-audio 0.6.13 (2026-12-24)](video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md)
 - `visual-understanding`: [Video understanding: sampled frames and native video input (2026-12-09)](visual-understanding/2026-12-09-video-understanding.md)
+
+## By scenario
+
+- `quant-finance`: [Quant-finance models for one RTX 6000 Pro (2026-12-26)](quant-finance/2026-12-26-quant-finance-model-survey.md)
 
 ## Workstation
 
