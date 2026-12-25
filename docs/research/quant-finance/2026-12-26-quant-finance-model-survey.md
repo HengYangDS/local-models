@@ -21,6 +21,13 @@ was made for this page: host figures are quoted from the capability reference pa
 dated research, and everything else is published metadata or an estimate from the parameter
 count.
 
+Every model kind is mapped to the capability that names its effect. Six kinds had no capability
+until this page; they are now `omitted` entries in `catalog/capabilities.toml`, and their
+candidate tables live under `docs/research/<capability>/` rather than here: entity and relation
+extraction, anomaly and drift detection, symbolic regression, causal inference, policy learning
+and PII redaction. Fine-tuning bases, training libraries, optimisation solvers and benchmarks
+are not capabilities; the map says so, and they stay in this page.
+
 ## Scope and method
 
 - **Target.** One RTX 6000 Pro (96 GB, Blackwell) with three weight tiers: at most 32 GB, 32 to
@@ -41,18 +48,22 @@ count.
 
 ## Scenario map
 
-| Scenario                  | Model kind                                                                                                                                  | Section            |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| Data production           | document OCR, layout and table parsing; speech recognition; speech understanding; translation; speech synthesis                             | A1 to A5           |
-| Text signals (System 1)   | finance sentiment and classification; entity and relation extraction; fine-tuning bases                                                     | B1 to B3           |
-| Retrieval and RAG         | text and vision embeddings; rerankers                                                                                                       | C1 to C2           |
-| Research and generation   | general LLMs and vision-language models; finance-tuned LLMs                                                                                 | D1 to D2           |
-| Prediction                | time-series foundation models; candlestick model; deep forecasting libraries; tabular models and boosted trees; anomaly and drift detection | E1 to E3, F1 to F2 |
-| Decision and optimisation | reinforcement-learning trading frameworks; offline RL; optimisation solvers                                                                 | G1 to G2           |
-| Factors and causality     | symbolic regression and alpha mining; causal inference                                                                                      | H1 to H2           |
-| Development support       | code models and code retrieval                                                                                                              | I                  |
-| Compliance and safety     | guardrails and PII filters                                                                                                                  | J                  |
-| Evaluation                | finance benchmarks                                                                                                                          | K                  |
+| Scenario                  | Model kinds                                                                                                                                 | Capabilities                                                                                   | Section            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------ |
+| Data production           | document OCR, layout and table parsing; speech recognition; speech understanding; translation; speech synthesis                             | `document-ocr`, `speech-recognition`, `audio-understanding`, `translation`, `speech-synthesis` | A1 to A5           |
+| Text signals (System 1)   | finance sentiment and classification; entity and relation extraction                                                                        | `text-classification`, `entity-relation-extraction`                                            | B1 to B2           |
+| Retrieval and RAG         | text and vision embeddings; rerankers; code retrieval                                                                                       | `text-embedding`, `multimodal-embedding`, `reranking`, `code-retrieval`                        | C1 to C2           |
+| Research and generation   | general LLMs and vision-language models; finance-tuned LLMs                                                                                 | `text-generation`, `visual-understanding`                                                      | D1 to D2           |
+| Prediction                | time-series foundation models; candlestick model; deep forecasting libraries; tabular models and boosted trees; anomaly and drift detection | `time-series-forecasting`, `tabular-prediction`, `anomaly-detection`                           | E1 to E3, F1 to F2 |
+| Decision and optimisation | reinforcement-learning trading frameworks; offline RL; optimisation solvers                                                                 | `policy-learning`                                                                              | G1 to G2           |
+| Factors and causality     | symbolic regression and alpha mining; causal inference                                                                                      | `symbolic-regression`, `causal-inference`                                                      | H1 to H2           |
+| Development support       | code models; fine-tuning bases                                                                                                              | `text-generation`, `code-completion`                                                           | I                  |
+| Compliance and safety     | guardrails; PII filters                                                                                                                     | `safety-filtering`, `pii-redaction`                                                            | J                  |
+| Evaluation                | finance benchmarks                                                                                                                          | none: evaluation data, not a model effect                                                      | K                  |
+
+Deep forecasting libraries (E3), optimisation solvers (G2) and benchmarks (K) are not
+capabilities: the catalog names jobs a local model does. Registries, solvers and datasets stay
+in this page.
 
 ## A. Data production
 
@@ -69,7 +80,9 @@ count.
 | opendatalab/MinerU2.5-Pro         | n/r    | code Apache-2.0 plus additional terms; weights not verified | n/r  | PDF to Markdown and tables; a commercial licence is needed above 100M MAU or US$20M monthly revenue |
 
 Research reports are the weak spot of OCR: tables and dense layouts need a spot check on the
-department's own samples. The vision-language models of D1 also read tables.
+department's own samples. A1 owns extraction of a document to structured text; the
+vision-language models of D1 read charts, tables and layouts when reasoning over the document is
+needed.
 
 ### A2. Speech recognition
 
@@ -127,19 +140,8 @@ Synthetic audio must be labelled as generated.
 
 ### B2. Entity and relation extraction
 
-| Model                     | Params | Licence         | Tier | Note                                             |
-| ------------------------- | ------ | --------------- | ---- | ------------------------------------------------ |
-| urchade/gliner_multi-v2.1 | 0.29B  | Apache-2.0      | ≤32  | zero-shot NER; companies, people, metrics        |
-| Babelscape/mrebel-large   | 0.61B  | CC-BY-NC-SA-4.0 | ≤32  | multilingual relation extraction; non-commercial |
-
-### B3. Fine-tuning bases
-
-| Model                            | Params | Licence                   | Tier | Note |
-| -------------------------------- | ------ | ------------------------- | ---- | ---- |
-| Qwen/Qwen3-0.6B                  | 0.75B  | Apache-2.0                | ≤32  |      |
-| Qwen/Qwen3-4B                    | 4.02B  | Apache-2.0                | ≤32  |      |
-| meta-llama/Llama-3.2-3B-Instruct | 3.21B  | Llama 3.2 licence (gated) | ≤32  |      |
-| google/gemma-3-4b-it             | 4.30B  | Gemma Terms (gated)       | ≤32  |      |
+Capability `entity-relation-extraction` (omitted): its two candidates are on
+[the capability's candidates page](../entity-relation-extraction/2026-12-26-quant-finance-candidates.md).
 
 Finance classifiers are English-heavy; validate any Chinese use on a labelled sample first.
 
@@ -277,30 +279,19 @@ to weights.
 | nvidia/Kumo-Tabular                     | ~4.2B  | OpenMDW-1.1                            | ≤32  | BF16 about 9 GB; tabular prediction               |
 | XGBoost, LightGBM, CatBoost (libraries) | —      | Apache-2.0, MIT, Apache-2.0            | CPU  | the practical baseline for credit and risk models |
 
-### F2. Anomaly and drift detection (libraries)
+### F2. Anomaly and drift detection
 
-| Project               | Licence                | Note                                     |
-| --------------------- | ---------------------- | ---------------------------------------- |
-| yzhao062/pyod         | BSD-2-Clause           | outlier detection, many algorithms       |
-| seldonio/alibi-detect | other (custom licence) | outlier, adversarial and drift detection |
+Capability `anomaly-detection` (omitted): its two candidate libraries are on
+[the capability's candidates page](../anomaly-detection/2026-12-26-quant-finance-candidates.md).
+The adversarial-detection part of `alibi-detect` belongs to compliance and safety
+(`safety-filtering`), not this capability.
 
 ## G. Decision and optimisation
 
 ### G1. Reinforcement-learning trading frameworks and offline RL
 
-| Project                          | Licence                | Note                                                     |
-| -------------------------------- | ---------------------- | -------------------------------------------------------- |
-| AI4Finance-Foundation/FinRL      | MIT                    | trading RL framework with market environments and agents |
-| AI4Finance-Foundation/FinRL-Meta | MIT                    | market environments                                      |
-| TradeMaster-NTU/TradeMaster      | Apache-2.0             | RL trading framework                                     |
-| AI4Finance-Foundation/ElegantRL  | other (custom licence) | parallel deep RL library                                 |
-| takuseno/d3rlpy                  | MIT                    | offline RL library (CQL, IQL and others)                 |
-| kzl/decision-transformer         | MIT                    | Decision Transformer reference code                      |
-
-Quant decision models are mostly training frameworks rather than downloadable inference weights.
-The card fits training small policy networks, offline RL and simulation; replay buffers and
-simulators take the memory. It is not for online high-frequency trading, and any trading
-decision needs human and risk review.
+Capability `policy-learning` (omitted): its six candidate frameworks are on
+[the capability's candidates page](../policy-learning/2026-12-26-quant-finance-candidates.md).
 
 ### G2. Optimisation solvers
 
@@ -309,36 +300,46 @@ decision needs human and risk review.
 | cvxpy/cvxpy     | Apache-2.0 | convex optimisation for portfolio construction         |
 | google/or-tools | Apache-2.0 | combinatorial optimisation (scheduling and allocation) |
 
+These are deterministic solvers, not a model capability: no catalog entry names them.
+
 ## H. Factors and causality
 
 ### H1. Symbolic regression and alpha mining
 
-| Project                | Licence              | Note                                             |
-| ---------------------- | -------------------- | ------------------------------------------------ |
-| MilesCranmer/PySR      | Apache-2.0           | symbolic regression; candidate alpha expressions |
-| trevorstephens/gplearn | BSD-3-Clause         | genetic-programming symbolic features            |
-| imbue-bit/AlphaGPT     | Apache-2.0           | RL alpha-factor factory                          |
-| ICT-FinD-Lab/alphagen  | licence not declared | RL formulaic alpha generation                    |
+Capability `symbolic-regression` (omitted): its four candidate projects are on
+[the capability's candidates page](../symbolic-regression/2026-12-26-quant-finance-candidates.md).
+`AlphaGPT` and `alphagen` train with reinforcement learning; they are listed there for the
+formula they produce, and the training side belongs to `policy-learning`.
 
 ### H2. Causal inference
 
-| Project       | Licence                | Note                                         |
-| ------------- | ---------------------- | -------------------------------------------- |
-| py-why/dowhy  | MIT                    | causal graphs, identification and refutation |
-| py-why/EconML | other (custom licence) | heterogeneous treatment effects              |
-| uber/causalml | other (custom licence) | uplift modelling and causal inference        |
+Capability `causal-inference` (omitted): its three candidate libraries are on
+[the capability's candidates page](../causal-inference/2026-12-26-quant-finance-candidates.md).
 
-## I. Development support: code models
+## I. Development support: code models and fine-tuning bases
 
 | Model                                       | Params           | Licence                  | Tier position                                     | Note                          |
 | ------------------------------------------- | ---------------- | ------------------------ | ------------------------------------------------- | ----------------------------- |
 | Qwen/Qwen3-Coder-Next                       | 79.7B            | Apache-2.0               | 32 to 64 at Q4 about 48 GB                        | code generation and review    |
 | Qwen/Qwen3-Coder-30B-A3B-Instruct           | 30.5B, 3B active | Apache-2.0               | ≤32 at Q4 about 18 GB; Q8 about 33 GB in 32 to 64 | code, SQL, factor expressions |
 | deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct | 15.7B MoE        | other (DeepSeek licence) | ≤32 at Q4 about 10 GB                             | lightweight code generation   |
-| minishlab/blink-code-16M                    | 16M              | MIT                      | CPU                                               | code retrieval                |
 
-The general LLMs of D1 also write code. A code model can produce plausible but wrong logic:
-trading logic needs human review and a backtest before use.
+Code retrieval (`code-retrieval`, chosen) uses `minishlab/blink-code-16M`, listed once with the
+embeddings in C1. Fine-tuning bases are training input, not a model capability, and are listed
+here rather than under text signals.
+
+### Fine-tuning bases (training input, not a capability)
+
+| Model                            | Params | Licence                   | Tier | Note |
+| -------------------------------- | ------ | ------------------------- | ---- | ---- |
+| Qwen/Qwen3-0.6B                  | 0.75B  | Apache-2.0                | ≤32  |      |
+| Qwen/Qwen3-4B                    | 4.02B  | Apache-2.0                | ≤32  |      |
+| meta-llama/Llama-3.2-3B-Instruct | 3.21B  | Llama 3.2 licence (gated) | ≤32  |      |
+| google/gemma-3-4b-it             | 4.30B  | Gemma Terms (gated)       | ≤32  |      |
+
+The 2026 sweep retires a 2025 model when a newer release supersedes it; no 2026-generation base
+was listed for this role. The general LLMs of D1 also write code. A code model can produce
+plausible but wrong logic: trading logic needs human review and a backtest before use.
 
 ## J. Compliance and safety
 
@@ -349,7 +350,10 @@ trading logic needs human review and a backtest before use.
 | Qwen/Qwen3Guard-Gen-8B              | 8.2B   | Apache-2.0                   | ≤32  | safety filtering                     |
 | meta-llama/Llama-Guard-4-12B        | 12.0B  | other (Llama licence, gated) | ≤32  | safety filtering                     |
 | google/shieldgemma-2-4b-it          | 4.3B   | Gemma Terms (gated)          | ≤32  | safety filtering                     |
-| openai/privacy-filter               | 1.4B   | Apache-2.0                   | ≤32  | PII detection and redaction          |
+
+The guardrail models serve `safety-filtering` (omitted). PII redaction is the separate
+capability `pii-redaction` (omitted); its candidate `openai/privacy-filter` is on
+[the capability's candidates page](../pii-redaction/2026-12-26-quant-finance-candidates.md).
 
 ## K. Evaluation benchmarks
 
@@ -361,8 +365,11 @@ trading logic needs human review and a backtest before use.
 | TAT-QA (next-tat/TAT-QA)                                           | CC-BY-4.0           | table-and-text question answering         |
 | FinanceMTEB datasets (FinanceMTEB/FinanceBench, FinanceMTEB/TATQA) | licence not checked | retrieval embedding benchmark             |
 
-Benchmark scores are publisher or third-party results, not host measurements. Validate on the
-department's own labelled samples, especially for Chinese data.
+FinanceMTEB measures retrieval embeddings (`text-embedding`); the other four measure question
+answering over filings and reports. Benchmark scores are publisher or third-party results, not
+host measurements. Validate on the department's own labelled samples, especially for Chinese
+data. Judging answers by a dedicated reward model is not a separate capability: the general text
+model serves it under `text-classification` and `text-generation`.
 
 ## L. Licence red lines
 
@@ -429,6 +436,13 @@ Three workload sets:
 ## Related pages
 
 - [Local model survey at 96 GB (2026-12-18)](../workstation/2026-12-18-local-model-survey-at-96gb.md)
+- Capability candidates for the kinds this page added:
+  [entity and relation extraction](../entity-relation-extraction/2026-12-26-quant-finance-candidates.md),
+  [anomaly and drift detection](../anomaly-detection/2026-12-26-quant-finance-candidates.md),
+  [symbolic regression](../symbolic-regression/2026-12-26-quant-finance-candidates.md),
+  [causal inference](../causal-inference/2026-12-26-quant-finance-candidates.md),
+  [policy learning](../policy-learning/2026-12-26-quant-finance-candidates.md),
+  [PII redaction](../pii-redaction/2026-12-26-quant-finance-candidates.md)
 - Capability references: [document-ocr](../../reference/capabilities/document-ocr.md),
   [text-classification](../../reference/capabilities/text-classification.md),
   [speech-recognition](../../reference/capabilities/speech-recognition.md),

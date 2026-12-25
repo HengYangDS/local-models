@@ -1,0 +1,13 @@
+---
+subject: docs:research:anomaly-detection
+role: index
+state: canonical
+relations: {}
+---
+
+# Anomaly detection research
+
+The capability is omitted: no model is installed. The 2026-12-26 quant-finance survey names its
+candidates.
+
+- [Quant-finance candidates for anomaly and drift detection (2026-12-26)](2026-12-26-quant-finance-candidates.md)

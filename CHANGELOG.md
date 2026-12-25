@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ## [Unreleased]
 
+### Added
+
+- `catalog/capabilities.toml` lists six omitted capabilities named by the 2026-12-26 quant-finance survey: `entity-relation-extraction`, `anomaly-detection`, `symbolic-regression`, `causal-inference`, `policy-learning` and `pii-redaction`, each with its reason; six capability research directories under `docs/research/` carry their candidates, and the quant-finance survey now maps each model kind to its capability.
+
 ### Changed
 
 - `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6, hindsight-embed 1.4.1 and semble 0.9.2, the releases this host has.
