@@ -10,6 +10,7 @@ relations:
     - ../../research/text-generation/2026-12-18-tier-packages-llama-smoke.md
     - ../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md
     - ../../research/text-generation/2026-12-24-nemotron-scored-answers.md
+    - ../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md
     - ../../research/workstation/2026-12-09-local-model-survey.md
 ---
 
@@ -44,12 +45,20 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
   `build/evidence/text-generation/llama-smoke-nemotron-3.5-super-vl-120b-a12b-q4-0-20261218-133938.json`.
 - `nemotron-3.5-super-vl-120b-a12b-q4-0` against the deterministic rubric of the four smoke
   answers, 2026-12-24: ready in 30.2 s at an 8,192-token context, 68.9 to 70.5 GiB resident
-  (`ps`), 32.3 to 33.4 tokens a second generated, and all 16 checks passed. Its long-context
-  evaluation has not produced a result: two attempts of 2026-12-24 were refused for memory
-  before load, and one of 2026-12-25 loaded and was stopped on memory pressure about 3 s into
-  the first 131k-token prompt. Evidence:
+  (`ps`), 32.3 to 33.4 tokens a second generated, and all 16 checks passed. Evidence:
   `build/evidence/text-generation/answer-score-20261224-060613.json` and the research page
   below.
+- `nemotron-3.5-super-vl-120b-a12b-q4-0` on the math question at each level of its
+  `medium_effort` thinking switch (`on`, `medium`, `off`), 2026-12-26: all three passed both
+  checks, 604 to 839 tokens generated at 36.4 to 37.0 a second, 68.8 to 69.8 GiB resident,
+  24.2 s load at an 8,192-token context. Evidence:
+  `build/evidence/text-generation/llama-reasoning-nemotron-3.5-super-vl-120b-a12b-q4-0-20261225-193930.json`.
+- `nemotron-3.5-super-vl-120b-a12b-q4-0` in a 163,840-token window, 2026-12-26: the single
+  needle at the start of a 131,132-token prompt was found (227.2 s, 578.4 tokens a second
+  prefilled, 71.1 GiB resident); the server was then stopped on memory pressure and the other
+  five needle cases returned HTTP 503. An earlier attempt the same night served no prompt
+  (connection error). Evidence:
+  `build/evidence/text-generation/llama-longctx-nemotron-3.5-super-vl-120b-a12b-q4-0-20261225-194151.json`.
 - `qwen4-35b-a3b-q8` against the chosen `qwen4:35b-a3b-q4_K_M`, back to back in one ticket:
   both passed all 16 checks of the four scored smoke answers. The q4_K_M package generated 30
   to 42 % more tokens a second on the three longer answers but wrote longer answers, so the Q8
@@ -85,8 +94,9 @@ smoke runs are one run per tier package on 2026-12-18, four prompts at an 8,192-
 with the answers unscored, each in its own host ticket. The deeper measurements of 2026-12-19
 cover `qwen4-35b-a3b-q8`, and in the scored answers also the chosen Ollama package, with one
 counted run per evaluation; the long-context and reasoning-level results have no Ollama
-counterpart in that batch. The Nemotron package has the unscored smoke and the scored
-answers of 2026-12-24; its long-context and reasoning-level evaluations have no result.
+counterpart in that batch. The Nemotron package has the unscored smoke, the scored answers of
+2026-12-24, the three-level reasoning run of 2026-12-26, and one of six long-context needle
+cases (the needle at the start of the prompt); the other five long-context cases have no result.
 Wall-clock numbers vary with the disk cache and with other models loaded; compare only runs
 made back to back in one ticket.
 
@@ -97,4 +107,5 @@ made back to back in one ticket.
 - [2026-12-18-tier-packages-llama-smoke](../../research/text-generation/2026-12-18-tier-packages-llama-smoke.md)
 - [2026-12-19-tier-packages-deeper-measurements](../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md)
 - [2026-12-24-nemotron-scored-answers](../../research/text-generation/2026-12-24-nemotron-scored-answers.md)
+- [2026-12-26-nemotron-reasoning-and-long-context](../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
 - [2026-12-09-local-model-survey](../../research/workstation/2026-12-09-local-model-survey.md)
