@@ -27,6 +27,6 @@ this host.
   addresses.
 - `alibi-detect` also offers adversarial detection; that belongs with compliance and safety
   (`safety-filtering`), not with this capability.
-- `Nixtla/Time-Series-Library`, listed with the deep forecasting libraries under
-  `time-series-forecasting`, also carries anomaly-detection implementations.
+- `thuml/Time-Series-Library`, listed with the deep forecasting libraries in the survey's E3
+  (training code, not a capability), also carries anomaly-detection implementations.
 - No candidate was measured on this host.
