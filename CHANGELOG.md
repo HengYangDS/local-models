@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
+- The repository runs ETHOS 0.3.0-beta.1: `.config/mise/config.toml` declares it in place of
+  0.2.0, and native `mise lock` holds it with the same three platforms. `openspec/config.yaml`
+  gains the paradigm's shared design rule on derived measures and protected outcomes. The
+  third-party tools move to the latest stable releases the 24-hour age admits: uv 0.14.0,
+  ruff 0.17.8, node 26.15.1; `uv.lock` moves pygments to 2.21.1. No requirement of a
+  specification changes (`skip_specs`).
 - `catalog/runtimes.toml` declares mlx-audio 0.6.13, mlx-vlm 0.8.6, hindsight-embed 1.4.1 and semble 0.9.2, the releases this host has.
 - The Nemotron tier package `nemotron-3.5-super-vl-120b-a12b-q4-0` passed all 16 checks of the four scored smoke answers on 2026-12-24, passed the math question at all three levels of its thinking switch on 2026-12-26, and found the needle at the start of a 131k-token prompt on 2026-12-26 before the server was stopped on memory pressure (the other five needle cases have no result).
 - The emotion evaluations of audio understanding, music transcription and the listening check of video generation were run again on 2026-12-24 on mlx-audio 0.6.13 and gave the same answers.

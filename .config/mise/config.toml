@@ -4,11 +4,11 @@
 [tools]
 # The interpreter inside `requires-python` that the suite and the proof run on.
 python = "3.14.11"
-uv = "0.13.15"
-ruff = "0.17.7"
-node = "26.15.0"
+uv = "0.14.0"
+ruff = "0.17.8"
+node = "26.15.1"
 "npm:prettier" = "3.10.3"
-"github:HengYangDS/ethos" = "0.2.0"
+"github:HengYangDS/ethos" = "0.3.0-beta.1"
 
 [settings]
 locked = true
