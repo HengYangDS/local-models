@@ -29,8 +29,10 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Check the repository on 0.3.0-beta.1; done when `mise run check` passes and
-      `ethos prove --readiness --execute` passes.
+- [x] 2.1 Check the repository on 0.3.0-beta.1; done when `mise run check` passes and
+      `ethos prove --readiness --execute` passes. (2026-12-26 on commit `2be22e5`:
+      `mise run check` passed: 380 tests, 4 skipped, coverage 98.26%, `openspec validate` 6 of 6
+      and Prettier; readiness passed with no gap.)
 
 Workflow follow-up, not tasks: archive, one full proof of the archive head, landing on `dev`,
 publication to the forge, and the Lane's retirement.
