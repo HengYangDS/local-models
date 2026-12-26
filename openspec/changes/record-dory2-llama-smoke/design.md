@@ -19,7 +19,7 @@ run or a long-context run; a CUDA build for the 96 GB card.
   8,192-token context so the numbers sit beside the 2026-12-18 smoke table, and it names the
   cap that stopped the math and code answers.
 - **The build string is explained, not hidden.** The binary reports commit `92b3f66`, which is
-  the enclosing local-models commit, because llama.cpp's `cmake/git-vars.cmake` reads git from
+  the enclosing local-models commit, because llama.cpp's `cmake/build-info.cmake` reads git from
   the enclosing repository; the source is the branch tarball at head `957aeb2e51`.
 
 ## Risks / Trade-offs
