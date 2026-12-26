@@ -21,9 +21,9 @@ was made for this page: host figures are quoted from the capability reference pa
 dated research, and everything else is published metadata or an estimate from the parameter
 count.
 
-Every model kind is mapped to the capability that names its effect. Every capability the survey
-names keeps its candidate table under `docs/research/<capability>/`, and the sections below link
-to it. Six kinds had no capability until this page; they are now `omitted` entries in
+Every model kind is mapped to the capability that names its effect. Every capability the
+scenario map names keeps its candidate table under `docs/research/<capability>/`, and the
+sections below link to it. Six kinds had no capability until this page; they are now `omitted` entries in
 `catalog/capabilities.toml`: entity and relation extraction, anomaly and drift detection,
 symbolic regression, causal inference, policy learning and PII redaction. Fine-tuning bases,
 training libraries, optimisation solvers and benchmarks are not capabilities; the map says so,
@@ -75,9 +75,10 @@ Capability `document-ocr` (chosen): its seven candidates are on
 
 ### A2. Speech recognition
 
-Capability `speech-recognition` (chosen): its nine candidates are on
+Capability `speech-recognition` (chosen): its nine candidate rows are on
 [the capability's candidates page](../speech-recognition/2026-12-26-quant-finance-candidates.md).
-The streaming row is the separate capability `streaming-speech-recognition` (untested).
+The streaming row is the streaming model of the separate capability
+`streaming-speech-recognition` (untested) and stays on the same page.
 
 ### A3. Speech understanding
 

@@ -10,7 +10,7 @@ relations:
 
 This page records the candidates of the `speech-recognition` capability that the
 [2026-12-26 quant-finance survey](../quant-finance/2026-12-26-quant-finance-model-survey.md)
-names. Parameter counts and licences come from the Hugging Face API read on 2026-12-25 and
+names, with one row from the separate capability `streaming-speech-recognition`. Parameter counts and licences come from the Hugging Face API read on 2026-12-25 and
 2026-12-26. No model was measured for this page; host figures are on the capability reference
 page.
 
