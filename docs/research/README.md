@@ -71,6 +71,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `text-generation`: [llama.cpp smoke of the two tier packages (2026-12-18)](text-generation/2026-12-18-tier-packages-llama-smoke.md)
 - `text-generation`: [Deeper measurements of the Qwen4 tier package (2026-12-19)](text-generation/2026-12-19-tier-packages-deeper-measurements.md)
 - `text-generation`: [Nemotron tier package: scored answers and long-context attempts (2026-12-24)](text-generation/2026-12-24-nemotron-scored-answers.md)
+- `text-generation`: [Dory 2.0-4B on a llama.cpp build with dory2 support (2026-12-26)](text-generation/2026-12-26-dory2-4b-llama-smoke.md)
 - `text-generation`: [Nemotron tier package: reasoning levels and one long-context needle (2026-12-26)](text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
 - `text-generation`: [Quant-finance candidates for text generation (2026-12-26)](text-generation/2026-12-26-quant-finance-candidates.md)
 - `time-series-forecasting`: [Quant-finance candidates for time-series forecasting (2026-12-26)](time-series-forecasting/2026-12-26-quant-finance-candidates.md)

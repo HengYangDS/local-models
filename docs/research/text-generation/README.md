@@ -18,3 +18,4 @@ Qwen4 tier package, the Nemotron package's scored answers, and its reasoning lev
 - [Nemotron tier package: scored answers and long-context attempts (2026-12-24)](2026-12-24-nemotron-scored-answers.md)
 - [Nemotron tier package: reasoning levels and one long-context needle (2026-12-26)](2026-12-26-nemotron-reasoning-and-long-context.md)
 - [Quant-finance candidates for text generation (2026-12-26)](2026-12-26-quant-finance-candidates.md)
+- [Dory 2.0-4B on a llama.cpp build with dory2 support (2026-12-26)](2026-12-26-dory2-4b-llama-smoke.md)

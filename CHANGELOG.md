@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
   names, and of `code-completion`, moved from the survey to
   `docs/research/<capability>/2026-12-26-quant-finance-candidates.md`; the survey links them,
   and the research index lists every page.
+- Dory 2.0-4B (`NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16`) loaded on a local build of the draft
+  llama.cpp dory2 pull request (`shan18/llama.cpp` branch `nemotron-academia`) on 2026-12-26:
+  ready in 9.1 s, 8.58 to 8.92 GiB resident, three smoke prompts answered at 24.3 to 25.5
+  tokens a second; the research page and the text-generation reference page record it.
 
 ### Changed
 
