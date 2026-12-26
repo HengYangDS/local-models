@@ -26,3 +26,4 @@ of work. Retrospectives are history: what was done, decided and left open that d
 - [Retrospective of 2026-12-23: local-models](2026-12-23-retrospective.md)
 - [Retrospective of 2026-12-24: local-models](2026-12-24-retrospective.md)
 - [Retrospective of 2026-12-25: local-models](2026-12-25-retrospective.md)
+- [Retrospective of 2026-12-26: local-models](2026-12-26-retrospective.md)
