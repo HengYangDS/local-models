@@ -14,3 +14,4 @@ on Chinese speech and noise, both repeated on mlx-audio 0.6.13.
 - [Chinese speech recognition with Qwen3-ASR (2026-12-09)](2026-12-09-chinese-asr.md)
 - [Chinese speech recognition on mlx-audio 0.6.13 (2026-12-23)](2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)
 - [Chinese speech recognition under noise on mlx-audio 0.6.13 (2026-12-23)](2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
+- [Quant-finance candidates for speech recognition (2026-12-26)](2026-12-26-quant-finance-candidates.md)
