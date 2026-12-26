@@ -22,7 +22,7 @@ capability; and the one-page HTML reference for the quant-finance department was
 re-rendered with answer-me-with-html, and on the owner's word (14:44, 16:44) rendered with archify
 explainer and adopted as the canonical page.
 
-Six Changes reached `dev` in the period: `record-nemotron-results` (archive `d224bbe` 05:14),
+Six Changes from this work reached `dev` in the period: `record-nemotron-results` (archive `d224bbe` 05:14),
 `quant-finance-model-survey` (archive `b7eb64a` 05:47), `daily-retrospective-1225` (archive
 `3417ba1` 06:12), `quant-finance-capabilities` (archive `12dbbac` 07:02),
 `quant-capability-research-split` (archive `375478f` 07:59) and `quant-chosen-capability-research`
@@ -34,8 +34,9 @@ Six Changes reached `dev` in the period: `record-nemotron-results` (archive `d22
 - **The Nemotron tier package's two evaluations ran in the night.** The record
   `docs/research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md` was written
   in `eedb80c` 04:57 and amended in `6a3a5bb` 05:13; `record-nemotron-results` was archived in
-  `d224bbe` 05:14. The page says the reasoning ticket was queued and admitted 2026-12-26
-  03:39:29; the math question passed at all three levels of the thinking switch, and one of six
+  `d224bbe` 05:14. Its proof ticket `build/runtime/work/nemotron-wait/proof-nemotron-results.log`
+  was queued 05:15:47, admitted 05:18:31 and released 05:19:54 exit 0. The record page says the
+  reasoning ticket was queued and admitted 2026-12-26 03:39:29; the math question passed at all three levels of the thinking switch, and one of six
   long-context needle cases was answered before the server was stopped on memory pressure.
 - **The quant-finance survey became a map of capabilities.** `e539db6` 05:34 added
   `docs/research/quant-finance/2026-12-26-quant-finance-model-survey.md` (442 lines); `2c16a65`
@@ -55,7 +56,7 @@ Six Changes reached `dev` in the period: `record-nemotron-results` (archive `d22
   exit 0.
 - **The chosen capability tables moved as well.** `ad35cc6` 12:06 wrote twelve candidate pages
   (eleven chosen capabilities and `code-completion`, 70 rows), three new README indexes and nine
-  README lines, and replaced the survey's tables with links; `6d52e37` 12:18 answered the
+  README lines, and replaced the survey's capability tables with links; `6d52e37` 12:18 answered the
   reader; `16b05f4` 12:19 ticked the tasks; archive `ac87ed9` 12:20. Proof ticket
   `proof-20261226-quant-chosen-split.log`: queued 12:20:58, admitted 12:47:08, released 12:48:32
   exit 0. The split rules: C1 to `text-embedding`, `multimodal-embedding` and `code-retrieval`;
@@ -74,8 +75,8 @@ Six Changes reached `dev` in the period: `record-nemotron-results` (archive `d22
   chosen models.
 - **The page was moved to archify explainer.** `git check-ignore -v` showed `/build` at
   `.gitignore` line 3 and the page is not tracked. After a tool survey (quarto 1.11.10, pandoc
-  3.15 and typst 0.15.1 are installed), archify explainer and quarto were both tried on 14:49:
-  archify output 1.5 MB, 20 panels, 3-column tables, a capability tree and a workflow; quarto
+  3.15 and typst 0.15.1 are installed), archify explainer and quarto were both tried from 14:49 (archify finalize ran at 14:54):
+  archify output 1.5 MB, 21 panels, 3-column tables, a capability tree and a workflow; quarto
   output 4.5 MB with the 21 original sections and a table of contents. On 16:44 the owner chose
   archify; the canonical `build/artifacts/quant-rtx-6000-pro.html` is now the archify render,
   the answer-me-with-html copy is kept as `quant-rtx-6000-pro-answer-me-with-html.html`, the
@@ -90,19 +91,22 @@ Six Changes reached `dev` in the period: `record-nemotron-results` (archive `d22
    and notes missing for the new structure. Correction: the recheck pass and the re-render; the
    archify draft is now the source, and future edits go through `finalize explainer` on that
    draft.
-2. **The first quant Change wrote files before its prewrite and used non-template headings.**
-   `openspec_template_heading_missing` for the design headings ("Goals and non-goals" and "Risks
-   and trade-offs") and `openspec_material_path_uncovered:CHANGELOG.md`; the order was fixed
-   from the next Change on. Correction: exact template headings `## Goals / Non-Goals` and
+2. **The first quant Change wrote files before its prewrite and used non-template headings** (the
+   session found; no log records these refusals). `openspec_template_heading_missing` for the
+   design headings ("Goals and non-goals" and "Risks and trade-offs") and
+   `openspec_material_path_uncovered:CHANGELOG.md`; the order was fixed from the next Change on. Correction: exact template headings `## Goals / Non-Goals` and
    `## Risks / Trade-offs`, and the prewrite paths list `CHANGELOG.md`; the prewrite now comes
    before any edit.
 3. **The chosen-split ticket had two command-line slips.** `queue-ticket.py` first wrote
-   `REFUSED: ETHOS_ACTOR is not set; nothing queued` at 12:20:29; the rerun with the actor set
-   queued at 12:20:58. `ethos lane archive-change` then returned `expect_head_mismatch` for the
-   7-character head `16b05f4`; the full 40-character head archived. Correction: export
+   `REFUSED: ETHOS_ACTOR is not set; nothing queued` at 12:20:29 (logged in
+   `build/runtime/work/proof-20261226-quant-chosen-split.log`); the rerun with the actor set
+   queued at 12:20:58. The session found that `ethos lane archive-change` then returned
+   `expect_head_mismatch` for the 7-character head `16b05f4`; the full 40-character head
+   archived. Correction: export
    `ETHOS_ACTOR` in the same shell before queueing, and pass the full head hash.
-4. **A pre-commit hook blocked a CHANGELOG commit.** `pre_commit_markdown_spacing:CHANGELOG.md:11`
-   refused the new Added bullet because it had a blank line before it; list items without a
+4. **A pre-commit hook blocked a CHANGELOG commit** (the session found; the hook's refusal is not
+   kept in the repository). `pre_commit_markdown_spacing:CHANGELOG.md:11` refused the new Added
+   bullet because it had a blank line before it; list items without a
    nested block take no blank line between them. Correction: removed the blank line and
    committed `ad35cc6`.
 5. **The chosen-split reader found a self-contradiction about the streaming capability.** The
@@ -110,12 +114,14 @@ Six Changes reached `dev` in the period: `record-nemotron-results` (archive `d22
    but `streaming-speech-recognition` has none; its row stays on the speech-recognition page.
    Correction: reworded to "the scenario map names" and named the streaming capability on that
    page (`6d52e37`).
-6. **The archify draft failed its first finalize.** A panel and the workflow shared the id
-   `system-flow` (`explainer/parse-diagram`), and two paragraphs had five sentences and over 80
-   reading units. Correction: renamed the workflow id to `system-flow-diagram` and split the two
-   paragraphs; `finalize explainer` then passed with no diagnostics.
-7. **The waiting script's window opened on 12-26 at 03:39:29** after the 12-25 change to waiter
-   v2; this is the carried correction of 12-25 and worked as intended (one needle answered
+6. **The archify draft failed its first finalize** (the session found; the failed receipt is not
+   kept). A panel and the workflow shared the id `system-flow` (`explainer/parse-diagram`), and
+   two paragraphs had five sentences and over 80 reading units. Correction: renamed the workflow
+   id to `system-flow-diagram` and split the two paragraphs; `finalize explainer` then passed
+   with no diagnostics.
+7. **The waiting script's window opened on 12-26 at 03:39:28** after the 12-25 change to waiter
+   v2 (`waiter.log` records the window taken and `nm-reasoning-2` queued; the ticket was admitted
+   03:39:29); this is the carried correction of 12-25 and worked as intended (one needle answered
    before memory pressure stopped the server).
 
 ## What worked
@@ -125,8 +131,9 @@ Six Changes reached `dev` in the period: `record-nemotron-results` (archive `d22
   non-capability kinds (libraries, solvers, benchmarks, fine-tuning bases) named as such.
 - Every Change went through the same path: lane prewrite, `mise run check`, an independent
   reader, archive, a full proof under a host ticket, land, closeout, publish to `dev`, and lane
-  retirement. All five proof tickets in the period were released exit 0.
-- The independent readers found real errors before landing on each Change: eight on
+  retirement. All six proof tickets in the period were released exit 0.
+- The independent readers found real errors before landing on each Change (the session's
+  counts; the reader-answer commits are `cc087a6`, `4facb00`, `6d52e37`): eight on
   `quant-finance-capabilities`, three stale references on the split, one wording contradiction
   on the chosen split, and corrections on the 12-25 retrospective and the Nemotron record.
 - The recheck of the HTML page against the repository found six discrepancies before the owner
