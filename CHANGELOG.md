@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 ### Added
 
 - `catalog/capabilities.toml` lists six omitted capabilities named by the 2026-12-26 quant-finance survey: `entity-relation-extraction`, `anomaly-detection`, `symbolic-regression`, `causal-inference`, `policy-learning` and `pii-redaction`, each with its reason; six capability research directories under `docs/research/` carry their candidates, and the quant-finance survey now maps each model kind to its capability. The omitted translation, time-series forecasting, tabular prediction and safety filtering candidates also moved to their capability research directories.
+- The candidate tables of the eleven chosen capabilities the 2026-12-26 quant-finance survey
+  names, and of `code-completion`, moved from the survey to
+  `docs/research/<capability>/2026-12-26-quant-finance-candidates.md`; the survey links them,
+  and the research index lists every page.
 
 ### Changed
 

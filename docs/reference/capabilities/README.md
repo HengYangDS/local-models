@@ -45,9 +45,7 @@ instruction extraction, entity and relation extraction, anomaly detection, symbo
 causal inference, policy learning, PII redaction), each with its reason. They have no
 reference page: the reason in the catalog is the whole record. Instruction extraction is the
 exception: it was measured and, until 2026-12-19, used; its
-[research pages](../../research/instruction-extraction/README.md) keep the numbers. The six
-added from the 2026-12-26 quant-finance survey, and the omitted translation, time-series
-forecasting, tabular prediction and safety filtering, have a candidate survey under
+[research pages](../../research/instruction-extraction/README.md) keep the numbers. Every capability the 2026-12-26 quant-finance survey names has a candidate survey under
 `docs/research/<capability>/`. For `computer-use`, the 2026-10-12
 [Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first
 action of `fara-1-5-4b` and does not qualify it. The 2026-12-12 [coverage

@@ -21,13 +21,13 @@ was made for this page: host figures are quoted from the capability reference pa
 dated research, and everything else is published metadata or an estimate from the parameter
 count.
 
-Every model kind is mapped to the capability that names its effect. Six kinds had no capability
-until this page; they are now `omitted` entries in `catalog/capabilities.toml`, and their
-candidate tables live under `docs/research/<capability>/` rather than here: entity and relation
-extraction, anomaly and drift detection, symbolic regression, causal inference, policy learning
-and PII redaction. Fine-tuning bases, training libraries, optimisation solvers and benchmarks
-are not capabilities; the map says so, and they stay in the sections or capability pages that name
-them.
+Every model kind is mapped to the capability that names its effect. Every capability the survey
+names keeps its candidate table under `docs/research/<capability>/`, and the sections below link
+to it. Six kinds had no capability until this page; they are now `omitted` entries in
+`catalog/capabilities.toml`: entity and relation extraction, anomaly and drift detection,
+symbolic regression, causal inference, policy learning and PII redaction. Fine-tuning bases,
+training libraries, optimisation solvers and benchmarks are not capabilities; the map says so,
+and they stay in the sections or capability pages that name them.
 
 ## Scope and method
 
@@ -70,42 +70,19 @@ the time-series-forecasting candidates page; solvers and benchmarks stay in this
 
 ### A1. Document OCR, layout and table parsing
 
-| Model                             | Params | Licence                                                     | Tier | Note                                                                                                |
-| --------------------------------- | ------ | ----------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------- |
-| zai-org/GLM-OCR                   | 1.3B   | MIT                                                         | ≤32  | chosen; measured (document-ocr reference)                                                           |
-| deepseek-ai/DeepSeek-OCR-2        | 3.4B   | Apache-2.0                                                  | ≤32  | structured document OCR                                                                             |
-| PaddlePaddle/PaddleOCR-VL-1.8     | 0.96B  | Apache-2.0                                                  | ≤32  | OCR and layout; the 1.0B PaddleOCR-VL is the earlier model                                          |
-| ibm-granite/granite-docling-v2-2b | 2.7B   | Apache-2.0                                                  | ≤32  | document to structured output                                                                       |
-| rednote-hilab/dots.ocr            | 3.0B   | MIT                                                         | ≤32  | document OCR                                                                                        |
-| PaddlePaddle/PP-DocLayoutV3       | n/r    | Apache-2.0                                                  | ≤32  | layout analysis                                                                                     |
-| opendatalab/MinerU2.5-Pro         | n/r    | code Apache-2.0 plus additional terms; weights not verified | n/r  | PDF to Markdown and tables; a commercial licence is needed above 100M MAU or US$20M monthly revenue |
-
-Research reports are the weak spot of OCR: tables and dense layouts need a spot check on the
-department's own samples. A1 owns extraction of a document to structured text; the
-vision-language models of D1 read charts, tables and layouts when reasoning over the document is
-needed.
+Capability `document-ocr` (chosen): its seven candidates are on
+[the capability's candidates page](../document-ocr/2026-12-26-quant-finance-candidates.md).
 
 ### A2. Speech recognition
 
-| Model                                  | Params | Licence             | Tier | Note                                                           |
-| -------------------------------------- | ------ | ------------------- | ---- | -------------------------------------------------------------- |
-| Qwen/Qwen3-ASR-1.7B                    | 2.35B  | Apache-2.0          | ≤32  | chosen; measured (speech-recognition reference)                |
-| Qwen/Qwen3-ASR-0.6B                    | 0.94B  | Apache-2.0          | ≤32  | smaller sibling                                                |
-| microsoft/VibeVoice-ASR                | 8.67B  | MIT                 | ≤32  | long audio with speakers; BF16 about 19 GB                     |
-| CohereLabs/cohere-transcribe-2.0       | 2.15B  | Apache-2.0          | ≤32  | multilingual transcription                                     |
-| openai/whisper-large-v3-turbo          | 0.81B  | MIT                 | ≤32  | transcription and English translation                          |
-| FunAudioLLM/Fun-ASR-Nano-2512          | ~0.8B  | Apache-2.0          | ≤32  | lightweight                                                    |
-| nvidia/nemotron-3.5-asr-streaming-0.6b | 0.64B  | other (OpenMDW-1.1) | ≤32  | streaming; the card names OpenMDW-1.1, the API reports `other` |
-| nvidia/parakeet-tdt-0.6b-v3            | 0.63B  | CC-BY-4.0           | ≤32  | English                                                        |
-| nvidia/canary-qwen-2.5b                | 2.56B  | CC-BY-4.0           | ≤32  | English                                                        |
-
-These serve earnings-call, roadshow and phone recordings.
+Capability `speech-recognition` (chosen): its nine candidates are on
+[the capability's candidates page](../speech-recognition/2026-12-26-quant-finance-candidates.md).
+The streaming row is the separate capability `streaming-speech-recognition` (untested).
 
 ### A3. Speech understanding
 
-| Model                   | Params | Licence    | Tier | Note                                                                                                  |
-| ----------------------- | ------ | ---------- | ---- | ----------------------------------------------------------------------------------------------------- |
-| Qwen2-Audio-7B-Instruct | 8.4B   | Apache-2.0 | ≤32  | chosen as audio-understanding; measured (audio-understanding reference); tone and paralinguistic cues |
+Capability `audio-understanding` (chosen): its candidate is on
+[the capability's candidates page](../audio-understanding/2026-12-26-quant-finance-candidates.md).
 
 ### A4. Translation
 
@@ -114,104 +91,50 @@ Capability `translation` (omitted): its five candidates are on
 
 ### A5. Speech synthesis
 
-| Model                                                        | Params                                      | Licence    | Tier | Note                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------- | ---------- | ---- | ------------------------------------------------------------------------- |
-| Qwen3-TTS-1.7B (mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16) | 1.93B (MLX repo; the model is the 1.7B one) | Apache-2.0 | ≤32  | chosen; measured (speech-synthesis reference); synthesised test data only |
-
-Synthetic audio must be labelled as generated.
+Capability `speech-synthesis` (chosen): its candidate is on
+[the capability's candidates page](../speech-synthesis/2026-12-26-quant-finance-candidates.md).
 
 ## B. Text signals (System 1)
 
 ### B1. Finance sentiment and classification
 
-| Model                             | Params | Licence         | Tier | Note                                             |
-| --------------------------------- | ------ | --------------- | ---- | ------------------------------------------------ |
-| ProsusAI/finbert                  | 0.11B  | CC-BY-NC-SA-4.0 | ≤32  | English financial-news sentiment; non-commercial |
-| yiyanghkust/finbert-tone          | n/r    | undeclared      | ≤32  | English tone; the card gives no size             |
-| yiyanghkust/finbert-tone-chinese  | 0.10B  | Apache-2.0      | ≤32  | Chinese tone                                     |
-| bardsai/finance-sentiment-zh-base | 0.10B  | Apache-2.0      | ≤32  | Chinese sentiment                                |
-| ahmedrachid/FinancialBERT         | n/r    | undeclared      | ≤32  | English sentiment; the card gives no size        |
-| nlpaueb/sec-bert-base             | ~0.11B | CC-BY-SA-4.0    | ≤32  | US SEC filing classification                     |
-| nbroad/ESG-BERT                   | 0.11B  | undeclared      | ≤32  | ESG topic classification                         |
+Capability `text-classification` (chosen): its seven finance-classifier candidates are on
+[the capability's candidates page](../text-classification/2026-12-26-quant-finance-candidates.md).
 
 ### B2. Entity and relation extraction
 
 Capability `entity-relation-extraction` (omitted): its two candidates are on
 [the capability's candidates page](../entity-relation-extraction/2026-12-26-quant-finance-candidates.md).
 
-Finance classifiers are English-heavy; validate any Chinese use on a labelled sample first.
-
 ## C. Retrieval and RAG
 
 ### C1. Embeddings
 
-| Model                                           | Params | Licence      | Tier | Note                                              |
-| ----------------------------------------------- | ------ | ------------ | ---- | ------------------------------------------------- |
-| Qwen/Qwen3-Embedding-0.6B                       | 0.60B  | Apache-2.0   | ≤32  | about 1.3 GB BF16                                 |
-| Qwen/Qwen3-Embedding-4B                         | 4.02B  | Apache-2.0   | ≤32  | about 8.8 GB                                      |
-| Qwen/Qwen3-Embedding-8B                         | 7.57B  | Apache-2.0   | ≤32  | about 16.7 GB; chosen (text-embedding reference)  |
-| Qwen/Qwen3-VL-Embedding-2B                      | 2.13B  | Apache-2.0   | ≤32  | text and image                                    |
-| Qwen/Qwen3-VL-Embedding-8B                      | 8.14B  | Apache-2.0   | ≤32  | text and image                                    |
-| BAAI/bge-m3                                     | ~0.6B  | MIT          | ≤32  | dense, sparse and multi-vector retrieval          |
-| intfloat/multilingual-e5-large                  | 0.56B  | MIT          | ≤32  | multilingual                                      |
-| google/embeddinggemma-2                         | 0.74B  | Apache-2.0   | ≤32  | lightweight                                       |
-| Snowflake/snowflake-arctic-embed-l-v2.0         | 0.57B  | Apache-2.0   | ≤32  | multilingual                                      |
-| Alibaba-NLP/gte-multilingual-base               | 0.31B  | Apache-2.0   | ≤32  | multilingual                                      |
-| ibm-granite/granite-embedding-278m-multilingual | 0.28B  | Apache-2.0   | ≤32  | lightweight                                       |
-| FinLang/finance-embeddings-investopedia         | 0.11B  | CC-BY-NC-4.0 | ≤32  | finance-domain embedding; non-commercial          |
-| minishlab/blink-code-16M                        | 16M    | MIT          | CPU  | code retrieval; chosen (code-retrieval reference) |
+Capability `text-embedding` (chosen): its ten text candidates are on
+[the capability's candidates page](../text-embedding/2026-12-26-quant-finance-candidates.md).
+Capability `multimodal-embedding` (chosen): its two candidates are on
+[the capability's candidates page](../multimodal-embedding/2026-12-26-quant-finance-candidates.md).
+Capability `code-retrieval` (chosen): its candidate is on
+[the capability's candidates page](../code-retrieval/2026-12-26-quant-finance-candidates.md).
 
 ### C2. Rerankers
 
-| Model                                      | Params | Licence      | Tier | Note                                          |
-| ------------------------------------------ | ------ | ------------ | ---- | --------------------------------------------- |
-| Qwen/Qwen3-Reranker-0.6B                   | 0.60B  | Apache-2.0   | ≤32  |                                               |
-| Qwen/Qwen3-Reranker-4B                     | 4.02B  | Apache-2.0   | ≤32  |                                               |
-| Qwen/Qwen3-Reranker-8B                     | 8.19B  | Apache-2.0   | ≤32  |                                               |
-| Qwen/Qwen3-VL-Reranker-2B                  | 2.13B  | Apache-2.0   | ≤32  | text and image                                |
-| Qwen/Qwen3-VL-Reranker-8B                  | 8.77B  | Apache-2.0   | ≤32  | text and image                                |
-| BAAI/bge-reranker-v2-m3                    | 0.57B  | Apache-2.0   | ≤32  |                                               |
-| Alibaba-NLP/gte-multilingual-reranker-base | 0.31B  | Apache-2.0   | ≤32  |                                               |
-| mixedbread-ai/mxbai-rerank-large-v2        | 1.54B  | Apache-2.0   | ≤32  |                                               |
-| jinaai/jina-reranker-v3.5                  | 0.60B  | CC-BY-NC-4.0 | ≤32  | non-commercial; the catalog's chosen reranker |
-
-For external deliverables prefer the Apache-2.0 rerankers over jina's non-commercial licence.
+Capability `reranking` (chosen): its nine candidates are on
+[the capability's candidates page](../reranking/2026-12-26-quant-finance-candidates.md).
 
 ## D. Research and generation (System 2)
 
 ### D1. General LLMs and vision-language models
 
-| Model                           | Params              | Licence      | Tier position and weight estimate                                    | Quant use                                     |
-| ------------------------------- | ------------------- | ------------ | -------------------------------------------------------------------- | --------------------------------------------- |
-| Qwen4-35B-A3B                   | 56.8B, 3B active    | Apache-2.0   | ≤32 at Q4 30.6 GiB; 32 to 64 at Q8 45.6 GiB                          | Q&A, extraction, document images              |
-| Qwen3.8-27B                     | 27.8B dense         | Apache-2.0   | ≤32 at Q4 18.1 GiB; 32 to 64 at BF16 50.1 GiB                        | research Q&A, long text                       |
-| GLM-4.7-Flash                   | 31.2B               | MIT          | ≤32 at Q4 17.1 GiB; 32 to 64 at BF16 55.8 GiB                        | text and tool calls                           |
-| gemma-4-31B-it                  | 31.3B               | Apache-2.0   | ≤32 at QAT Q4 16.4 GiB                                               | text and multimodal                           |
-| Qwen3.5-122B-A10B               | 125.1B, 10B active  | Apache-2.0   | 64 to 96 at Q4 71.7 GiB; Q5 85.6 GiB                                 | complex reasoning                             |
-| Nemotron-3.5-Super-VL-120B-A12B | 124.5B, 12B active  | OpenMDW-1.1  | 64 to 96 at Q4 67.1 GiB plus 1.6 GiB mmproj                          | long context, vision, documents               |
-| Ling-3.2-air                    | 127.9B              | MIT          | 64 to 96 at Q4 about 73.8 GiB                                        | complex reasoning                             |
-| Step-3.7-Flash                  | 201.4B              | Apache-2.0   | 64 to 96 at IQ3_XXS 70.6 GiB                                         | complex reasoning, low bits                   |
-| gpt-oss-120b                    | 116.8B, 5.1B active | Apache-2.0   | 32 to 64 at MXFP4 59.0 GiB                                           | complex reasoning                             |
-| Qwen3-VL-32B-Instruct           | 33.4B dense         | Apache-2.0   | ≤32 at Q4 18.4 GiB; 32 to 64 at Q8 32.4 GiB                          | report charts, candlestick charts, PDF layout |
-| Qwen3-VL-30B-A3B-Instruct       | 31.1B, 3B active    | Apache-2.0   | ≤32 at Q4 about 18 GB                                                | charts and documents                          |
-| Qwen2.5-VL-72B-Instruct         | 72B dense           | Qwen licence | 32 to 64 at Q4 about 44 to 50 GB                                     | high-accuracy charts and documents            |
-| GLM-5.3-Flash                   | 321.3B              | MIT          | 64 to 96 only at 1 to 2 bit (86.7 to 101.3 GiB), high precision risk | low-bit only                                  |
+Capability `text-generation` (chosen): its ten general LLM candidates are on
+[the capability's candidates page](../text-generation/2026-12-26-quant-finance-candidates.md).
+Capability `visual-understanding` (chosen): its three vision-language candidates are on
+[the capability's candidates page](../visual-understanding/2026-12-26-quant-finance-candidates.md).
 
 ### D2. Finance-tuned LLMs
 
-| Model                          | Params     | Licence                                           | Tier position              | Note                                   |
-| ------------------------------ | ---------- | ------------------------------------------------- | -------------------------- | -------------------------------------- |
-| SUFE-AIFLM-Lab/Fin-R1          | 7.62B      | Apache-2.0 (card badge; API licence field empty)  | ≤32                        | finance reasoning on a Qwen2.5-7B base |
-| TheFinAI/finma-7b-full         | 6.74B      | MIT (gated, terms)                                | ≤32                        | finance analysis                       |
-| Duxiaoman-DI/XuanYuan-70B-Chat | 69.1B      | Llama 2 licence                                   | 32 to 64 at Q4 about 42 GB | Chinese finance chat                   |
-| Duxiaoman-DI/XuanYuan-13B-Chat | 13.1B      | Llama 2 licence                                   | ≤32                        | Chinese finance chat                   |
-| Duxiaoman-DI/XuanYuan-6B-Chat  | n/r        | Llama 2 licence                                   | ≤32                        | Chinese finance chat                   |
-| FudanDISC/DISC-FinLLM          | 7B and 13B | code Apache-2.0; weights repository not reachable | ≤32                        | finance LLM suite                      |
-| AI4Finance-Foundation/FinGPT   | varies     | framework MIT; weights vary by base               | varies                     | fine-tuning framework and weights      |
-
-Finance-tuned LLMs usually trail a same-size general model on general tasks, and many sit on
-older bases with weak long-context and tool-calling behaviour. Try a general model with RAG
-first and validate any finance model on the department's own labelled set.
+Capability `text-generation` (chosen): its seven finance-tuned LLM candidates are on
+[the capability's candidates page](../text-generation/2026-12-26-quant-finance-candidates.md).
 
 ## E. Prediction: time series
 
@@ -269,15 +192,12 @@ Capability `causal-inference` (omitted): its three candidate libraries are on
 
 ## I. Development support: code models and fine-tuning bases
 
-| Model                                       | Params           | Licence                  | Tier position                                     | Note                          |
-| ------------------------------------------- | ---------------- | ------------------------ | ------------------------------------------------- | ----------------------------- |
-| Qwen/Qwen3-Coder-Next                       | 79.7B            | Apache-2.0               | 32 to 64 at Q4 about 48 GB                        | code generation and review    |
-| Qwen/Qwen3-Coder-30B-A3B-Instruct           | 30.5B, 3B active | Apache-2.0               | ≤32 at Q4 about 18 GB; Q8 about 33 GB in 32 to 64 | code, SQL, factor expressions |
-| deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct | 15.7B MoE        | other (DeepSeek licence) | ≤32 at Q4 about 10 GB                             | lightweight code generation   |
-
-Code retrieval (`code-retrieval`, chosen) uses `minishlab/blink-code-16M`, listed once with the
-embeddings in C1. Fine-tuning bases are training input, not a model capability, and are listed
-here rather than under text signals.
+Capability `code-completion` (omitted): its three code-model candidates are on
+[the capability's candidates page](../code-completion/2026-12-26-quant-finance-candidates.md).
+Capability `code-retrieval` (chosen): its candidate is on
+[the capability's candidates page](../code-retrieval/2026-12-26-quant-finance-candidates.md).
+Fine-tuning bases are training input, not a model capability, and are listed here rather
+than under text signals.
 
 ### Fine-tuning bases (training input, not a capability)
 
@@ -289,8 +209,7 @@ here rather than under text signals.
 | google/gemma-3-4b-it             | 4.30B  | Gemma Terms (gated)       | ≤32  |      |
 
 The 2026-12-18 survey retires a 2025 model when a newer release supersedes it; the four bases
-above are the ones the quant-finance survey names, and none is from the 2026 generation. The general LLMs of D1 also write code. A code model can produce
-plausible but wrong logic: trading logic needs human review and a backtest before use.
+above are the ones the quant-finance survey names, and none is from the 2026 generation.
 
 ## J. Compliance and safety
 
