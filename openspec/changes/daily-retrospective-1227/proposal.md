@@ -4,7 +4,7 @@ The shared execution rules ask for one deep retrospective for each local day wit
 the first safe boundary after the date changes. The last page is of 2026-12-26 and stops at about
 17:52 that day. Later on 2026-12-26 the owner asked for a llama.cpp build with Dory 2.0 support and
 a smoke run of the 4B model; the build, the three-prompt run, the record page and its Change
-reached `dev` before the date changed.
+were committed before the date changed, and the Change reached `dev` at 00:48:52 on 12-27.
 
 ## What Changes
 
