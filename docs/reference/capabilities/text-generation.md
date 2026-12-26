@@ -11,6 +11,7 @@ relations:
     - ../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md
     - ../../research/text-generation/2026-12-24-nemotron-scored-answers.md
     - ../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md
+    - ../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md
     - ../../research/workstation/2026-12-09-local-model-survey.md
 ---
 
@@ -70,6 +71,12 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
   found at five positions and ten of ten needles, 1,649 to 1,708 tokens a second prefilled, 42.6
   GiB peak resident. Evidence:
   `build/evidence/text-generation/llama-longctx-qwen4-35b-a3b-q8-20261219-000416.json`.
+- `NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16` (7.68 GiB) on a local build of the draft dory2 pull
+  request (`shan18/llama.cpp` branch `nemotron-academia`, `llama-server` 1.2.0-dev build 299),
+  2026-12-26: ready in 9.1 s at an 8,192-token context, 8.58 to 8.92 GiB resident, 24.3 to 25.5
+  tokens a second generated; the short Chinese answer stopped normally and the math and code
+  answers hit the 700-token cap. The installed `llama-server` 1.2.0 cannot load it. Evidence:
+  `build/evidence/text-generation/dory2-llama-smoke-20261226/report.json`.
 - `qwen4-35b-a3b-q8` on the math question at each `reasoning_effort` level: `high`, `low` and
   `off` answered correctly, `off` in 5.7 s with no reasoning; `xhigh` used the whole 6,144-token
   budget once without answering and answered correctly in an earlier run. Evidence:
@@ -108,4 +115,5 @@ made back to back in one ticket.
 - [2026-12-19-tier-packages-deeper-measurements](../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md)
 - [2026-12-24-nemotron-scored-answers](../../research/text-generation/2026-12-24-nemotron-scored-answers.md)
 - [2026-12-26-nemotron-reasoning-and-long-context](../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
+- [2026-12-26-dory2-4b-llama-smoke](../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md)
 - [2026-12-09-local-model-survey](../../research/workstation/2026-12-09-local-model-survey.md)
