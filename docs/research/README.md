@@ -74,6 +74,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `text-generation`: [Dory 2.0-4B on a llama.cpp build with dory2 support (2026-12-26)](text-generation/2026-12-26-dory2-4b-llama-smoke.md)
 - `text-generation`: [Nemotron tier package: reasoning levels and one long-context needle (2026-12-26)](text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
 - `text-generation`: [Quant-finance candidates for text generation (2026-12-26)](text-generation/2026-12-26-quant-finance-candidates.md)
+- `text-generation`: [Dory 2.0-4B at a 2,048-token cap on the llama.cpp dory2 build (2026-12-27)](text-generation/2026-12-27-dory2-4b-cap-2048.md)
 - `time-series-forecasting`: [Quant-finance candidates for time-series forecasting (2026-12-26)](time-series-forecasting/2026-12-26-quant-finance-candidates.md)
 - `translation`: [Quant-finance candidates for translation (2026-12-26)](translation/2026-12-26-quant-finance-candidates.md)
 - `video-generation`: [Lightricks LTX-2.5 original: a held candidate (2026-10-12)](video-generation/2026-10-12-ltx-original-candidate.md)

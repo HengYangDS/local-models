@@ -11,6 +11,7 @@ relations:
     - ../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md
     - ../../research/text-generation/2026-12-24-nemotron-scored-answers.md
     - ../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md
+    - ../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md
     - ../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md
     - ../../research/workstation/2026-12-09-local-model-survey.md
 ---
@@ -82,6 +83,11 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
   the short Chinese answer stopped normally, the math reasoning and the code answer hit the
   700-token cap. The installed `llama-server` 1.2.0 cannot load it. Evidence:
   `build/evidence/text-generation/dory2-llama-smoke-20261226/report.json`.
+- The same `NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16` on the same build at a 2,048-token cap,
+  2026-12-27: ready in 9.1 s, 8.58 to 9.00 GiB resident, 21.3 to 23.2 tokens a second by wall
+  time; the code answer stopped normally after 495 tokens, the math reasoning still ended at the
+  cap with an empty `content` after concluding that the units digit of 3^100 is 1. Evidence:
+  `build/evidence/text-generation/dory2-llama-smoke-20261227-cap2048/report.json`.
 
 ## Run it
 
@@ -116,5 +122,6 @@ made back to back in one ticket.
 - [2026-12-19-tier-packages-deeper-measurements](../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md)
 - [2026-12-24-nemotron-scored-answers](../../research/text-generation/2026-12-24-nemotron-scored-answers.md)
 - [2026-12-26-dory2-4b-llama-smoke](../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md)
+- [2026-12-27-dory2-4b-cap-2048](../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md)
 - [2026-12-26-nemotron-reasoning-and-long-context](../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
 - [2026-12-09-local-model-survey](../../research/workstation/2026-12-09-local-model-survey.md)

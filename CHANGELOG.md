@@ -16,6 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
   ready in 9.1 s, 8.58 to 8.92 GiB resident; the short Chinese prompt answered and the math
   and code prompts stopped at the 700-token cap, 24.3 to 25.5 tokens a second; the research page
   and the text-generation reference page record it.
+- Dory 2.0-4B on the same build at a 2,048-token cap, 2026-12-27: the code prompt stopped
+  normally after 495 tokens and the math prompt still ended at the cap with an empty `content`
+  (the reasoning reached the units digit of 3^100, 1); 21.3 to 23.2 tokens a second by wall
+  time, 8.58 to 9.00 GiB resident; the research page and the reference page record it.
 
 ### Changed
 
