@@ -50,6 +50,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `safety-filtering`: [Quant-finance candidates for safety filtering (2026-12-26)](safety-filtering/2026-12-26-quant-finance-candidates.md)
 - `speech-alignment`: [Forced alignment with Qwen3-ForcedAligner-0.6B (2026-12-09)](speech-alignment/2026-12-09-forced-alignment.md)
 - `speech-alignment`: [Forced alignment on mlx-audio 0.6.13 (2026-12-23)](speech-alignment/2026-12-23-alignment-on-mlx-audio-0-6-13.md)
+- `speech-alignment`: [Aligner sentence starts and ends against the acoustic waveform on mlx-audio 0.6.13 (2026-12-27)](speech-alignment/2026-12-27-onset-errors-on-mlx-audio-0-6-13.md)
 - `speech-recognition`: [Original ASR checkpoints: Qwen3-ASR-1.7B and Nemotron-3.5-ASR pilots (2026-10-12)](speech-recognition/2026-10-12-original-asr-pilots.md)
 - `speech-recognition`: [Chinese speech recognition with Qwen3-ASR (2026-12-09)](speech-recognition/2026-12-09-chinese-asr.md)
 - `speech-recognition`: [Chinese speech recognition on mlx-audio 0.6.13 (2026-12-23)](speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)

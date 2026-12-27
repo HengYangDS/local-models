@@ -59,7 +59,8 @@ The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broa
 reverberation. Live transcription is a separate capability, `streaming-speech-recognition`,
 untested because no consumer needs it. The 2026-12-09 measurements used releases before
 0.6.12; on mlx-audio 0.6.13 the clean, noise, automatic-language and five-sentence white-noise
-checks were repeated, while the model-free `onsets` check was not run again.
+checks were repeated, and the model-free `onsets` check was run again on 2026-12-27 with a new
+synthetic alignment run.
 
 ## Research
 

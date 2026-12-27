@@ -21,9 +21,9 @@ kind = "interpreter"
 location = "~/Library/Application Support/uv/tools/mlx-audio/bin/python"
 # Upgraded from 0.6.12 on 2026-12-23. Every declared speech and audio evaluation that loads a model
 # was measured again on it by 2026-12-24. Automatic language detection (a 2026-12-09 check that is
-# not a declared evaluation) was repeated on 2026-12-27 with the same text, and the five
-# synthesized sentences under white noise on 2026-12-27 as the declared `synth-noise` evaluation;
-# the model-free `onsets` was not run again.
+# not a declared evaluation) was repeated on 2026-12-27 with the same text, the five
+# synthesized sentences under white noise on 2026-12-27 as the declared `synth-noise` evaluation,
+# and the model-free `onsets` on 2026-12-27 after a new `synthetic` run.
 version = "0.6.13"
 package = "mlx-audio"
 module = "mlx_audio"

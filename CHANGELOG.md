@@ -27,6 +27,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
   2026-12-27 as the new declared evaluation `speech-recognition synth-noise`: 0.6B character
   error rate 2.63% clean and at 20 dB, 4.39% at 10 dB and 2.63% at 5 dB, against the 2026-12-09
   table's 2.63% at 10 dB and 4.39% at 5 dB.
+- The model-free `speech-alignment onsets` check was run again on mlx-audio 0.6.13 on 2026-12-27
+  after a new `synthetic` run; `onsets` now reads the newest synthetic report and compares each
+  sentence's last word end as well as its first word start with the waveform: starts within
+  90 ms of the acoustic onset, ends late by 50 to 150 ms in Chinese and 120 to 500 ms in English.
 - `potion-code-16m`, the catalog alternative for `code-retrieval`, was measured beside the
   chosen `blink-code-16m` on this repository with semble 0.9.2 on 2026-12-27 (936 chunks):
   the two tie on description hit@1 at the default hybrid (0.400) and with reranking off blink

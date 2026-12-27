@@ -7,6 +7,7 @@ relations:
   informed_by:
     - ../../research/speech-alignment/2026-12-09-forced-alignment.md
     - ../../research/speech-alignment/2026-12-23-alignment-on-mlx-audio-0-6-13.md
+    - ../../research/speech-alignment/2026-12-27-onset-errors-on-mlx-audio-0-6-13.md
 ---
 
 # Speech alignment
@@ -22,12 +23,13 @@ time. filmkit's longest recording is 166.8 seconds, below that.
 
 ## Measured on this host
 
-- Synthetic speech (2026-12-17 on mlx-audio 0.6.12 and 2026-12-23 on 0.6.13, each on its own
-  audio): start error against the acoustic onset at most 110 ms (mean 54 and 72 ms in
-  Chinese, 50 and 24 ms in English), 1.4 frames of 80 ms; against the clip start it reaches
-  520 ms, which is the synthesizer's lead-in silence. Ends overrun by up to 530 ms
-  (2026-12-09, not re-measured). About 130 to 170 times real time, though the first call of a
-  process can be much slower (22 times on 2026-12-23).
+- Synthetic speech (2026-12-17 on mlx-audio 0.6.12; 2026-12-23 and 2026-12-27 on 0.6.13,
+  each on its own audio): start error against the acoustic onset at most 110 ms (mean 54, 72
+  and 64 ms in Chinese, 50, 24 and 42 ms in English), 1.4 frames of 80 ms; against the clip
+  start it reaches 800 ms, which is the synthesizer's lead-in silence. The last word's end
+  overruns the speech by 50 to 150 ms in Chinese and 120 to 500 ms in English (2026-12-27;
+  up to 530 ms on 2026-12-09). About 130 to 190 times real time, though the first call of a
+  process can be much slower (22 times on 2026-12-23, 23 times on 2026-12-27).
 - Real speech (AISHELL-1, LibriSpeech) aligned in ten-sentence pieces: median 70 ms in
   Chinese with none over a second, median 55 ms in English with four sentences early by 1.6
   to 1.7 s at speaker changes.
@@ -40,7 +42,8 @@ time. filmkit's longest recording is 166.8 seconds, below that.
 ## Run it
 
 `local-models eval speech-alignment synthetic`, `real`, `real-positional`, `chunked`,
-`noisy` (ticket, mlx-audio); `onsets` measures acoustic starts without a model.
+`noisy` (ticket, mlx-audio); `onsets` reads the newest `synthetic` run and compares each
+sentence's first and last word with the acoustic onset and offset, without a model.
 
 ## Limits and unproved
 
@@ -56,3 +59,4 @@ then and could not be compared.
 
 - [2026-12-09-forced-alignment](../../research/speech-alignment/2026-12-09-forced-alignment.md)
 - [2026-12-23-alignment-on-mlx-audio-0-6-13](../../research/speech-alignment/2026-12-23-alignment-on-mlx-audio-0-6-13.md)
+- [2026-12-27-onset-errors-on-mlx-audio-0-6-13](../../research/speech-alignment/2026-12-27-onset-errors-on-mlx-audio-0-6-13.md)
