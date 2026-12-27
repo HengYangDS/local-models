@@ -39,6 +39,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
+- The repository moves to ETHOS 0.3.0-beta.2 (`rebind-ethos-0-3-0-beta-2`): the pin in
+  `.config/mise/config.toml` and the `.config/mise/mise.lock` entry move from 0.3.0-beta.1,
+  which brings the pre-push hook fix and the transform repair.
 - `docs/guides/running-on-this-host.md` notes that `queue-ticket.py` runs the command in the foreground under the ticket and how to start it detached and wait for its `RELEASED` line in the `--log` file when a background task may be ended before the ticket is released.
 - The repository runs ETHOS 0.3.0-beta.1: `.config/mise/config.toml` declares it in place of
   0.2.0, and native `mise lock` holds it with the same three platforms. `openspec/config.yaml`
