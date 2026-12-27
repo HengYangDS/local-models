@@ -16,9 +16,8 @@ models were measured in one round on this repository with semble 0.9.2, through
 
 ## Run
 
-- **Corpus.** This repository in the change's worktree
-  `/Users/yheng/projects/local-models-worktrees/20261227-measure-potion-code-16m`: 936 code
-  chunks; 120 description queries (the first paragraph of each docstring), 100 symbol queries
+- **Corpus.** This repository in the `20261227-measure-potion-code-16m` worktree (since
+  retired): 936 code chunks; 120 description queries (the first paragraph of each docstring), 100 symbol queries
   and 9 resolved Chinese probes. The `teamai-cli` checkout the 12-17 run also used is no longer
   on this host, so this round covers this repository only.
 - **Runtime.** semble 0.9.2 (`catalog/runtimes.toml` `[semble]`), CPU only, no host ticket.
@@ -28,7 +27,7 @@ models were measured in one round on this repository with semble 0.9.2, through
   from the worktree with `PYTHONPATH` set to its `src/`.
 - **Evidence.** `build/evidence/blink-045135.out` (04:51:35 UTC, indexing 0.5 s) and
   `build/evidence/potion-code-16m-045139.out` (04:51:39 UTC, indexing 1.1 s), both under the
-  worktree and ignored by Git; each file records the model it measured.
+  repository's `build/evidence/` (ignored by Git); each file records the model it measured.
 
 ## Result
 

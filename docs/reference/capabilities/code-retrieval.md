@@ -38,9 +38,8 @@ alternative `potion-code-16m` were measured in one round on this repository (936
 description and 100 symbol queries): at the default hybrid the two tie on description hit@1
 (0.400) and differ by 0.01 on symbols (0.670 against 0.680); with reranking off blink is ahead
 (0.742 against 0.683, MRR 0.786 against 0.755). The catalog's chosen model remains
-`blink-code-16m`. Evidence:
-`build/evidence/blink-045135.out` and `build/evidence/potion-code-16m-045139.out` in the
-`20261227-measure-potion-code-16m` worktree.
+`blink-code-16m`. Evidence: `build/evidence/blink-045135.out` and
+`build/evidence/potion-code-16m-045139.out`.
 
 ## Run it
 
