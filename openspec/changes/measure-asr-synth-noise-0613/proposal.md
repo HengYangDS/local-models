@@ -1,8 +1,8 @@
 ## Why
 
 The speech-recognition reference page and the `[mlx-audio]` comment in `catalog/runtimes.toml`
-say that of the 2026-12-09 checks only the five synthesized sentences under white noise were not
-repeated on mlx-audio 0.6.13. That check has no declared evaluation: its audio came from the TTS
+say that on mlx-audio 0.6.13 the five synthesized sentences under white noise were not repeated,
+and the model-free `onsets` check was not run again. That check has no declared evaluation: its audio came from the TTS
 round trip and its noise mixes were made by an ad hoc step.
 
 ## What Changes

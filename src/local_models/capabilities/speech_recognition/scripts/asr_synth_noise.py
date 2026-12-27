@@ -10,7 +10,7 @@ clean and noisy clips with the 0.6B recognizer.
 Model work on the GPU, so it runs through the host ticket.
 
 Surveyed before writing (2026-12-27): tool-survey "合成语音加白噪声的中文语音识别字错率复测" found
-no installed skill, library skill or CLI covering it; the mixing rule and recognizer path are
+no installed skill, library skill or CLI covering it; the mixing rule and the scoring are
 imported from asr_noise.py.
 """
 
@@ -23,17 +23,20 @@ import json
 import resource
 import time
 
-import asr_noise  # the mixing rule and the recognizer's path
+import asr_noise  # the mixing rule and the scoring
+import asr_zh  # the normaliser, for the reference count
 import numpy as np
 from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_audio, load_model
 from mlx_audio.tts.utils import load_model as load_tts
 
-from local_models.core import screen
-from local_models.core.paths import evidence
+from local_models.core import catalog, screen
+from local_models.core.paths import evidence, tool_cache
 
-TTS_MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
-ASR_MODEL = asr_noise.MODELS["0.6b"]
+TTS = catalog.load().models["qwen3-tts-1-7b"]
+TTS_MODEL = TTS.id
+TTS_SNAPSHOT = TTS.snapshot()
+ASR_MODEL = tool_cache("narration-recognizer")
 OUT = evidence("noisy")
 RESULTS = evidence("asr-zh") + "/results"
 SNRS = [20.0, 10.0, 5.0]
@@ -53,15 +56,27 @@ def white(length: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def main() -> None:
+    ref_chars = sum(len(asr_zh.normalise(text)) for text in SENTENCES)
+    if not SENTENCES or not ref_chars or not TTS_SNAPSHOT.is_dir():
+        raise RuntimeError(
+            f"bounds: sentences={len(SENTENCES)} ref_chars={ref_chars} tts={TTS_SNAPSHOT}"
+        )
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(RESULTS, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     run_dir = f"{OUT}/run-{stamp}"
     os.makedirs(run_dir)
-    screen.event("start", sentences=len(SENTENCES), snrs=SNRS, seed=SEED)
+    screen.event(
+        "start",
+        sentences=len(SENTENCES),
+        clips=len(SENTENCES) * (1 + len(SNRS)),
+        ref_chars=ref_chars,
+        snrs=SNRS,
+        seed=SEED,
+    )
 
     t0 = time.perf_counter()
-    tts = load_tts(TTS_MODEL)
+    tts = load_tts(str(TTS_SNAPSHOT))
     tts_load_s = time.perf_counter() - t0
     screen.info(f"TTS load {tts_load_s:.1f}s")
 
@@ -93,6 +108,8 @@ def main() -> None:
         )
         for snr in SNRS:
             mixed, reached = asr_noise.mix(speech, white(len(speech), rng), snr)
+            if reached is None:
+                raise RuntimeError(f"bounds: no measured ratio for sentence {index} at {snr:g} dB")
             path = f"{run_dir}/snr{snr:g}_{index}.wav"
             write_wav(path, mixed, sr)
             cases.append(
@@ -101,7 +118,7 @@ def main() -> None:
                     "i": index,
                     "condition": f"{snr:g} dB",
                     "snr": snr,
-                    "measured_snr": None if reached is None else round(reached, 2),
+                    "measured_snr": round(reached, 2),
                     "seconds": round(seconds, 2),
                     "expected": text,
                 }
@@ -135,10 +152,11 @@ def main() -> None:
     cells = {}
     for condition in ["clean"] + [f"{s:g} dB" for s in SNRS]:
         picked = [r for r in rows if r["condition"] == condition]
+        assert picked, f"bounds: no rows for {condition}"
         distance = sum(r["distance"] for r in picked)
         chars = sum(r["ref_chars"] for r in picked)
         cells[condition] = {
-            "cer": round(distance / max(chars, 1), 4),
+            "cer": round(distance / chars, 4),
             "distance": distance,
             "ref_chars": chars,
             "measured_snr": sorted(
@@ -148,6 +166,7 @@ def main() -> None:
         }
     out = {
         "tts_model": TTS_MODEL,
+        "tts_revision": TTS.revision,
         "asr_model": ASR_MODEL,
         "seed": SEED,
         "snrs": SNRS,

@@ -65,6 +65,7 @@ def synth_noise(monkeypatch, tmp_path):
 
     monkeypatch.setattr(module, "OUT", str(tmp_path / "noisy"))
     monkeypatch.setattr(module, "RESULTS", str(tmp_path / "results"))
+    monkeypatch.setattr(module, "TTS_SNAPSHOT", tmp_path)
     monkeypatch.setattr(module, "write_wav", lambda path, audio, sr: Path(path).write_bytes(b""))
     monkeypatch.setattr(module.asr_noise, "mix", lambda speech, bed, snr: (speech, snr))
     return module
@@ -101,6 +102,21 @@ def test_a_finished_row_survives_a_failure_at_the_next_clip(synth_noise, monkeyp
     assert saved[0]["condition"] == "clean" and saved[0]["i"] == 1
     assert saved[0]["heard"] == "你好"
     assert saved[0]["cer"] == 1.0
+    assert not list((tmp_path / "results").glob("asr_synth_noise-*.out"))
+
+
+def test_a_mix_without_a_measured_ratio_stops_the_run(synth_noise, monkeypatch, tmp_path):
+    install(synth_noise, monkeypatch, None)
+    monkeypatch.setattr(synth_noise.asr_noise, "mix", lambda speech, bed, snr: (speech, None))
+    events = []
+    monkeypatch.setattr(
+        synth_noise.screen, "event", lambda name, **fields: events.append((name, fields))
+    )
+    with pytest.raises(RuntimeError, match="no measured ratio"):
+        synth_noise.main()
+    start = dict(events)["start"]
+    assert start["clips"] == 4 * len(synth_noise.SENTENCES)
+    assert start["ref_chars"] == 114
     assert not list((tmp_path / "results").glob("asr_synth_noise-*.out"))
 
 

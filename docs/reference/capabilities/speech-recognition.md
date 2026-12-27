@@ -41,7 +41,7 @@ were 6.33% (5.41%) and 6.78% (5.84%).
   normalisation) identical to the 0.6.13 Chinese-specified text. Evidence:
   `build/evidence/asr-zh/results/asr_zh-20261227-062907-*`.
 - Five synthesized sentences under white noise at 20, 10 and 5 dB, 0.6B recognizer, on mlx-audio
-  0.6.13 (2026-12-27): 2.63% clean and at 20 dB, 4.39% at 10 dB (one extra error), 2.63% at
+  0.6.13 (2026-12-27): 2.63% clean and at 20 dB, 4.39% at 10 dB (two more character edits than clean), 2.63% at
   5 dB; the 2026-12-09 table had 2.63% at 10 dB and 4.39% at 5 dB. Evidence:
   `build/evidence/asr-zh/results/asr_synth_noise-20261227-091405.*`.
 - Evidence: `build/evidence/asr-zh/` (results, logs, noise mixes).

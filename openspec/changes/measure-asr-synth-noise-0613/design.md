@@ -3,8 +3,8 @@
 The 2026-12-09 page records five Chinese sentences synthesized by the TTS round trip, mixed with
 white noise at 20, 10 and 5 dB (noise generated first, its RMS measured, scaled to the target),
 and recognized by Qwen3-ASR-0.6B: 2.63% clean, 2.63% at 20 and 10 dB, 4.39% at 5 dB. The TTS
-round trip was repeated on mlx-audio 0.6.13 on 2026-12-23, and the 100-sentence noise set on
-2026-12-27, but the five-sentence white-noise check was not. No evaluation makes it: the mixes
+round trip and the 100-sentence noise set were repeated on mlx-audio 0.6.13 on 2026-12-23, but
+the five-sentence white-noise check was not. No evaluation makes it: the mixes
 sit in `build/evidence/noisy/` from 2026-12-09 and the script that made them is gone.
 
 ## Goals / Non-Goals
@@ -29,7 +29,7 @@ mlx-audio 0.6.13; the reference page and runtime comment no longer list it as no
 
 ## Risks / Trade-offs
 
-- Five sentences in one voice: one differing character moves the rate by 0.44 points; the page
+- Five sentences in one voice: one differing character moves the rate by 0.88 points; the page
   reports each condition's differing characters, not only the rate.
 - The TTS makes different audio each run; the page states the audio differs from 2026-12-09 and
   compares only the rates and the differing characters.
@@ -37,5 +37,6 @@ mlx-audio 0.6.13; the reference page and runtime comment no longer list it as no
 ## Survey
 
 `tool-survey "合成语音加白噪声的中文语音识别字错率复测"` on 2026-12-27 found no installed skill,
-library skill, CLI or tool covering the check. The mixing rule and the recognizer path are
-imported from `asr_noise.py` rather than rewritten.
+library skill, CLI or tool covering the check. The mixing rule and the scoring are imported from
+`asr_noise.py` rather than rewritten; the recognizer's path comes from `paths.tool_cache` and the
+voice from the catalog's pinned snapshot, not from another script or a bare Hub id.
