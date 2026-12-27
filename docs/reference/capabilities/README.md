@@ -47,9 +47,9 @@ each with its reason. They have no
 reference page: the reason in the catalog is the whole record. Instruction extraction is the
 exception: it was measured and, until 2026-12-19, used; its
 [research pages](../../research/instruction-extraction/README.md) keep the numbers. Every capability the 2026-12-26 quant-finance survey's scenario map names and every capability
-the 2026-12-27 data-department survey's map names has a candidate survey under
+the 2026-12-27 data-department survey's map names has a dated research page under
 `docs/research/<capability>/`; the log-anomaly candidates sit on a second page under
-`anomaly-detection`. For `computer-use`, the 2026-10-12
+`anomaly-detection`, and `computer-use` names its candidates in the 2026-12-18 survey. For `computer-use`, the 2026-10-12
 [Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first
 action of `fara-1-5-4b` and does not qualify it. The 2026-12-12 [coverage
 snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the candidates

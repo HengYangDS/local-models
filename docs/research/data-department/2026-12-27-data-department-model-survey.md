@@ -152,7 +152,8 @@ Code retrieval is the separate `code-retrieval` (chosen;
   [candidates](../text-generation/2026-12-26-quant-finance-candidates.md)).
 - Value anomalies and distribution drift: `anomaly-detection` (omitted;
   [candidates](../anomaly-detection/2026-12-26-quant-finance-candidates.md)) and its
-  [log candidates](2026-12-27-data-department-candidates.md) on the anomaly-detection page.
+  [log candidates](../anomaly-detection/2026-12-27-data-department-candidates.md) on the
+  anomaly-detection page.
 - Row scoring and reconciliation flags: `tabular-prediction` (omitted;
   [candidates](../tabular-prediction/2026-12-26-quant-finance-candidates.md)).
 
@@ -172,7 +173,7 @@ detect; the state, the gate and the release evidence stay with the department's 
 | --------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Before release  | checks run, evidence recorded, release state decided     | draft a check rule; read a failed check; OCR a vendor file             | `text-generation`, `document-ocr`                                     |
 | While running   | schedules and jobs run; assertions and alerts fire       | flag abnormal values, logs and drift; forecast capacity; triage alerts | `anomaly-detection`, `time-series-forecasting`, `text-classification` |
-| After release   | reconciliation and counts are computed                   | explain a break or a failed reconciliation; draft the review           | `text-generation`, `tabular-prediction`                               |
+| After release   | reconciliation and counts are computed                   | explain a break or a failed reconciliation; draft the review           | `text-generation`                                                     |
 | Before the open | calendars and completeness checks compare dates and keys | flag a departure from the usual pattern                                | `anomaly-detection`                                                   |
 | After the close | counts and timestamps are compared with the calendar     | summarise the day's failures and checks                                | `text-generation`                                                     |
 
@@ -304,8 +305,11 @@ research until replaced.
 ## K. Memory tiers and resident sets
 
 The tier table is on the [2026-12-26 survey, section M](../quant-finance/2026-12-26-quant-finance-model-survey.md#m-memory-tiers-and-resident-sets).
-Of the new candidates, all fit at most 32 GB except `OmniSQL-14B` (BF16 in 32 to 64 GB; Q8
-≤32), `OmniSQL-32B` (Q4 ≤32; BF16 in 64 to 96) and `Qwen3-Coder-Next` (Q4 in 32 to 64 GB).
+At Q4 every new candidate fits at most 32 GB except `Qwen3-Coder-Next` (about 48 GB, 32 to 64
+GB). At Q8, `OmniSQL-14B` and `SiriusAI-Text2SQL-27b` fit at most 32 GB, and
+`Qwen3-Coder-30B-A3B-Instruct` (about 34 GB) sits in 32 to 64 GB. At BF16, `OmniSQL-14B` (about
+33 GB), `SiriusAI-Text2SQL-27b` (about 60 GB) and `Qwen3-Coder-30B-A3B-Instruct` (about 67 GB)
+move up a tier, and `OmniSQL-32B` (about 72 GB) reaches 64 to 96 GB.
 
 Three workload sets for the department:
 

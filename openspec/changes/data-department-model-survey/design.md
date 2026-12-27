@@ -11,8 +11,9 @@ and runs a calendar of pre-release, running, post-release, pre-open and post-clo
 
 The 2026-12-26 quant-finance survey maps quant research, trading, compliance and evaluation.
 It has no section for production operations, web extraction, database querying, record linkage
-or log anomaly detection; the server list omitted `computer-use` as out of scope, though the
-department's information-collection seats name web, mobile-app and mini-program automation.
+or log anomaly detection; or log anomaly detection; the 2026-12-26 survey's inclusion list leaves `computer-use` out,
+though the department's information-collection seats name web, mobile-app and mini-program
+automation.
 
 ## Goals / Non-Goals
 

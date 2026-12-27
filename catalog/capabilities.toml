@@ -186,7 +186,7 @@ reason = "No consumer extracts entities and relations with a learned model yet; 
 [anomaly-detection]
 effect = "Flag values, events or distribution shifts that depart from a normal pattern."
 status = "omitted"
-reason = "No consumer detects anomalies or drift with a learned model yet; the 2026-12-26 quant-finance survey names two libraries."
+reason = "No consumer detects anomalies or drift with a learned model yet; the 2026-12-26 quant-finance survey names two libraries and the 2026-12-27 data-department survey names four log libraries and two models."
 
 [symbolic-regression]
 effect = "Search for an explicit formula that fits a numeric target."
