@@ -56,6 +56,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `speech-recognition`: [Chinese speech recognition under noise on mlx-audio 0.6.13 (2026-12-23)](speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
 - `speech-recognition`: [Quant-finance candidates for speech recognition (2026-12-26)](speech-recognition/2026-12-26-quant-finance-candidates.md)
 - `speech-recognition`: [Automatic language detection on mlx-audio 0.6.13 (2026-12-27)](speech-recognition/2026-12-27-auto-language-on-mlx-audio-0-6-13.md)
+- `speech-recognition`: [Synthesized speech under white noise on mlx-audio 0.6.13 (2026-12-27)](speech-recognition/2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md)
 - `speech-synthesis`: [Original Qwen3-TTS-CustomVoice source, controls and one stopped load (2026-10-12)](speech-synthesis/2026-10-12-original-tts-source-and-controls.md)
 - `speech-synthesis`: [TTS round trip with Qwen3 on mlx-audio (2026-12-09)](speech-synthesis/2026-12-09-tts-round-trip.md)
 - `speech-synthesis`: [Speech synthesis round trip on mlx-audio 0.6.13 (2026-12-23)](speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md)

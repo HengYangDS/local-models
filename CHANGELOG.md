@@ -23,6 +23,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Automatic language detection was repeated on mlx-audio 0.6.13 on 2026-12-27 on the first
   100 FLEURS clips: 0.6B 7.02% and 1.7B 6.28%, the same text as the 2026-12-17 check for 100 of
   100 clips in both models.
+- The five synthesized sentences under white noise were repeated on mlx-audio 0.6.13 on
+  2026-12-27 as the new declared evaluation `speech-recognition synth-noise`: 0.6B character
+  error rate 2.63% clean and at 20 dB, 4.39% at 10 dB and 2.63% at 5 dB, against the 2026-12-09
+  table's 2.63% at 10 dB and 4.39% at 5 dB.
 - `potion-code-16m`, the catalog alternative for `code-retrieval`, was measured beside the
   chosen `blink-code-16m` on this repository with semble 0.9.2 on 2026-12-27 (936 chunks):
   the two tie on description hit@1 at the default hybrid (0.400) and with reranking off blink

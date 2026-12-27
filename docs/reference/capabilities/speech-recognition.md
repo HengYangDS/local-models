@@ -10,6 +10,7 @@ relations:
     - ../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md
     - ../../research/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md
     - ../../research/speech-recognition/2026-12-27-auto-language-on-mlx-audio-0-6-13.md
+    - ../../research/speech-recognition/2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md
 ---
 
 # Speech recognition
@@ -39,13 +40,17 @@ were 6.33% (5.41%) and 6.78% (5.84%).
   2026-12-17 check for 100 of 100 clips in both models; 97 of 100 exact strings (100/99 after
   normalisation) identical to the 0.6.13 Chinese-specified text. Evidence:
   `build/evidence/asr-zh/results/asr_zh-20261227-062907-*`.
+- Five synthesized sentences under white noise at 20, 10 and 5 dB, 0.6B recognizer, on mlx-audio
+  0.6.13 (2026-12-27): 2.63% clean and at 20 dB, 4.39% at 10 dB (one extra error), 2.63% at
+  5 dB; the 2026-12-09 table had 2.63% at 10 dB and 4.39% at 5 dB. Evidence:
+  `build/evidence/asr-zh/results/asr_synth_noise-20261227-091405.*`.
 - Evidence: `build/evidence/asr-zh/` (results, logs, noise mixes).
 - Two original checkpoints, `qwen3-asr-1-7b-original` and `nemotron-asr-streaming-0-6b`, failed small bilingual FLEURS pilots on Mandarin on 2026-10-12 (`build/evidence/local-ai-evals/`).
 
 ## Run it
 
-`local-models eval speech-recognition cer` and `noise` (ticket, mlx-audio); `cer-report`,
-`noise-report` and `numbers` read the saved results without a model.
+`local-models eval speech-recognition cer`, `noise` and `synth-noise` (ticket, mlx-audio);
+`cer-report`, `noise-report` and `numbers` read the saved results without a model.
 
 ## Limits and unproved
 
@@ -53,9 +58,8 @@ The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broa
 (AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room
 reverberation. Live transcription is a separate capability, `streaming-speech-recognition`,
 untested because no consumer needs it. The 2026-12-09 measurements used releases before
-0.6.12; on mlx-audio 0.6.13 the clean, noise and automatic-language checks were repeated, while
-the five synthesized sentences under white noise were not, and the model-free `onsets` check
-was not run again.
+0.6.12; on mlx-audio 0.6.13 the clean, noise, automatic-language and five-sentence white-noise
+checks were repeated, while the model-free `onsets` check was not run again.
 
 ## Research
 
@@ -64,3 +68,4 @@ was not run again.
 - [2026-12-23-chinese-asr-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)
 - [2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
 - [2026-12-27-auto-language-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-27-auto-language-on-mlx-audio-0-6-13.md)
+- [2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md)
