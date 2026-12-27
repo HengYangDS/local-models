@@ -36,8 +36,9 @@ were 6.33% (5.41%) and 6.78% (5.84%).
   The 2026-12-09 cells were 5.96% and 6.79% clean, and 11.1% and 12.6% for the crowd at 0 dB.
 - Automatic language detection on the first 100 FLEURS clips, language left to the model:
   7.02% (0.6B) and 6.28% (1.7B) on mlx-audio 0.6.13 (2026-12-27), the same text as the
-  2026-12-17 check for 100 of 100 clips in both models; 97 of 100 identical to the 0.6.13
-  Chinese-specified text. Evidence: `build/evidence/asr-zh/results/asr_zh-20261227-062907-*`.
+  2026-12-17 check for 100 of 100 clips in both models; 97 of 100 exact strings (100/99 after
+  normalisation) identical to the 0.6.13 Chinese-specified text. Evidence:
+  `build/evidence/asr-zh/results/asr_zh-20261227-062907-*`.
 - Evidence: `build/evidence/asr-zh/` (results, logs, noise mixes).
 - Two original checkpoints, `qwen3-asr-1-7b-original` and `nemotron-asr-streaming-0-6b`, failed small bilingual FLEURS pilots on Mandarin on 2026-10-12 (`build/evidence/local-ai-evals/`).
 
@@ -52,7 +53,9 @@ The corpus is read speech: long Wikipedia sentences (FLEURS) and short news-broa
 (AISHELL), not dialogue, telephone or meetings; the noise is mixed by RMS without room
 reverberation. Live transcription is a separate capability, `streaming-speech-recognition`,
 untested because no consumer needs it. The 2026-12-09 measurements used releases before
-0.6.12; on mlx-audio 0.6.13 the clean, noise and automatic-language checks were all repeated.
+0.6.12; on mlx-audio 0.6.13 the clean, noise and automatic-language checks were repeated, while
+the five synthesized sentences under white noise were not, and the model-free `onsets` check
+was not run again.
 
 ## Research
 

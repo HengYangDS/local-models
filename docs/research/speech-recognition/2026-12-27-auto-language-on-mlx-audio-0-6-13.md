@@ -36,16 +36,18 @@ compares the text with the 2026-12-17 `auto_tail` rows and the 0.6.13 Chinese-sp
 
 - **Same text as 2026-12-17.** For both models the 0.6.13 auto-language text is identical to the
   2026-12-17 `auto_tail` text on 100 of 100 clips; the rates are the same (7.02% and 6.28%).
-- **Against specifying Chinese on 0.6.13.** The 0.6.13 auto-language text is identical to the
-  0.6.13 Chinese-specified text on 97 of 100 clips for both models (the 2026-12-17 comparison was
-  also 97 of 100). The Chinese-specified rates on the first 100 clips were 7.02% (0.6B) and
-  6.25% (1.7B).
-- **Conclusion.** On mlx-audio 0.6.13 leaving the language to the model costs nothing measurable
-  on these 100 clips, as it did not on 0.6.12; the earlier conclusion stands.
+- **Against specifying Chinese on 0.6.13.** On exact strings the 0.6.13 auto-language text is
+  identical to the 0.6.13 Chinese-specified text on 97 of 100 clips for both models; after the
+  script's normalisation (punctuation and case stripped) it is 100 of 100 (0.6B) and 99 of 100
+  (1.7B), the same as the 2026-12-09 page reports for the 2026-12-17 check. The Chinese-specified
+  rates on the first 100 clips were 7.02% (0.6B) and 6.25% (1.7B).
+- **Conclusion.** On mlx-audio 0.6.13 leaving the language to the model costs little or nothing
+  measurable on these 100 clips (1.7B 6.28% against 6.25%, one character in 3,502; 0.6B equal),
+  as on 0.6.12; the earlier conclusion stands.
 
 ## Limits and unproved
 
 - One run on the first 100 FLEURS clips (read Wikipedia sentences, no noise); not the full
   1,309 recordings and not AISHELL.
-- The remaining 2026-12-09 check not repeated on 0.6.13 is the five synthesized sentences under
-  white noise; the model-free `onsets` check was not run again either.
+- The other 2026-12-09 checks not repeated on 0.6.13 are the five synthesized sentences under
+  white noise and the model-free `onsets` check (a speech-alignment check).
