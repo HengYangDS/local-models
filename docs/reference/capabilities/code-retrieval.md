@@ -36,8 +36,9 @@ the main checkout (783 chunks) is `blink-155530.out`.
 On 2026-12-27, with semble 0.9.2 and `--model` on `blink_eval.py`, `blink-code-16m` and the
 alternative `potion-code-16m` were measured in one round on this repository (936 chunks, 120
 description and 100 symbol queries): at the default hybrid the two tie on description hit@1
-(0.400) and are within 0.01 on symbols (0.670 against 0.680); with reranking off blink is ahead
-(0.742 against 0.683, MRR 0.786 against 0.755). The chosen model stays `blink-code-16m`. Evidence:
+(0.400) and differ by 0.01 on symbols (0.670 against 0.680); with reranking off blink is ahead
+(0.742 against 0.683, MRR 0.786 against 0.755). The catalog's chosen model remains
+`blink-code-16m`. Evidence:
 `build/evidence/blink-045135.out` and `build/evidence/potion-code-16m-045139.out` in the
 `20261227-measure-potion-code-16m` worktree.
 

@@ -26,7 +26,8 @@ Surveyed 2026-12-12: tool-survey found no skill or CLI that measures a code embe
 repository's own docstrings; semble's index and search are used as they ship.
 
 --model names another semble model (the catalog's potion-code-16m, for example) and is passed to
-SembleIndex.from_path(model_path=...); the evidence file records the resolved model name.
+SembleIndex.from_path(model_path=...); the evidence file records the model name it was given
+(the resolved default when omitted).
 """
 
 import argparse

@@ -45,7 +45,7 @@ because BM25 does not use the embedding.
 | hybrid, no rerank | blink  | 0.742 / 0.858 / 0.786           | 0.190 / 0.570 / 0.348       | 0.0           |
 | hybrid, no rerank | potion | 0.683 / 0.850 / 0.755           | 0.190 / 0.570 / 0.357       | 0.0           |
 
-- **Default (hybrid auto).** The two models tie on description hit@1 (0.400) and are within
+- **Default (hybrid auto).** The two models tie on description hit@1 (0.400) and differ by
   0.01 on symbol hit@1 (blink 0.670, potion 0.680). Neither answers the Chinese probes.
 - **Behaviour search with reranking off.** blink is ahead: description hit@1 0.742 against
   0.683, MRR 0.786 against 0.755; the symbol row is the same hit@1 (0.190).
@@ -53,8 +53,8 @@ because BM25 does not use the embedding.
   ahead on symbol hit@1 (0.550 against 0.540).
 - **Median query time** 0.4 to 3.0 ms for both; potion indexed in 1.1 s against blink's 0.5 s.
 - **Conclusion.** On this repository the two are close and blink is not behind on the setting
-  the reference recommends for behaviour search (reranking off); the chosen model stays
-  `blink-code-16m`.
+  the reference recommends for behaviour search (reranking off); the catalog's chosen model
+  remains `blink-code-16m`.
 
 ## Limits and unproved
 
