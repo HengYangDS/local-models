@@ -1,15 +1,13 @@
 """Compare the pinned aligner's sentence boundaries with the recordings' acoustic onsets.
 
-The ground truth so far was the clip boundary: each sentence was synthesized on
-its own and joined with 0.6 s of silence, so its start in the file is known. That
-truth includes whatever lead-in silence the synthesizer wrote into the clip, so
-an error measured against it mixes aligner error with the synthesizer's lead-in.
-This pass measures the speech onset and offset from the waveform instead, and
-compares the aligner's first and last item for each sentence with them.
+The synthetic evaluation writes each sentence on its own and joins the clips with 0.6 s of
+silence, so the clip starts are known; the waveform shows where speech actually begins and ends
+inside each clip, including the synthesizer's lead-in and tail. This pass measures those
+acoustic boundaries from the newest synthetic run's speech and compares the aligner's first and
+last unit of each sentence with them.
 
-Frames follow filmkit's own reading of the recording (10 ms RMS), and the
-threshold is relative to the recording's speech median, so that one take's level
-does not decide what counts as speech.
+Frames follow filmkit's own reading of the recording (10 ms RMS), and the threshold is relative
+to the recording's speech median, so that one take's level does not decide what counts as speech.
 
 Surveyed before writing (2026-12-10): tool-survey "字幕对齐起止点与声学起点对比"
 found no installed skill, library skill or CLI for it.
@@ -20,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
+import glob
 import json
 
 import numpy as np
@@ -29,26 +28,21 @@ from local_models.core import screen
 from local_models.core.paths import evidence
 
 OUT = evidence("align")
-GAP = 0.6
 SPEECH_FLOOR_DBFS = -45.0
 SPEECH_FRACTION = 0.5
-
-STARTS = {
-    "Chinese": [0.6, 5.92, 12.04, 16.08, 20.76],
-    "English": [0.6, 6.56, 12.68, 18.88, 24.68],
-}
 WAVS = {"Chinese": f"{OUT}/zh.wav", "English": f"{OUT}/en.wav"}
 
 
-def reports() -> list[dict]:
-    for line in open(f"{OUT}/align_rescore.out"):
-        line = line.strip()
-        if line.startswith("{") and '"reports"' in line:
-            return json.loads(line)["reports"]
-    raise SystemExit("no reports line in align_rescore.out")
+def report_file() -> str:
+    """The newest synthetic run's report, which the same run's zh.wav and en.wav sit beside."""
+    found = sorted(glob.glob(f"{OUT}/align_synthetic-*.out"))
+    if not found:
+        raise SystemExit(f"no align_synthetic-<HHMMSS>.out in {OUT}")
+    return max(found, key=os.path.getmtime)
 
 
-def levels(path: str):
+def levels(path: str) -> tuple[list[float], float, float, list[float]]:
+    """10 ms RMS frames of one recording, the frame step, its length and the speech frames."""
     pcm, rate = read_wav(path)
     mono = np.asarray(pcm).reshape(-1).astype(np.float32)
     hop = int(0.01 * rate)
@@ -58,69 +52,74 @@ def levels(path: str):
     speech = rms[rms > floor]
     if speech.size == 0:
         raise SystemExit(f"{path}: nothing above {SPEECH_FLOOR_DBFS} dBFS")
-    return rms, rate, len(mono) / rate, hop, speech
+    return [float(v) for v in rms], hop / rate, len(mono) / rate, [float(v) for v in speech]
+
+
+def bounds(
+    rms: list[float], threshold: float, begin: float, limit: float, step: float
+) -> tuple[float, float] | None:
+    """The acoustic onset and offset of the speech inside one sentence's span."""
+    i0 = int((begin - 0.05) / step)
+    hits = [i for i in range(i0, min(int(limit / step), len(rms))) if rms[i] > threshold]
+    if not hits:
+        return None
+    return hits[0] * step, (hits[-1] + 1) * step
+
+
+def score(report: dict, rms: list[float], step: float, duration: float, threshold: float) -> dict:
+    """Align the aligner's first and last unit of each sentence against the waveform."""
+    sentences = report["per_sentence"]
+    if not sentences:
+        raise RuntimeError(f"bounds: no sentences in {report['language']}")
+    rows = []
+    for i, sentence in enumerate(sentences):
+        begin = sentence["truth_s"]
+        limit = sentences[i + 1]["truth_s"] - 0.1 if i + 1 < len(sentences) else duration
+        found = bounds(rms, threshold, begin, limit, step)
+        if found is None:
+            rows.append({"sentence": i + 1, "voiced": False})
+            continue
+        onset, offset = found
+        rows.append(
+            {
+                "sentence": i + 1,
+                "clip_start_s": round(begin, 2),
+                "onset_s": round(onset, 3),
+                "offset_s": round(offset, 3),
+                "first_unit": sentence["first_unit"],
+                "aligner_start_s": sentence["aligner_s"],
+                "start_error_ms": round((sentence["aligner_s"] - onset) * 1000),
+                "last_unit": sentence["last_unit"],
+                "aligner_end_s": sentence["aligner_end_s"],
+                "end_error_ms": round((sentence["aligner_end_s"] - offset) * 1000),
+            }
+        )
+    live = [r for r in rows if "onset_s" in r]
+    if not live:
+        raise RuntimeError(f"bounds: no voiced sentence in {report['language']}")
+    st = [abs(r["start_error_ms"]) for r in live]
+    en = [abs(r["end_error_ms"]) for r in live]
+    return {
+        "language": report["language"],
+        "threshold": round(threshold, 5),
+        "rows": rows,
+        "start_mean_ms": round(sum(st) / len(st), 1),
+        "start_max_ms": max(st),
+        "end_mean_ms": round(sum(en) / len(en), 1),
+        "end_max_ms": max(en),
+    }
 
 
 def main() -> None:
-    screen.event("start")
+    path = sys.argv[1] if len(sys.argv) > 1 else report_file()
+    with open(path) as fh:
+        reports = json.load(fh)["reports"]
+    screen.event("start", report=path)
     out = []
-    for rep in reports():
-        lang, items = rep["language"], rep["all_items"]
-        rms, rate, duration, hop, speech = levels(WAVS[lang])
-        threshold = float(np.median(speech)) * SPEECH_FRACTION
-        step = hop / rate
-        starts = STARTS[lang]
-        clip_ends = [starts[i + 1] - GAP for i in range(len(starts) - 1)] + [duration - GAP]
-
-        rows = []
-        for i, (begin, _end) in enumerate(zip(starts, clip_ends, strict=False)):
-            limit = starts[i + 1] - 0.1 if i + 1 < len(starts) else duration
-            i0 = int((begin - 0.05) / step)
-            above = np.where(rms[i0 : int(limit / step)] > threshold)[0]
-            if above.size == 0:
-                rows.append({"sentence": i + 1, "voiced": False})
-                continue
-            onset = (i0 + int(above[0])) * step
-            offset = (i0 + int(above[-1]) + 1) * step
-
-            mine = [it for it in items if begin - 0.3 <= it["start"] < limit]
-            first, last = mine[0], mine[-1]
-            rows.append(
-                {
-                    "sentence": i + 1,
-                    "clip_start_s": round(begin, 2),
-                    "onset_s": round(onset, 3),
-                    "offset_s": round(offset, 3),
-                    "first_unit": first["text"],
-                    "aligner_start_s": first["start"],
-                    "start_error_ms": round((first["start"] - onset) * 1000),
-                    "last_unit": last["text"],
-                    "aligner_end_s": last["end"],
-                    "end_error_ms": round((last["end"] - offset) * 1000),
-                    "grid_frames_start": round(first["start"] / 0.08, 3),
-                    "grid_frames_end": round(last["end"] / 0.08, 3),
-                }
-            )
-
-        live = [r for r in rows if "onset_s" in r]
-        st = [abs(r["start_error_ms"]) for r in live]
-        en = [abs(r["end_error_ms"]) for r in live]
-        out.append(
-            {
-                "language": lang,
-                "threshold": round(threshold, 5),
-                "rows": rows,
-                "start_mean_ms": round(sum(st) / len(st), 1),
-                "start_max_ms": max(st),
-                "end_mean_ms": round(sum(en) / len(en), 1),
-                "end_max_ms": max(en),
-                "all_on_grid": all(
-                    abs(r["grid_frames_start"] - round(r["grid_frames_start"])) < 0.02
-                    and abs(r["grid_frames_end"] - round(r["grid_frames_end"])) < 0.02
-                    for r in live
-                ),
-            }
-        )
+    for report in reports:
+        rms, step, duration, speech = levels(WAVS[report["language"]])
+        threshold = sorted(speech)[len(speech) // 2] * SPEECH_FRACTION
+        out.append(score(report, rms, step, duration, threshold))
     screen.event("onsets", languages=out)
     screen.event("end")
 

@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
+import json
 import resource
 import time
 import unicodedata
@@ -102,12 +103,16 @@ def score(aligner, path, text, starts, duration, lang, sentences):
     result = aligner.generate(audio=path, text=text, language=lang)
     elapsed = time.perf_counter() - t0
     items = list(result.items)
+    expected = sum(len(units(s)) for s in sentences)
+    if not sentences or not expected or len(items) != expected:
+        raise RuntimeError(
+            f"bounds: sentences={len(sentences)} units={len(items)} expected={expected}"
+        )
 
     per_sentence, at = [], 0
     for sentence, truth in zip(sentences, starts, strict=False):
         n = len(units(sentence))
-        if at >= len(items):
-            break
+        last = items[at + n - 1]
         pred = items[at].start_time
         per_sentence.append(
             {
@@ -116,6 +121,8 @@ def score(aligner, path, text, starts, duration, lang, sentences):
                 "truth_s": round(truth, 3),
                 "aligner_s": round(pred, 3),
                 "error_ms": round((pred - truth) * 1000),
+                "last_unit": last.text,
+                "aligner_end_s": round(last.end_time, 3),
             }
         )
         at += n
@@ -126,7 +133,7 @@ def score(aligner, path, text, starts, duration, lang, sentences):
         "align_s": round(elapsed, 2),
         "rtf": round(elapsed / duration, 3),
         "items": len(items),
-        "units_expected": sum(len(units(s)) for s in sentences),
+        "units_expected": expected,
         "peak_rss_gb": peak_gb(),
         "per_sentence": per_sentence,
         "mean_abs_error_ms": round(sum(errs) / len(errs), 1) if errs else None,
@@ -153,6 +160,11 @@ def main():
         score(aligner, en_path, en_text, en_starts, en_dur, "English", EN),
     ]
     screen.event("reports", reports=reports)
+    out = f"{OUT}/align_synthetic-{time.strftime('%H%M%S', time.gmtime())}.out"
+    with open(out, "w") as fh:
+        json.dump({"reports": reports, "peak_rss_gb": peak_gb()}, fh, ensure_ascii=False, indent=1)
+    screen.event("wrote", path=out)
+    screen.event("end")
 
 
 if __name__ == "__main__":
