@@ -11,8 +11,8 @@ relations:
     - ../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md
     - ../../research/text-generation/2026-12-24-nemotron-scored-answers.md
     - ../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md
-    - ../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md
     - ../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md
+    - ../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md
     - ../../research/workstation/2026-12-09-local-model-survey.md
 ---
 
@@ -122,6 +122,6 @@ made back to back in one ticket.
 - [2026-12-19-tier-packages-deeper-measurements](../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md)
 - [2026-12-24-nemotron-scored-answers](../../research/text-generation/2026-12-24-nemotron-scored-answers.md)
 - [2026-12-26-dory2-4b-llama-smoke](../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md)
-- [2026-12-27-dory2-4b-cap-2048](../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md)
 - [2026-12-26-nemotron-reasoning-and-long-context](../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
+- [2026-12-27-dory2-4b-cap-2048](../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md)
 - [2026-12-09-local-model-survey](../../research/workstation/2026-12-09-local-model-survey.md)

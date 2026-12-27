@@ -3,7 +3,8 @@
 The 2026-12-26 record `docs/research/text-generation/2026-12-26-dory2-4b-llama-smoke.md` measured
 three `llama-smoke` prompts at a 700-token cap on the fork build of `shan18/llama.cpp`
 `nemotron-academia`; the math and code prompts ended at the cap. The model is not in
-`catalog/models.toml` (the owner decided on 12-27 not to add it now).
+`catalog/models.toml` (the 12-27 retrospective records the omission as a decision taken under
+delegation and lists adding it as waiting on the owner).
 
 ## Goals / Non-Goals
 
