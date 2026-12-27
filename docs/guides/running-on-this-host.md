@@ -61,12 +61,13 @@ Direct use, without an evaluation:
    (`~/Library/Application Support/ethos/host-admission/v1/*.json`, its `since`) right after
    queueing, and send START and DONE, with the queue, admission and release times, to the
    session that keeps the host admission record. How many tickets a session may hold and which
-   steps may share one are the host admission rules, not this page. `queue-ticket.py` waits in the
-   foreground and returns when the ticket is released. A background shell task can end after about
-   an hour while the ticket is still queued (on 2026-12-26 a smoke ticket's wait was cut at
-   51 m 19 s with exit 130 before admission); when the wait may outlast the task, start the
-   helper detached (`subprocess.Popen(..., start_new_session=True, stdin=DEVNULL)`, its output
-   in a log file) and wait for its `RELEASED` line in a separate loop.
+   steps may share one are the host admission rules, not this page. `queue-ticket.py` runs the
+   command in the foreground under the ticket and exits with the command's status after the ticket
+   is released. A background shell task can be ended while the ticket is still queued (on 2026-12-26
+   a smoke ticket's wait was cut at 51 m 19 s with exit 130 before admission); when the wait may
+   outlast the task, start the helper detached (`subprocess.Popen(..., start_new_session=True,
+stdin=DEVNULL)` with its stdout and stderr in a file) and wait for `RELEASED` in the helper's
+   `--log` file in a separate loop.
 4. **A shared resident model is shared settings.** One Ollama runner serves several callers
    (the consumers' pins are in `catalog/consumers.toml`), and an evaluation here that calls Ollama
    is one more. Look at all callers together:

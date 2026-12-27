@@ -16,8 +16,9 @@ changing the host admission rules.
 
 - **One paragraph in the existing host-ticket item.** The note sits beside the `queue-ticket.py`
   sentence rather than in a new section, so the guide keeps its shape.
-- **Name the observed loss in one clause, without numbers that would age.** The date and times
-  are in the 12-27 retrospective; the guide keeps the practice.
+- **Keep the dated example in the guide, as its other items do.** The guide already cites dated
+  host readings; the 2026-12-26 ticket example sits beside the practice, and the 12-27
+  retrospective holds the detail.
 
 ## Risks / Trade-offs
 

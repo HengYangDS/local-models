@@ -19,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
-- `docs/guides/running-on-this-host.md` notes that `queue-ticket.py` waits in the foreground and how to start it detached when a background task may end before the ticket is released.
+- `docs/guides/running-on-this-host.md` notes that `queue-ticket.py` runs the command in the foreground under the ticket and how to start it detached and wait for its `RELEASED` line in the `--log` file when a background task may be ended before the ticket is released.
 - The repository runs ETHOS 0.3.0-beta.1: `.config/mise/config.toml` declares it in place of
   0.2.0, and native `mise lock` holds it with the same three platforms. `openspec/config.yaml`
   gains the paradigm's shared design rule on derived measures and protected outcomes. The
