@@ -42,11 +42,14 @@ completion, translation, voice activity detection, source separation, sound effe
 editing, safety filtering, speculative drafting, speech-to-speech, speech translation, image
 perception, video editing, 3D generation, time-series forecasting, tabular prediction,
 instruction extraction, entity and relation extraction, anomaly detection, symbolic regression,
-causal inference, policy learning, PII redaction), each with its reason. They have no
+causal inference, policy learning, PII redaction, text-to-SQL, entity resolution, web extraction),
+each with its reason. They have no
 reference page: the reason in the catalog is the whole record. Instruction extraction is the
 exception: it was measured and, until 2026-12-19, used; its
-[research pages](../../research/instruction-extraction/README.md) keep the numbers. Every capability the 2026-12-26 quant-finance survey's scenario map names has a candidate survey
-under `docs/research/<capability>/`. For `computer-use`, the 2026-10-12
+[research pages](../../research/instruction-extraction/README.md) keep the numbers. Every capability the 2026-12-26 quant-finance survey's scenario map names and every capability
+the 2026-12-27 data-department survey's map names has a candidate survey under
+`docs/research/<capability>/`; the log-anomaly candidates sit on a second page under
+`anomaly-detection`. For `computer-use`, the 2026-10-12
 [Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first
 action of `fara-1-5-4b` and does not qualify it. The 2026-12-12 [coverage
 snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the candidates

@@ -207,3 +207,18 @@ reason = "No consumer trains a decision policy; the 2026-12-26 quant-finance sur
 effect = "Find personal identifiers in text and remove or mask them."
 status = "omitted"
 reason = "No consumer redacts personal data with a learned model yet; the 2026-12-26 quant-finance survey names one candidate."
+
+[text-to-sql]
+effect = "Write a SQL query that answers a question over a database schema."
+status = "omitted"
+reason = "No consumer writes SQL with a learned model yet; the 2026-12-27 data-department survey names fifteen candidates."
+
+[entity-resolution]
+effect = "Decide whether two records refer to the same entity across sources."
+status = "omitted"
+reason = "No consumer matches records with a learned model yet; the 2026-12-27 data-department survey names three libraries and one model."
+
+[web-extraction]
+effect = "Turn a web page into clean text or structured records."
+status = "omitted"
+reason = "No consumer extracts web pages with a learned model yet; the 2026-12-27 data-department survey names four candidates."

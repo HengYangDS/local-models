@@ -15,6 +15,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 ## By capability
 
 - `anomaly-detection`: [Quant-finance candidates for anomaly and drift detection (2026-12-26)](anomaly-detection/2026-12-26-quant-finance-candidates.md)
+- `anomaly-detection`: [Data-department candidates for log anomaly detection and log parsing (2026-12-27)](anomaly-detection/2026-12-27-data-department-candidates.md)
 - `audio-understanding`: [Gemma 4 audio: an unmeasured candidate (2026-10-12)](audio-understanding/2026-10-12-gemma-audio-candidate.md)
 - `audio-understanding`: [Audio understanding with Qwen2-Audio (2026-12-09)](audio-understanding/2026-12-09-qwen2-audio.md)
 - `audio-understanding`: [Audio understanding with Qwen2-Audio on mlx-audio 0.6.13 (2026-12-23)](audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
@@ -31,6 +32,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `document-ocr`: [GLM-OCR and its pipeline on mlx-vlm 0.8.6 (2026-12-23)](document-ocr/2026-12-23-glm-ocr-on-mlx-vlm-0-8-6.md)
 - `document-ocr`: [Quant-finance candidates for document OCR (2026-12-26)](document-ocr/2026-12-26-quant-finance-candidates.md)
 - `entity-relation-extraction`: [Quant-finance candidates for entity and relation extraction (2026-12-26)](entity-relation-extraction/2026-12-26-quant-finance-candidates.md)
+- `entity-resolution`: [Data-department candidates for entity resolution (2026-12-27)](entity-resolution/2026-12-27-data-department-candidates.md)
 - `image-generation`: [Qwen-Image-2.1: an unmeasured candidate (2026-10-12)](image-generation/2026-10-12-qwen-image-candidate.md)
 - `image-generation`: [Image generation: FLUX.2-klein and Z-Image-Turbo (2026-12-09)](image-generation/2026-12-09-image-generation.md)
 - `instruction-extraction`: [The symphron judge sidecar: interface and sample needs (2026-12-14)](instruction-extraction/2026-12-14-judge-sidecar.md)
@@ -79,6 +81,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `text-generation`: [Nemotron tier package: reasoning levels and one long-context needle (2026-12-26)](text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
 - `text-generation`: [Quant-finance candidates for text generation (2026-12-26)](text-generation/2026-12-26-quant-finance-candidates.md)
 - `text-generation`: [Dory 2.0-4B at a 2,048-token cap on the llama.cpp dory2 build (2026-12-27)](text-generation/2026-12-27-dory2-4b-cap-2048.md)
+- `text-to-sql`: [Data-department candidates for text-to-SQL (2026-12-27)](text-to-sql/2026-12-27-data-department-candidates.md)
 - `time-series-forecasting`: [Quant-finance candidates for time-series forecasting (2026-12-26)](time-series-forecasting/2026-12-26-quant-finance-candidates.md)
 - `translation`: [Quant-finance candidates for translation (2026-12-26)](translation/2026-12-26-quant-finance-candidates.md)
 - `video-generation`: [Lightricks LTX-2.5 original: a held candidate (2026-10-12)](video-generation/2026-10-12-ltx-original-candidate.md)
@@ -86,9 +89,11 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `video-generation`: [Video listening on mlx-audio 0.6.13 (2026-12-24)](video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md)
 - `visual-understanding`: [Video understanding: sampled frames and native video input (2026-12-09)](visual-understanding/2026-12-09-video-understanding.md)
 - `visual-understanding`: [Quant-finance candidates for visual understanding (2026-12-26)](visual-understanding/2026-12-26-quant-finance-candidates.md)
+- `web-extraction`: [Data-department candidates for web extraction (2026-12-27)](web-extraction/2026-12-27-data-department-candidates.md)
 
 ## By scenario
 
+- `data-department`: [Data-department models for one RTX 6000 Pro (2026-12-27)](data-department/2026-12-27-data-department-model-survey.md)
 - `quant-finance`: [Quant-finance models for one RTX 6000 Pro (2026-12-26)](quant-finance/2026-12-26-quant-finance-model-survey.md)
 
 ## Workstation
