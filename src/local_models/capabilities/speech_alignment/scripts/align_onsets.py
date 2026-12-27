@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, unde
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
 import glob
 import json
+import statistics
 
 import numpy as np
 from mlx_audio.audio_io import read as read_wav
@@ -34,11 +35,24 @@ WAVS = {"Chinese": f"{OUT}/zh.wav", "English": f"{OUT}/en.wav"}
 
 
 def report_file() -> str:
-    """The newest synthetic run's report, which the same run's zh.wav and en.wav sit beside."""
-    found = sorted(glob.glob(f"{OUT}/align_synthetic-*.out"))
-    if not found:
-        raise SystemExit(f"no align_synthetic-<HHMMSS>.out in {OUT}")
-    return max(found, key=os.path.getmtime)
+    """The newest synthetic run's report, which the same run's zh.wav and en.wav sit beside.
+
+    An older ticket log under the same name is not a report and is skipped.
+    """
+    found = sorted(glob.glob(f"{OUT}/align_synthetic-*.out"), key=os.path.getmtime, reverse=True)
+    for path in found:
+        try:
+            with open(path) as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        try:
+            report = json.loads(text)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(report, dict) and "reports" in report:
+            return path
+    raise SystemExit(f"no align_synthetic-<HHMMSS>.out report in {OUT}")
 
 
 def levels(path: str) -> tuple[list[float], float, float, list[float]]:
@@ -114,11 +128,16 @@ def main() -> None:
     path = sys.argv[1] if len(sys.argv) > 1 else report_file()
     with open(path) as fh:
         reports = json.load(fh)["reports"]
-    screen.event("start", report=path)
+    screen.event(
+        "start",
+        report=path,
+        languages=len(reports),
+        sentences=sum(len(r["per_sentence"]) for r in reports),
+    )
     out = []
     for report in reports:
         rms, step, duration, speech = levels(WAVS[report["language"]])
-        threshold = sorted(speech)[len(speech) // 2] * SPEECH_FRACTION
+        threshold = statistics.median(speech) * SPEECH_FRACTION
         out.append(score(report, rms, step, duration, threshold))
     screen.event("onsets", languages=out)
     screen.event("end")

@@ -28,7 +28,7 @@ time. filmkit's longest recording is 166.8 seconds, below that.
   and 64 ms in Chinese, 50, 24 and 42 ms in English), 1.4 frames of 80 ms; against the clip
   start it reaches 800 ms, which is the synthesizer's lead-in silence. The last word's end
   overruns the speech by 50 to 150 ms in Chinese and 120 to 500 ms in English (2026-12-27;
-  up to 530 ms on 2026-12-09). About 130 to 190 times real time, though the first call of a
+  up to 530 ms on 2026-12-09). About 130 to 200 times real time, though the first call of a
   process can be much slower (22 times on 2026-12-23, 23 times on 2026-12-27).
 - Real speech (AISHELL-1, LibriSpeech) aligned in ten-sentence pieces: median 70 ms in
   Chinese with none over a second, median 55 ms in English with four sentences early by 1.6

@@ -1,6 +1,7 @@
 """align_onsets: the waveform bounds and the start and end errors; align_eval keeps the end."""
 
 import importlib.util
+import json
 import os
 import sys
 import types
@@ -85,16 +86,31 @@ def test_score_compares_the_aligner_start_and_end_with_the_waveform(monkeypatch)
     assert scored["end_mean_ms"] == 35.0 and scored["end_max_ms"] == 60
 
 
-def test_report_file_takes_the_newest_synthetic_report(monkeypatch, tmp_path):
+def test_report_file_takes_the_newest_synthetic_report_and_skips_a_log(monkeypatch, tmp_path):
     module = load_script(monkeypatch, "align_onsets.py")
     monkeypatch.setattr(module, "OUT", str(tmp_path))
     old = tmp_path / "align_synthetic-010000.out"
     new = tmp_path / "align_synthetic-020000.out"
-    old.write_text("{}")
-    new.write_text("{}")
+    log = tmp_path / "align_synthetic-030000.out"
+    old.write_text(json.dumps({"reports": []}))
+    new.write_text(json.dumps({"reports": []}))
+    log.write_text("2026-12-17 16:38 QUEUEING\nNO PRECHECK: log, not JSON\n")
     os.utime(old, (1, 1))
     os.utime(new, (2, 2))
+    os.utime(log, (3, 3))
     assert module.report_file() == str(new)
+
+
+def test_score_marks_an_unvoiced_sentence_and_stops_when_none_is_voiced(monkeypatch):
+    module = load_script(monkeypatch, "align_onsets.py")
+    rms = [0.0] * 100
+    for i in range(30, 40):
+        rms[i] = 1.0
+    scored = module.score(report(), rms, 0.01, 0.9, 0.5)
+    assert scored["rows"][1] == {"sentence": 2, "voiced": False}
+    assert scored["start_max_ms"] == 20
+    with pytest.raises(RuntimeError, match="bounds: no voiced sentence"):
+        module.score(report(), [0.0] * 100, 0.01, 0.9, 0.5)
 
 
 def test_align_eval_records_the_last_unit_and_its_end(monkeypatch):
@@ -120,3 +136,5 @@ def test_align_eval_records_the_last_unit_and_its_end(monkeypatch):
             "Chinese",
             ["一二", "三"],
         )
+    with pytest.raises(RuntimeError, match="bounds"):
+        module.score(aligner, "x.wav", "一二三", [0.0], 1.0, "Chinese", ["一二", "三"])

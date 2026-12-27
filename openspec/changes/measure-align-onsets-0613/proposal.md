@@ -3,8 +3,9 @@
 The speech-recognition reference page and the `[mlx-audio]` comment in `catalog/runtimes.toml`
 say that on mlx-audio 0.6.13 the five synthesized sentences under white noise were repeated but
 the model-free `onsets` check was not run again. The `onsets` evaluation still reads the
-2026-12-09 aligner output (`align_rescore.out`, written by a script that no longer exists) and
-the 2026-12-09 speech, so it cannot measure the current release. The 2026-12-23 synthetic run
+2026-12-09 aligner output (`align_rescore.out`, written by a script that no longer exists), the
+2026-12-17 speech left in `zh.wav`/`en.wav` and 2026-12-09 clip starts hard-coded, so it cannot
+measure the current release. The 2026-12-23 synthetic run
 kept only each sentence's first unit start, so the end of the last word has not been measured
 since 2026-12-09.
 

@@ -26,11 +26,11 @@ come from one run.
   tools' pinned copies `narration-aligner` and `narration-voice`; their files were not compared
   with the catalog's revisions. The voice loaded in 1.4 s and made 27.36 s of Chinese and 30.56 s
   of English speech; the aligner loaded in 0.3 s.
-- **Ticket.** `build/runtime/work/align-onsets-0613-synthetic.log`: queued 18:46:36, admitted
-  19:02:31, released 19:02:50 exit 0. The run wrote its report at 19:02:49 and `onsets` ran at
-  19:03:15.
+- **Ticket.** `build/evidence/align/tickets-20261227/synthetic.log`: queued 18:46:36, admitted
+  19:02:31, released 19:02:50 exit 0. Its `.out` beside it holds the events: the voice and aligner
+  load times, the run's report written at 19:02:49, and the report itself.
 - **Evidence.** `build/evidence/align/align_synthetic-110249.out` (the run's reports) with
-  `zh.wav` and `en.wav` of the same run; `build/evidence/align/align_onsets-110315.out` (the
+  `zh.wav` and `en.wav` of the same run; `build/evidence/align/align_onsets-113048.out` (the
   waveform bounds and the errors). The 2026-12-23 speech is in
   `build/evidence/align/run-20261223-synthetic/`.
 
@@ -59,7 +59,8 @@ positive end error is an overrun. Five sentences in each language; the aligner r
   120 to 500 ms in English, against up to 530 ms on 2026-12-09. The largest is English sentence 5,
   whose aligner end is 29.92 s against a waveform offset of 29.42 s.
 - **Speed and memory.** The aligner took 1.2 s for the 27.36 s Chinese recording (23 times real
-  time) and 0.16 s for the 30.56 s English one (191 times). Peak resident memory was 6.70 GB.
+  time) and 0.16 s for the 30.56 s English one (191 times). Peak resident memory was 6.7 GB,
+  6.68 GB on the Chinese pass and 6.70 GB on the English one.
 - **Conclusion.** On mlx-audio 0.6.13 the 2026-12-09 reading holds: a word's start is placed
   within about one frame of the acoustic onset and is usable; the end of the last word overruns
   by up to half a second and is not usable. `onsets` now reads the newest `synthetic` run and

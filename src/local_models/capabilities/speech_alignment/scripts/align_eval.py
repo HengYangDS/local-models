@@ -104,9 +104,10 @@ def score(aligner, path, text, starts, duration, lang, sentences):
     elapsed = time.perf_counter() - t0
     items = list(result.items)
     expected = sum(len(units(s)) for s in sentences)
-    if not sentences or not expected or len(items) != expected:
+    if not sentences or not expected or len(starts) != len(sentences) or len(items) != expected:
         raise RuntimeError(
-            f"bounds: sentences={len(sentences)} units={len(items)} expected={expected}"
+            f"bounds: sentences={len(sentences)} starts={len(starts)} "
+            f"units={len(items)} expected={expected}"
         )
 
     per_sentence, at = [], 0
@@ -143,6 +144,7 @@ def score(aligner, path, text, starts, duration, lang, sentences):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    screen.event("start", sentences=len(ZH) + len(EN), units=sum(len(units(s)) for s in ZH + EN))
     t0 = time.perf_counter()
     voice = load_tts(VOICE)
     screen.event("voice_loaded", seconds=round(time.perf_counter() - t0, 1))
