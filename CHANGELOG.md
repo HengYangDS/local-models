@@ -20,6 +20,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
   normally after 495 tokens and the math prompt still ended at the cap with an empty `content`
   (the reasoning reached the units digit of 3^100, 1); 21.3 to 23.2 tokens a second by wall
   time, 8.58 to 9.00 GiB resident; the research page and the reference page record it.
+- `potion-code-16m`, the catalog alternative for `code-retrieval`, was measured beside the
+  chosen `blink-code-16m` on this repository with semble 0.9.2 on 2026-12-27 (936 chunks):
+  the two tie on description hit@1 at the default hybrid (0.400) and with reranking off blink
+  is ahead (0.742 against 0.683); `blink_eval.py` gains a `--model` option that records the
+  model in the evidence file.
 
 ### Changed
 

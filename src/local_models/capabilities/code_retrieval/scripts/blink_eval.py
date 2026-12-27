@@ -1,4 +1,5 @@
-"""Measure the static code embedding that semble already uses: minishlab/blink-code-16M-int8.
+"""Measure a static code embedding through semble: minishlab/blink-code-16M-int8 by default,
+or --model.
 
 semble 0.7.4 ranks with a hybrid of this model's cosine scores and BM25; alpha weights the two
 (1.0 = semantic only, 0.0 = BM25 only, None = its own query-type guess). The question here is
@@ -23,6 +24,9 @@ No ticket: CPU only, one model of 16M parameters.
 
 Surveyed 2026-12-12: tool-survey found no skill or CLI that measures a code embedding against a
 repository's own docstrings; semble's index and search are used as they ship.
+
+--model names another semble model (the catalog's potion-code-16m, for example) and is passed to
+SembleIndex.from_path(model_path=...); the evidence file records the resolved model name.
 """
 
 import argparse
@@ -221,6 +225,11 @@ def main() -> None:
         "--max-gold", type=int, default=120, help="Cap per query set, chosen by query hash."
     )
     parser.add_argument("--tag", help="Name for the evidence file (default: blink-<root name>).")
+    parser.add_argument(
+        "--model",
+        help="Model name or path for semble (default: semble's own,"
+        " minishlab/blink-code-16M-int8).",
+    )
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be at least 1")
@@ -228,8 +237,15 @@ def main() -> None:
         parser.error("--max-gold must be at least 1")
     root = Path(args.root).resolve()
 
+    if args.model:
+        model = args.model
+    else:
+        from semble.utils import resolve_model_name
+
+        model = resolve_model_name()
+
     t0 = time.perf_counter()
-    index = SembleIndex.from_path(root, content=ContentType.CODE)
+    index = SembleIndex.from_path(root, content=ContentType.CODE, model_path=model)
     build = round(time.perf_counter() - t0, 1)
     items, symbols = gold(root, index.chunks, args.max_gold)
     if args.limit:
@@ -241,6 +257,7 @@ def main() -> None:
     log(
         event="start",
         root=str(root),
+        model=model,
         chunks=len(index.chunks),
         build_seconds=build,
         gold=len(items),
@@ -275,6 +292,7 @@ def main() -> None:
         json.dumps(
             {
                 "root": str(root),
+                "model": model,
                 "chunks": len(index.chunks),
                 "build_seconds": build,
                 "gold": len(items),

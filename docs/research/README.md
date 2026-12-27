@@ -24,6 +24,7 @@ qualifications; it is not updated afterwards. The current conclusion for each ca
 - `causal-inference`: [Quant-finance candidates for causal inference (2026-12-26)](causal-inference/2026-12-26-quant-finance-candidates.md)
 - `code-completion`: [Quant-finance candidates for code completion (2026-12-26)](code-completion/2026-12-26-quant-finance-candidates.md)
 - `code-retrieval`: [Quant-finance candidates for code retrieval (2026-12-26)](code-retrieval/2026-12-26-quant-finance-candidates.md)
+- `code-retrieval`: [potion-code-16m against blink-code-16m on this repository (2026-12-27)](code-retrieval/2026-12-27-potion-code-16m.md)
 - `computer-use`: [Fara 1.5 first action on a synthetic browser (2026-10-12)](computer-use/2026-10-12-fara-first-action.md)
 - `document-ocr`: [GLM-OCR original checkpoint: one reference recognition (2026-10-12)](document-ocr/2026-10-12-glm-ocr-original-reference.md)
 - `document-ocr`: [Document parsing (OCR) with Qwen4, clean and degraded captures (2026-12-09)](document-ocr/2026-12-09-ocr.md)
