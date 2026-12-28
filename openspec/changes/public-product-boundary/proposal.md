@@ -30,12 +30,12 @@ repository is private while it is public.
 
 ### New Capabilities
 
-None: documentation boundary and decision records; `.openspec.yaml` sets `skip_specs: true`.
+None: the change moves documents and records a decision.
 
 ### Modified Capabilities
 
-The publication specification gains the requirement that a public GitHub peer declares
-`public_distribution`.
+`publication`: the specification gains the requirement that a public GitHub peer declares
+`public_distribution`, through the change's spec delta.
 
 ## Impact
 
@@ -50,8 +50,8 @@ The publication specification gains the requirement that a public GitHub peer de
   `docs/research/workstation/local-model-survey.md`,
   `docs/research/workstation/local-model-survey-at-96gb.md`,
   `docs/research/scenarios/data-department/survey.md`
-- `docs/decisions/dr-0002-research-axes.md`, `docs/decisions/dr-0004-file-names-carry-no-date.md`,
+- `docs/decisions/dr-0004-file-names-carry-no-date.md`,
   `docs/decisions/dr-0005-public-product-boundary.md` (new), `docs/decisions/README.md`
 - `README.md`, `AGENTS.md`, `CHANGELOG.md`
-- `.ethos/release.toml`, `openspec/specs/publication/spec.md`
+- `.ethos/release.toml`, `openspec/changes/public-product-boundary/specs/publication/spec.md`
 - `openspec/changes/public-product-boundary/`

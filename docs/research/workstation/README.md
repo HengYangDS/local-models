@@ -5,7 +5,7 @@ state: canonical
 relations: {}
 ---
 
-# Workstation records
+# Workstation research
 
 Surveys of the local models this workstation can run.
 

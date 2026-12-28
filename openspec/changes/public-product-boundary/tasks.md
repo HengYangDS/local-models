@@ -9,17 +9,19 @@
 ## 2. Product position
 
 - [ ] 2.1 State the product position in README, `docs/README.md`, `docs/research/README.md`,
-      the workstation index and `AGENTS.md`; done when no tracked doc mentions retrospectives,
-      plans or superseded snapshots.
+      the workstation index and `AGENTS.md`; done when no tracked current doc links to or
+      cites the removed work records, apart from the history in `CHANGELOG.md` and the
+      decision records.
 - [ ] 2.2 Replace the three private repository names with neutral wording; done when a search
       for the names in tracked docs finds none.
-- [ ] 2.3 Add DR-0005 and amend DR-0002 and DR-0004; update the decisions index and
-      `CHANGELOG.md`; done when the records agree with the tree.
+- [ ] 2.3 Add DR-0005 and amend DR-0004; update the decisions index and `CHANGELOG.md`;
+      done when the records agree with the tree.
 
 ## 3. Publication
 
-- [ ] 3.1 Declare the GitHub peer's role `public_distribution` and state the public case in
-      the publication specification; done when `ethos status` and the spec validation pass.
+- [ ] 3.1 Declare the GitHub peer's role `public_distribution` and add the public case to the
+      publication specification through the change's spec delta; done when `ethos status` and
+      `openspec validate --all --strict` pass.
 
 ## 4. Checks
 

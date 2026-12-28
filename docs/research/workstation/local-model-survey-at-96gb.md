@@ -517,8 +517,8 @@ there.
 
 ## What to measure next
 
-By the priority rule (how strongly a real project depends on it, times how thin the evidence
-is), not by list coverage:
+By how strongly a real project depends on it, times how thin the evidence is, not by list
+coverage:
 
 1. The two tier packages now on disk, `qwen4-35b-a3b-q8` (32 to 64 GB) and
    `nemotron-3.5-super-vl-120b-a12b-q4-0` (64 to 96 GB), were smoke-tested on 2026-12-18 with
