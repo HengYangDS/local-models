@@ -13,7 +13,7 @@ relations:
 This page maps the open-weight models and libraries a data department uses on one RTX 6000 Pro
 card with 96 GB of VRAM to the capabilities that name their effects. Its scope follows the
 department's own documents: the charter, organisation model, production-quality guide and data
-map in `data-department-recruitment`, and the document index of
+map in the department's private recruitment repository, and the document index of
 `data-department-work-guidelines`. It covers information collection, development and
 production, production operations, analysis and modelling, data science, platform engineering,
 infrastructure, the three cross-cutting functions (paradigm research, product governance and
@@ -394,7 +394,8 @@ Three workload sets for the department:
 ## M. Excluded and unproved
 
 - Read for the scope: the charter, organisation model, production-quality guide and data map of
-  `data-department-recruitment`, and the document index of `data-department-work-guidelines`.
+  the department's private recruitment repository, and the document index of
+  `data-department-work-guidelines`.
   Other documents and the candidate-dev and worktree copies were not read.
 - Not verified: the licences of the two undeclared SiriusAI checkpoints; the per-parser
   licences of `logpai/logparser`; the licence of `logpai/loghub`; the `other` licence of

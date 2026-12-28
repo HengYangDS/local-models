@@ -14,7 +14,7 @@ Machine: Mac17,6, 128 GiB unified memory, 18 cores, macOS Darwin 27.2; 3.9 TiB o
 Runtimes installed: Ollama (app 0.40.21; the resident service was originally 0.40.19), llama.cpp 1.1.1 (its libllama includes the qwen4 architecture), ffmpeg 9.1.
 Already in Ollama: qwen3.8:27b-q4_K_M, qwen3.8:27b-mlx, qwen3-embedding:8b, qwen3-embedding:0.6b.
 
-Companion page: for deployment-oriented model choices, how to start each one, and the pitfalls, see [deployment-practice.md](deployment-practice.md).
+Companion guide: for how to run a model on this host, see [Running on this host](../../guides/running-on-this-host.md).
 
 ## Qwen4-35B-A3B
 
@@ -69,7 +69,7 @@ More sources:
 
 ## How to choose a runtime
 
-- **Ollama**: everyday use and prototypes. One step to run, OpenAI-compatible, tool templates, KV quantization through environment variables. Coarse control over quantization and sampling. Note that the service process inside the app on this host is still 0.40.19, and qwen4 needs 0.40.21; restarting the app is enough, and Hindsight's local calls are briefly interrupted meanwhile. (This originally read "Mem0 and Hindsight"; on 12-13 it was verified that no Mem0 is running on this host any more; see the [coverage snapshot](coverage-snapshot.md).)
+- **Ollama**: everyday use and prototypes. One step to run, OpenAI-compatible, tool templates, KV quantization through environment variables. Coarse control over quantization and sampling. Note that the service process inside the app on this host is still 0.40.19, and qwen4 needs 0.40.21; restarting the app is enough, and Hindsight's local calls are briefly interrupted meanwhile. (This originally read "Mem0 and Hindsight"; on 12-13 it was verified that no Mem0 is running on this host any more.)
 - **llama.cpp / llama-server**: for the newest models and for tuning. KV quantization, speculative decoding (`--spec-type draft-mtp --spec-draft-n-max 2`), MoE expert offload, the finest-grained parameters. 1.1.1 already supports qwen4.
 - **MLX (mlx_lm / mlx-lm.server)**: fastest on a single machine, but the MLX 4-bit package of qwen4 is currently text only, with no vision encoder and no MTP head.
 - **LM Studio**: graphical trial use; only the app is left on this host, and the `lms` command line needs a bootstrap first.

@@ -15,4 +15,4 @@ the shared method for candidate pages is the [survey method](../governance/surve
 
 - [Capabilities](capabilities/README.md): one directory per capability, with its candidates and its dated measurement records.
 - [Scenarios](scenarios/README.md): a department's or a workflow's map from its jobs to capabilities.
-- [Workstation](workstation/README.md): surveys, snapshots and daily retrospectives of the work on this host.
+- [Workstation](workstation/README.md): candidate surveys of the models this host can run.

@@ -26,7 +26,7 @@ and both Laya checkpoints fail Chinese urgency (46.7% and 50.0%).
 The fixtures are `fixtures/zh-intent.json` and `fixtures/zh-urgency.json`. The Laya runs
 are in `build/evidence/loose/` (`eval-*.json`, `laya_zh_*.out`). The Qwen4 runs left no file on
 disk; their numbers rest on the 2026-12-09 research page. The urgency run was repeated end to
-end on 2026-12-14 with the same 29 of 30, as the retrospective of that day records.
+end on 2026-12-14 with the same 29 of 30.
 Native forward pilots of both Laya checkpoints failed their labelled decision quality on
 2026-10-12 under LAYA-Apple 1.6.3 and again on 2026-11-08 under LAYA-Apple 1.7.0
 (`build/evidence/local-ai-evals/`).

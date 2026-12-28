@@ -8,10 +8,10 @@ date: 2026-12-28
 relations: {}
 ---
 
-# DR-0004: File Names Carry No Date Prefix
+# DR-0004: File Names Carry No Date
 
-Purpose: preserve why no tracked file name begins with a date and why host-private paths stay out
-of a public repository.
+Purpose: preserve why no tracked file name carries a date and why host-private paths stay out of
+a public repository.
 
 ## Context
 
@@ -22,10 +22,12 @@ before the page, and a date prefix sorts the tree by day of work rather than by 
 
 ## Decision
 
-- No tracked file name begins with a date. A date lives in the page title and text; a daily
-  retrospective is named `retrospective-YYYY-MM-DD.md`, with the date after the subject.
-- A renamed page's frontmatter subject drops the date prefix; a daily retrospective's subject
-  keeps its date after `retrospective`.
+- No tracked file name carries a date anywhere in its name. A date lives in the page title and
+  text.
+- A renamed page's frontmatter subject drops the date prefix.
+- Amended 2026-12-29: daily retrospectives, working plans and superseded snapshots are not
+  tracked at all, and no tracked file name carries a date anywhere; see
+  [DR-0005](dr-0005-public-product-boundary.md).
 - OpenSpec archive directories keep their tool-generated `YYYY-MM-DD-<change>` names; they are
   read by the OpenSpec tool and are not renamed.
 - Tracked documents use neutral words instead of host-private paths or private-repository names.

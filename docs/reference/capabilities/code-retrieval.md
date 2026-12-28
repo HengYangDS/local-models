@@ -5,7 +5,6 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/workstation/coverage-snapshot.md
     - ../../research/capabilities/code-retrieval/potion-code-16m.md
 ---
 
@@ -55,5 +54,4 @@ teamai-cli. The 2026-12-17 measurements ran on semble 0.9.1; the 2026-12-12 meas
 
 ## Research
 
-- [Model coverage inventory (2026-12-12)](../../research/workstation/coverage-snapshot.md)
 - [potion-code-16m against blink-code-16m on this repository (2026-12-27)](../../research/capabilities/code-retrieval/potion-code-16m.md)

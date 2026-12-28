@@ -1,9 +1,18 @@
 # local-models
 
-Local models on this host: which model does each job, how good the evidence is, and who runs
-it. The repository holds the declared facts, the command that checks them against the host and
-runs the evaluations, the evaluations themselves, and the record of how each conclusion was
-reached.
+`local-models` declares which local model does each job on one workstation, how good the
+evidence is, and who runs it. The repository holds the declared facts, the command that checks
+them against the host and runs the evaluations, the evaluations themselves, and the reference,
+guides and research that record how each conclusion was reached.
+
+## Where to read
+
+- [The documentation](docs/README.md): the reference page of each capability and the consumers,
+  the guides, the governance, the decisions and the research.
+- [The specifications](openspec/specs/): what the catalog, the evaluations, the fixtures, the
+  host check and the publication guarantee.
+- [The Changelog](CHANGELOG.md): what each release changes.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to set up a checkout and run the checks.
 
 ## Layout
 
@@ -36,13 +45,6 @@ local-models eval [<capability> [<evaluation> [its options]]]
 
 None of these loads a model except an evaluation you run. Before running one, read
 [Running on this host](docs/guides/running-on-this-host.md).
-
-## Origin
-
-Moved from an earlier benchmark repository on 2026-12-12, with the SHA-256 of all 52 scripts and documents
-unchanged by the move. Reorganised by capability, in English, on 2026-12-16 and 2026-12-17
-([DR-0001](docs/decisions/dr-0001-capability-layout.md)); the earlier Chinese documents are in
-Git history.
 
 ## Licence
 

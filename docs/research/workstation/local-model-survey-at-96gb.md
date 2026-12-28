@@ -5,7 +5,6 @@ state: canonical
 relations:
   informs:
     - ../../reference/capabilities/README.md
-    - ../../plans/local-models-roadmap.md
 ---
 
 # Local model survey at 96 GB (2026-12-18)
@@ -361,7 +360,7 @@ No consumer needs 3D assets; nothing was run here.
 | `ibm-granite/granite-embedding-97m/311m-multilingual-r2` (04-20)    | 0.1B, 0.3B      | public                                    | Apache-2.0   |
 | `mistralai/Mistral-Multimodal-Embed-1B` (11-18)                     | 1B              | public                                    | see card     |
 | `laion/clap2` (2026-10-26)                                          | see card        | public                                    | Apache-2.0   |
-| `Qwen/Qwen3-Reranker-0.6B/4B/8B` (2025)                             | 0.6B to 8B      | public; the roadmap names it              | Apache-2.0   |
+| `Qwen/Qwen3-Reranker-0.6B/4B/8B` (2025)                             | 0.6B to 8B      | public                                    | Apache-2.0   |
 | `minishlab/blink-code-16M` (chosen), `potion-code-16M`              | 16M             | chosen, measured on CPU                   | see cards    |
 
 Everything here was already under 32 GB; the 27B harrier embedder fits at Q8 (about 28 GB). The
@@ -518,7 +517,7 @@ there.
 
 ## What to measure next
 
-By the roadmap's rule (how strongly a real project depends on it, times how thin the evidence
+By the priority rule (how strongly a real project depends on it, times how thin the evidence
 is), not by list coverage:
 
 1. The two tier packages now on disk, `qwen4-35b-a3b-q8` (32 to 64 GB) and
@@ -533,7 +532,7 @@ is), not by list coverage:
 3. Audio understanding: Qwen3-Omni-30B-A3B (MLX 8-bit 38.8 GB on the hub) or
    Voxtral-Mini-4B-Realtime-2602 where the measured Qwen2-Audio's Chinese emotion is unusable.
 4. Reranking licence: Qwen3-VL-Reranker-8B (Apache-2.0) to replace the non-commercial jina
-   reranker for external delivery; the roadmap already names it.
+   reranker for external delivery.
 5. Video licence: Wan2.2-Animate-2-14B (Apache-2.0) only if a consumer needs a licence-clean
    video model.
 6. Image text: Qwen-Image-2.1 or its Turbo variant, which mflux 0.24.0 already carries.

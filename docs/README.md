@@ -7,8 +7,8 @@ relations: {}
 
 # Documentation
 
-This repository answers one question for this host: **which local model does each job, how good
-is the evidence, and who runs it.** The declared facts (capabilities, models, runtimes,
+`local-models` answers one question for one workstation: **which local model does each job, how
+good is the evidence, and who runs it.** The declared facts (capabilities, models, runtimes,
 consumers, weight records) are in `catalog/`; these pages explain them and keep the record of how
 they were reached. Documents are organised by their role, and below that by capability, scenario or workstation.
 
@@ -19,9 +19,8 @@ they were reached. Documents are organised by their role, and below that by capa
 | [guides/](guides/README.md)                                 | Running on this host and keeping the weights verified                                       | Before the first run, or on another machine                          |
 | [governance/](governance/README.md)                         | What a number must rest on, and how a candidate survey is made                              | Before you measure, report or survey                                 |
 | [decisions/](decisions/README.md)                           | Decisions about the repository itself                                                       | You want to know why it is laid out this way                         |
-| [research/](research/README.md)                             | Current candidates and scenario surveys, dated measurements, and daily retrospectives       | You need candidates, how a number was obtained, or what qualified it |
-| [plans/](plans/README.md)                                   | Dated plans                                                                                 | You pick up the OCR pipeline or the overall roadmap                  |
+| [research/](research/README.md)                             | Candidate surveys, scenario surveys and dated measurement records                           | You need candidates, how a number was obtained, or what qualified it |
 
 Current state lives in one place: the catalog and the reference pages. Candidate pages and
 scenario surveys under `research/` are current and updated in place; dated measurement records
-and retrospectives keep their date and are not updated afterwards.
+keep the date of the run in the title and are not updated afterwards.

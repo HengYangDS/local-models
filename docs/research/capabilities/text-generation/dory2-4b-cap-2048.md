@@ -11,8 +11,8 @@ relations:
 The date is local time (UTC+8); times below are local unless a line says UTC. This page is a
 rerun of the three prompts of the
 [2026-12-26 Dory 2.0-4B smoke](dory2-4b-llama-smoke.md) at a 2,048-token cap instead
-of 700, on the same build, model and server flags. It bears on the retrospective's unproved
-question of whether Dory 2.0-4B answers the math prompt with more than 700 tokens: at 2,048
+of 700, on the same build, model and server flags. It answers the open question of whether
+Dory 2.0-4B answers the math prompt with more than 700 tokens: at 2,048
 tokens the math prompt still ended at the cap inside `reasoning_content` with an empty
 `content`, and the code prompt finished normally. It does not score the answers.
 
@@ -29,8 +29,7 @@ tokens the math prompt still ended at the cap inside `reasoning_content` with an
 - **Model and build.** The same `NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf`
   (`build/runtime/models/text/dory2-4b-bf16/`, 8,243,634,912 bytes) and the same
   `build/runtime/work/llama-dory2/build/bin/llama-server` (`1.2.0-dev`, build 299). The model
-  is not in `catalog/models.toml`; the 12-27 retrospective records the omission as a decision taken
-  under delegation and lists adding it as still waiting on the owner.
+  is not in `catalog/models.toml`; adding it is still waiting on the owner.
 - **Evidence.** `build/evidence/text-generation/dory2-llama-smoke-20261227-cap2048/report.json`
   and `server.log` beside it (both ignored by Git). The run started 04:09:31 UTC and finished
   04:11:34 UTC; the server was ready in 9.1 s.

@@ -8,7 +8,6 @@ relations:
     - ../../research/capabilities/document-ocr/glm-ocr-original-reference.md
     - ../../research/capabilities/document-ocr/ocr.md
     - ../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md
-    - ../../plans/ocr-pipeline-closeout.md
 ---
 
 # Document OCR
@@ -57,4 +56,3 @@ does not depend on mlx-vlm.
 - [GLM-OCR original checkpoint: one reference recognition (2026-10-12)](../../research/capabilities/document-ocr/glm-ocr-original-reference.md)
 - [Document parsing (OCR) with Qwen4, clean and degraded captures (2026-12-09)](../../research/capabilities/document-ocr/ocr.md)
 - [GLM-OCR and its pipeline on mlx-vlm 0.8.6 (2026-12-23)](../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md)
-- [OCR pipeline closeout plan (2026-12-13)](../../plans/ocr-pipeline-closeout.md)

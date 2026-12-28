@@ -40,11 +40,11 @@ are repositories on this host. When a consumer starts or stops running a model,
 | ddwg-film                       | Explainer film of seven documents                         | `speech-recognition`, `speech-alignment`, `speech-synthesis`, as filmkit. The film is designed without music, and its visuals are drawn by code; adding music or motion would use `music-generation` or `video-generation`, which the catalog chooses and no consumer uses yet |
 | `ethos-film`                    | ETHOS introduction film                                   | The same three speech capabilities as filmkit                                                                                                                                                                                                                                  |
 | data-department-work-guidelines | A document set, symmetric in Chinese and English          | `text-generation` (the catalog omits `translation`: the general model translates the whole set in context); `speech-synthesis` for a read-aloud edition                                                                                                                        |
-| dmgr                            | Builds and caches financial data                          | `text-generation` to turn announcements and reports into structured fields; `text-embedding` to find datasets by description                                                                                                                                                   |
-| web-ingestion-benchmark         | Controlled web ingestion and evidence capture             | `text-classification` to tell page types apart, and optionally `text-generation` to check the quality of extracted main text                                                                                                                                                   |
+| a financial-data repository     | Builds and caches financial data                          | `text-generation` to turn announcements and reports into structured fields; `text-embedding` to find datasets by description                                                                                                                                                   |
+| a web-ingestion benchmark       | Controlled web ingestion and evidence capture             | `text-classification` to tell page types apart, and optionally `text-generation` to check the quality of extracted main text                                                                                                                                                   |
 
-None of these six is declared in the catalog. dmgr and web-ingestion-benchmark have no real
-samples yet; the other four have not been connected to a model.
+None of these six is declared in the catalog. The financial-data repository and the web-ingestion
+benchmark have no real samples yet; the other four have not been connected to a model.
 
 ## No model needed
 
@@ -56,7 +56,7 @@ samples yet; the other four have not been connected to a model.
 | openai-responses-proxy      | Compatibility proxy                             | A channel, not a consumer; conformance replays may use a capability as an offline target, and would be declared in the catalog first |
 | openai-responses-proxy-rust | The same proxy rewritten in Rust                | The same reason as the proxy                                                                                                         |
 | architecture-publications   | The models and finished output of several works | A container for works; the works borrow architecture-publisher's side instead                                                        |
-| data-department-recruitment | Recruitment methodology and job packages        | It holds documents and rules; nothing in it calls a model                                                                            |
+| a recruitment repository    | Recruitment methodology and job packages        | It holds documents and rules; nothing in it calls a model                                                                            |
 | symphron                    | Keeps a person's instructions across agents     | It ran `instruction-extraction` here until 2026-12-19; a fixed rule and an agent's command replaced it, without a model              |
 | local-models                | This repository                                 | It declares and checks the models; it runs none for a consumer                                                                       |
 | toolchain-management        | This host's user-level software, declared once  | It compares a declaration with what is installed; nothing in it calls a model                                                        |
@@ -75,7 +75,7 @@ recomputed; in a channel it blurs who is speaking.
 
 **3. Where a model enters a build chain, pin it.** filmkit takes its speech models as pinned
 supplies, and its build is fully offline after `supply`. A project whose output depends on a model
-(architecture-publisher's plates, the guidelines' translation, dmgr's extraction) should take it as
+(architecture-publisher's plates, the guidelines' translation, the financial-data repository's extraction) should take it as
 a supply step with a pinned version, not a call at run time; otherwise the same source run twice
 gives different results. A pin fixes which model runs, not whether its output is right: where a
 model produces times or coordinates, the limits and measurements on its capability page apply, and
@@ -100,7 +100,7 @@ film wants them first, then connect them as a consumer.
 
 ## Unproved
 
-- dmgr's announcement extraction and web-ingestion-benchmark's page classification have no real
-  samples; their accuracy is unknown.
+- The financial-data repository's announcement extraction and the web-ingestion benchmark's page
+  classification have no real samples; their accuracy is unknown.
 - Each capability page lists what remains unproved for that capability;
   [capabilities/README.md](capabilities/README.md) links them all.

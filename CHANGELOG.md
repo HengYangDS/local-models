@@ -53,10 +53,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
-- **BREAKING** No tracked file name begins with a date: measurement records, retrospectives,
-  plans and shortlists are renamed to their subject (retrospectives as
-  `retrospective-YYYY-MM-DD.md`), with links and subjects updated. Host-private paths and
-  private-repository names are replaced with neutral wording in tracked documents.
+- **BREAKING** No tracked file name carries a date: measurement records and shortlists are
+  renamed to their subject, with links and subjects updated. Daily retrospectives, working
+  plans and superseded snapshots are no longer tracked; they stay in local evidence under
+  `build/evidence/`. Host-private paths and private-repository names are replaced with neutral
+  wording in tracked documents.
+- The GitHub publication peer declares the role `public_distribution`, because the repository
+  is public; the publication specification states the public case beside the private one.
 - **BREAKING** Candidate research is one undated `candidates.md` per capability and each scenario
   has one undated `survey.md`; the dated candidate pages and dated surveys are removed and their
   content merged. Dated measurement records keep their dates as evidence.
