@@ -5,9 +5,9 @@ data department (2026-12-27). The owner found the second incomplete after readin
 department's charter and organisation model, and named the standard-component family
 (Grafana, Airflow, Kubernetes, Ansible) as missing. A scan of the Hugging Face API on
 2026-12-28 found that family: Grafana Labs' 27B o11y vision-language model and its judge
-models, PromQL fine-tunes from 0.35B to 1.7B, LogQL fine-tunes at 8B and 12B, Kubernetes
+models, PromQL fine-tunes from 0.35B to 1.7B, LogQL fine-tunes from 8B to 12B, Kubernetes
 triage and operator models from 0.13B to 4B, Ansible, Terraform, Airflow and dbt fine-tunes from
-1.5B to 14B, Sigma/SIEM models, and Datadog's Toto 2.0 family.
+1.5B to 35B, Sigma/SIEM models, and Datadog's Toto 2.0 family.
 
 The repository has grown by appending capabilities and research pages: 42 capabilities, 33
 research directories, and a root research index that repeats every page already listed by each

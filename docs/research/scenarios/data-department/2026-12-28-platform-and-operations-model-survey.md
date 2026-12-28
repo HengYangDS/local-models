@@ -32,8 +32,9 @@ figure is an estimate from the parameter count.
 ## Scope and method
 
 - **Target.** The same one RTX 6000 Pro (96 GB, Blackwell) and three tiers (at most 32 GB, 32 to
-  64 GB, 64 to 96 GB). Tier arithmetic is on the
-  [2026-12-26 survey, section M](../quant-finance/2026-12-26-quant-finance-model-survey.md#m-memory-tiers-and-resident-sets).
+  64 GB, 64 to 96 GB). Tier arithmetic is in the
+  [survey method](../../../governance/surveys.md#memory-tiers); the 2026-12-26 survey's section M
+  holds its workload sets.
 - **Inclusion.** Open-weight models and open-source libraries for the department's work,
   including the tools and languages it configures. Closed models and hosted APIs are left out.
 - **Sources.** Parameter counts, licences, creation dates and download counts come from the
@@ -71,11 +72,11 @@ The 2026-12-28 survey renames and broadens two capabilities instead of adding on
 | Kubernetes                       | kubectl help, triage, root-cause analysis, cost audit  | `code-completion`, `text-classification`, `text-generation` | six Kubernetes fine-tunes                           |
 | Ansible, Terraform, Airflow, dbt | write configuration and pipeline definitions           | `code-completion`                                           | ten configuration fine-tunes                        |
 | Flink SQL, ClickHouse            | SQL dialect authoring                                  | `query-authoring`                                           | four dialect candidates                             |
-| Kafka, on-call SRE               | alert triage, SRE answers                              | `text-classification`                                       | Kafka SRE and on-call classifiers                   |
-| SIEM, Sigma rules                | write detection rules, triage SOC alerts               | `text-generation`, `text-classification`                    | one Sigma-rule model, two SIEM models               |
+| Kafka, on-call SRE               | alert triage, SRE answers                              | `text-classification`, `text-generation`                    | Kafka SRE and on-call classifiers                   |
+| SIEM, Sigma rules                | write detection rules, triage SOC alerts               | `text-generation`                                           | one Sigma-rule model, two SIEM models               |
 | Datadog Toto 2.0                 | forecast numeric series                                | `time-series-forecasting`                                   | six Toto 2.0 checkpoints                            |
 | Spreadsheets                     | choose spreadsheet actions                             | `policy-learning`                                           | two Spreadsheet-RL checkpoints                      |
-| ISO 20022, XBRL, FHIR            | read or tag standard messages and taxonomies           | `text-generation`                                           | three fine-tunes                                    |
+| ISO 20022, XBRL, FHIR            | read or tag standard messages and taxonomies           | `text-generation`, `text-classification`                    | three fine-tunes                                    |
 | Schema matching                  | match columns or fields across schemas                 | `entity-resolution`                                         | two schema matchers                                 |
 | Alert triage, RCA, runbooks      | classify, explain, draft                               | `text-classification`, `text-generation`                    | operations candidates on both pages                 |
 
@@ -100,9 +101,9 @@ The 2026-12-28 survey renames and broadens two capabilities instead of adding on
   root-cause explanations and runbooks are on the
   [operations generation page](../../capabilities/text-generation/2026-12-28-operations-and-standards-candidates.md).
   Log anomaly detection keeps its 2026-12-27 candidates under `anomaly-detection`.
-- **Not found.** No open model was found for OpenTelemetry traces, Prometheus alert-rule
-  authoring, Grafana dashboard JSON as a standalone model, or Span/LogQL beyond the small
-  fine-tunes above.
+- **Not found.** No open model was found for OpenTelemetry traces, writing a Prometheus alert
+  rule from scratch (`o11y-alert-tuner-4b` proposes a patch to an existing rule), Grafana
+  dashboard JSON as a standalone model, or LogQL beyond the small fine-tunes above.
 
 ## D. Infrastructure and pipeline configuration
 
@@ -113,8 +114,8 @@ configuration for a named tool. The rows are on the
 Each candidate is a draft: the tool's own validator still decides whether a manifest,
 playbook, module or DAG is valid.
 
-No vendor open-weight model was found for these tools. The observability pair from Grafana is
-the only vendor-trained family in this survey.
+No vendor open-weight model was found for these tools. The Grafana family is the only
+vendor-trained family in this survey.
 
 ## E. Query authoring: SQL dialects and monitoring languages
 
@@ -142,8 +143,9 @@ the only vendor-trained family in this survey.
 - **Table and chart output.** Table extraction stays `document-ocr` plus
   `visual-understanding`; no open model for chart or dashboard specification was found beyond
   the Grafana agent model.
-- **Standard formats.** ISO 20022, XBRL tagging and FHIR tool calls are on the
-  [operations and standards page](../../capabilities/text-generation/2026-12-28-operations-and-standards-candidates.md).
+- **Standard formats.** ISO 20022 and FHIR tool calls are on the
+  [operations and standards page](../../capabilities/text-generation/2026-12-28-operations-and-standards-candidates.md);
+  XBRL tagging is a closed-label classifier on the operations classification page.
   No FIX or SWIFT message model was found in this scan.
 
 ## G. Data-department verticals revisited
@@ -165,13 +167,13 @@ chart or dashboard specifications; FIX and SWIFT messages.
 
 ## H. Licence red lines
 
-| Category       | Licences                      | New candidates                                                                                                                                                                                                                                             |
-| -------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Commercial use | Apache-2.0, MIT, BSD-3-Clause | Grafana o11y-1-flash, Kubernetes/Ansible/Terraform/Airflow/dbt Apache models, Toto 2.0, Spreadsheet-RL, Agentar, CMB Flink SQL, schema matchers, ISO 20022, XBRL, FHIR, root-cause analyzers, o11y-alert-tuner, on-call classifier, Kafka SRE, SIEM models |
-| Conditional    | llama3, gemma, other          | nl-to-logql llama-3.1-logql (Llama 3), gemma-2-logql (Gemma), lfm2.5-350m-promql, taguser ansible, lanczos dbt LoRA                                                                                                                                        |
-| Non-commercial | none new                      | —                                                                                                                                                                                                                                                          |
-| Undeclared     | no licence field              | granite-ansible, qwen2.5-1.5b-airflow, airflow LoRA, starcoder2 dbt, clickhouse 1.7b, Dumi2025 log anomaly, llama-3.2-3b-sys-log-analysis, gemma-RCA, incident-commander, smollm2-noc-runbooks                                                             |
-| Read the card  | `other`                       | lfm2.5-350m-promql, taguser ansible, lanczos dbt LoRA                                                                                                                                                                                                      |
+| Category       | Licences                      | New candidates                                                                                                                                                                                                                                                        |
+| -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commercial use | Apache-2.0, MIT, BSD-3-Clause | Grafana o11y-1-flash, the Apache-licensed Kubernetes, Terraform, Airflow and dbt models, Toto 2.0, Spreadsheet-RL, Agentar, CMB Flink SQL, schema matchers, ISO 20022, XBRL, FHIR, root-cause analyzers, o11y-alert-tuner, on-call classifier, Kafka SRE, SIEM models |
+| Conditional    | llama3, gemma, other          | nl-to-logql llama-3.1-logql (Llama 3), gemma-2-logql (Gemma), lfm2.5-350m-promql, taguser ansible, lanczos dbt LoRA                                                                                                                                                   |
+| Non-commercial | none new                      | —                                                                                                                                                                                                                                                                     |
+| Undeclared     | no licence field              | granite-ansible, qwen2.5-1.5b-airflow, airflow LoRA, starcoder2 dbt, clickhouse 1.7b, Dumi2025 log anomaly, llama-3.2-3b-sys-log-analysis, gemma-RCA, incident-commander, smollm2-noc-runbooks                                                                        |
+| Read the card  | `other`                       | lfm2.5-350m-promql, taguser ansible, lanczos dbt LoRA                                                                                                                                                                                                                 |
 
 External deliverables use only the commercial-use row. The conditional row needs the full text
 read and its conditions met. Non-commercial and undeclared models stay in internal research
@@ -179,10 +181,10 @@ until replaced.
 
 ## I. Memory tiers
 
-All new candidates fit at most 32 GB at Q4. At BF16, `o11y-1-flash` (about 61 GB) and
-`Agentar-Scale-SQL-Generation-32B` (about 72 GB) sit in the 64 to 96 GB tier; the 14B to 15B
-models (`ansible-galaxy` 14B, `ISO20022` 14.77B, schema-matching 14B) cross into 32 to 64 GB
-at BF16 and fit at most 32 GB at Q8. `o11y-1-flash` fits 32 to 64 GB at Q8 (about 31 GB).
+All new candidates fit at most 32 GB at Q4. At BF16, `Agentar-Scale-SQL-Generation-32B` (about
+72 GB) sits in the 64 to 96 GB tier, and `o11y-1-flash` (about 61 GB) plus the three 14.77B
+models (`ansible-galaxy`, `ISO20022`, schema-matching) cross into 32 to 64 GB. At Q8,
+`o11y-1-flash` (about 31 GB) and the three 14.77B models (about 16 GB) fit at most 32 GB.
 
 ## J. Excluded and unproved
 

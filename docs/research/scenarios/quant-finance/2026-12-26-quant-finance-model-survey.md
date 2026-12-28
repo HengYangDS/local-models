@@ -22,7 +22,7 @@ dated research, and everything else is published metadata or an estimate from th
 count.
 
 Every model kind is mapped to the capability that names its effect. Every capability the
-scenario map names keeps its candidate table under `docs/research/<capability>/`, and the
+scenario map names keeps its candidate table under `docs/research/capabilities/<capability>/`, and the
 sections below link to it. Six kinds had no capability until this page; they are now `omitted` entries in
 `catalog/capabilities.toml`: entity and relation extraction, anomaly and drift detection,
 symbolic regression, causal inference, policy learning and PII redaction. Fine-tuning bases,
@@ -40,9 +40,8 @@ and they stay in the sections or capability pages that name them.
   Hugging Face API, read on 2026-12-25 and 2026-12-26. Library licences come from the GitHub API
   on 2026-12-26. `other` is what the API reports for a custom licence the card must be read for;
   `undeclared` means the card has no licence field, so all rights stay with the author.
-- **Tier positions.** Estimated from the parameter count: BF16 about 2.2 GB per 1B parameters
-  with 10 % overhead, FP8 or Q8 about 1.1, Q4 about 0.6. These are weights only; KV cache,
-  activations and framework overhead come on top. Nothing was measured on an RTX 6000 Pro.
+- **Tier positions.** The [survey method](../../../governance/surveys.md#memory-tiers) holds the
+  estimate rule; nothing was measured on an RTX 6000 Pro.
 - **Limits.** A model the searches did not return is not covered. A parameter count marked "~"
   comes from the card rather than the safetensors header; "n/r" means the API reported none and
   the card gives no figure.
@@ -257,11 +256,7 @@ until replaced.
 | 32 to 64 GB   | Q8 or BF16 of a 27 to 35B model, or Q4 of a 70B vision model, or Q4 of a 35B code model | long-context research, concurrent RAG, higher-quality code                        |
 | 64 to 96 GB   | a 120B-class mixture-of-experts model at 4-bit                                          | the strongest single-card System 2 reasoning; the rest goes to KV and concurrency |
 
-| Precision        | GB per 1B parameters, weights with 10 % overhead |
-| ---------------- | ------------------------------------------------ |
-| BF16             | about 2.2                                        |
-| FP8 or Q8        | about 1.1                                        |
-| Q4, MXFP4, NVFP4 | about 0.6                                        |
+The precision rule is in the [survey method](../../../governance/surveys.md#memory-tiers).
 
 - **Weights.** A mixture-of-experts model takes memory by its total parameters and runs by its
   active parameters.

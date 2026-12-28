@@ -4,15 +4,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ## [Unreleased]
 
-### Changed
-
-- The catalog's Ollama version is now 0.40.26, the version found on this host on 2026-12-28.
-- **BREAKING** `text-to-sql` is renamed to `query-authoring`, one capability for writing a query
-- **BREAKING** `text-to-sql` is renamed to `query-authoring`, one capability for writing a query
-  in SQL, PromQL, LogQL and other query languages; `code-completion` now covers code or
-  configuration for a named tool. Research is grouped by axis under `docs/research/capabilities/`,
-  `docs/research/scenarios/` and `docs/research/workstation/`, and each directory keeps one index.
-
 ### Added
 
 - A 2026-12-28 data-department survey covers the standard-component model family (Grafana,
@@ -62,6 +53,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
+- The catalog's Ollama version is now 0.40.26, the version found on this host on 2026-12-28.
+- **BREAKING** `text-to-sql` is renamed to `query-authoring`, one capability for writing a query
+  in SQL, PromQL, LogQL and other query languages; `code-completion` now covers code or
+  configuration for a named tool. Research is grouped by axis under
+  `docs/research/capabilities/`, `docs/research/scenarios/` and `docs/research/workstation/`,
+  and each directory keeps one index.
 - The repository moves to ETHOS 0.3.0-beta.2 (`rebind-ethos-0-3-0-beta-2`): the pin in
   `.config/mise/config.toml` and the `.config/mise/mise.lock` entry move from 0.3.0-beta.1,
   which brings the pre-push hook fix and the transform repair.

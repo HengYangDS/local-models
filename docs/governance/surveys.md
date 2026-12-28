@@ -3,7 +3,7 @@ subject: local-models:governance:surveys
 role: policy
 state: canonical
 relations:
-  informs: ../../docs/research/README.md
+  informs: ../research/README.md
 ---
 
 # Survey method

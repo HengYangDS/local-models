@@ -16,15 +16,15 @@ on 2026-12-28. No model was downloaded or measured on this host; the tier follow
 
 ## Monitoring and logging queries
 
-| Model                               | Params | Licence    | Tier                                               | Note                                                     |
-| ----------------------------------- | ------ | ---------- | -------------------------------------------------- | -------------------------------------------------------- |
-| grafanalabs/o11y-1-flash            | 27.78B | Apache-2.0 | 64–96 at BF16 about 61 GB; 32–64 at Q8 about 31 GB | vision-language agent; queries, dashboards and incidents |
-| AsyncBuilds/qwen3-1.7b-promql       | 1.7B   | Apache-2.0 | ≤32                                                | QLoRA on Qwen3-1.7B, about 6,400 PromQL instructions     |
-| lazos/qwen3-0.6b-promql             | 0.60B  | Apache-2.0 | ≤32                                                | PromQL from natural language                             |
-| lazos/lfm2.5-350m-promql            | 0.35B  | other      | ≤32                                                | PromQL; read the LFM licence                             |
-| NiekWork/gemma-3-12b-logql-finetune | 12B    | Apache-2.0 | ≤32 at Q4 about 7 GB; 32–64 at BF16 about 26 GB    | LogQL fine-tune                                          |
-| nl-to-logql/llama-3.1-logql         | 8B     | llama3     | ≤32                                                | experimental LogQL, Hermes-3 Llama 3.1 8B base           |
-| nl-to-logql/gemma-2-logql           | 9B     | gemma      | ≤32                                                | experimental LogQL, Gemma 2 9B base                      |
+| Model                               | Params | Licence    | Tier                                             | Note                                                     |
+| ----------------------------------- | ------ | ---------- | ------------------------------------------------ | -------------------------------------------------------- |
+| grafanalabs/o11y-1-flash            | 27.78B | Apache-2.0 | 32–64 at BF16 about 61 GB; ≤32 at Q8 about 31 GB | vision-language agent; queries, dashboards and incidents |
+| AsyncBuilds/qwen3-1.7b-promql       | 1.7B   | Apache-2.0 | ≤32                                              | QLoRA on Qwen3-1.7B, about 6,400 PromQL instructions     |
+| lazos/qwen3-0.6b-promql             | 0.60B  | Apache-2.0 | ≤32                                              | PromQL from natural language                             |
+| lazos/lfm2.5-350m-promql            | 0.35B  | other      | ≤32                                              | PromQL; read the LFM licence                             |
+| NiekWork/gemma-3-12b-logql-finetune | 12B    | Apache-2.0 | ≤32                                              | LogQL fine-tune                                          |
+| nl-to-logql/llama-3.1-logql         | 8B     | llama3     | ≤32                                              | experimental LogQL, Hermes-3 Llama 3.1 8B base           |
+| nl-to-logql/gemma-2-logql           | 9B     | gemma      | ≤32                                              | experimental LogQL, Gemma 2 9B base                      |
 
 ## SQL dialects
 
@@ -37,6 +37,8 @@ on 2026-12-28. No model was downloaded or measured on this host; the tier follow
 
 ## Notes
 
+- `grafanalabs/o11y-1-flash-gguf` (2,181 downloads) and `grafanalabs/o11y-1-flash-fp8`
+  (493 downloads) are quantised repositories of the same model and licence.
 - The monitoring models write a query from a description; a page that needs the live metric
   catalogue is a tool-use job, not a single call. `grafanalabs/o11y-1-flash` is the only
   official vendor model in this group and spans queries, dashboards and incident work.

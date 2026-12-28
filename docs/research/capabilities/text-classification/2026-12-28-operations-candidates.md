@@ -17,20 +17,17 @@ read on 2026-12-28. No model was downloaded or measured on this host; the tier f
 
 ## Candidates
 
-| Model                                                      | Params | Licence    | Tier                  | Note                                |
-| ---------------------------------------------------------- | ------ | ---------- | --------------------- | ----------------------------------- |
-| bismigel/o11y-alert-tuner-4b                               | 4B     | Apache-2.0 | ≤32                   | triage assistant; proposes changes  |
-| akashkuushwahaa/oncall-triage-qwen3-0.6b-GGUF              | 0.60B  | Apache-2.0 | ≤32                   | names one of 10 faults, or unknown  |
-| rachitst/oncall-ai-incident-classifier                     | 0.49B  | Apache-2.0 | ≤32                   | on-call incident classifier         |
-| mradermacher/gemma-4-E4B-it-SRE-GGUF                       | n/r    | Apache-2.0 | ≤32                   | SRE assistant                       |
-| aywengo/kafka-sre-gemma4-31b-gguf                          | 31B    | Apache-2.0 | ≤32 at Q4 about 19 GB | Kafka SRE                           |
-| Dumi2025/log-anomaly-detection-model-new                   | 0.12B  | undeclared | ≤32                   | log anomaly classifier              |
-| mradermacher/llama-3.2-3b-sys-log-analysis-v1-GGUF         | 3B     | undeclared | ≤32                   | system log analysis                 |
-| kenhktsui/llm-data-textbook-quality-fasttext-classifier-v2 | n/r    | MIT        | ≤32                   | fastText data-quality classifier    |
-| SangeetaU/data-quality-judge                               | n/r    | Apache-2.0 | ≤32                   | data-quality judge; Qwen3.5-4B base |
-
-| HyperionGrayAI/cybermodels-soc-detection-siem-8b | 8B | Apache-2.0 | ≤32 | SOC detection; Qwen3-8B base |
-| srandev/siem-triage-35b-th | 35.11B | Apache-2.0 | ≤32 at Q4 about 21 GB | SIEM triage |
+| Model                                                      | Params | Licence    | Tier | Note                                          |
+| ---------------------------------------------------------- | ------ | ---------- | ---- | --------------------------------------------- |
+| bismigel/o11y-alert-tuner-4b                               | 4B     | Apache-2.0 | ≤32  | triage assistant; proposes changes            |
+| akashkuushwahaa/oncall-triage-qwen3-0.6b-GGUF              | 0.60B  | Apache-2.0 | ≤32  | names one of 10 faults, or unknown            |
+| rachitst/oncall-ai-incident-classifier                     | 0.49B  | Apache-2.0 | ≤32  | on-call incident classifier                   |
+| Sandeshparjanya/k8s-rca-qwen3.5-4b-GGUF                    | 4B     | Apache-2.0 | ≤32  | Kubernetes pod-failure root cause, 15 classes |
+| Dumi2025/log-anomaly-detection-model-new                   | 0.12B  | undeclared | ≤32  | log anomaly classifier                        |
+| mradermacher/llama-3.2-3b-sys-log-analysis-v1-GGUF         | 3B     | undeclared | ≤32  | system log analysis                           |
+| kenhktsui/llm-data-textbook-quality-fasttext-classifier-v2 | n/r    | MIT        | ≤32  | fastText data-quality classifier              |
+| SangeetaU/data-quality-judge                               | n/r    | Apache-2.0 | ≤32  | data-quality judge; Qwen3.5-4B base           |
+| TextLayerAI/qwen3.5-0.8b-xbrl-tagging-lora                 | 0.8B   | Apache-2.0 | ≤32  | XBRL tagging; 139-concept set                 |
 
 ## Notes
 
@@ -41,6 +38,8 @@ read on 2026-12-28. No model was downloaded or measured on this host; the tier f
   classifier here is the label-producing part.
 - `akashkuushwahaa/oncall-triage-qwen3-0.6b-GGUF` names ten faults from one demo application
   and returns `unknown` otherwise; it is a pattern, not a general model.
+- `TextLayerAI/qwen3.5-0.8b-xbrl-tagging-lora` tags financial facts over a closed 139-concept
+  set (FiNER-139), so it is a classifier, not free-text generation.
 - `Dumi2025/log-anomaly-detection-model-new` and
   `mradermacher/llama-3.2-3b-sys-log-analysis-v1-GGUF` declare no licence field.
 - No candidate was measured on this host or on the department's own alerts.

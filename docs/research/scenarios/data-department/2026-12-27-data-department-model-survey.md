@@ -23,9 +23,9 @@ infrastructure and the three cross-cutting functions (paradigm research, product
 and operations delivery). The owner named production operations as a missing scenario.
 
 Every job is mapped to the capability that names its effect. Capabilities the 2026-12-26
-survey already listed keep their candidate tables under `docs/research/<capability>/` and are
+survey already listed keep their candidate tables under `docs/research/capabilities/<capability>/` and are
 linked here. Three jobs had no capability until this page; they are now `omitted` entries in
-`catalog/capabilities.toml`: text-to-SQL, entity resolution and web extraction. Log anomaly
+`catalog/capabilities.toml`: query authoring, entity resolution and web extraction. Log anomaly
 detection and log parsing are the log-text case of the existing `anomaly-detection` capability
 and have a dated candidate page there. Orchestration, storage, catalog, lineage, quality-check
 and database products are tools a model sits beside, not capabilities; the map says so.
@@ -49,9 +49,8 @@ every memory figure is an estimate from the parameter count.
   Hugging Face API read on 2026-12-27. Library licences, stars and last push come from the
   GitHub API on 2026-12-27. `undeclared` means the card has no licence field, so all rights
   stay with the author; `other` is a custom licence the card must be read for.
-- **Tier positions.** Estimated from the parameter count: BF16 about 2.2 GB per 1B parameters
-  with 10 % overhead, FP8 or Q8 about 1.1, Q4 about 0.6. These are weights only; KV cache,
-  activations and framework overhead come on top. Nothing was measured on an RTX 6000 Pro.
+- **Tier positions.** The [survey method](../../../governance/surveys.md#memory-tiers) holds the
+  estimate rule; nothing was measured on an RTX 6000 Pro.
 - **Limits.** A model the searches did not return is not covered. Published benchmark results
   are not quoted as host evidence.
 
@@ -342,7 +341,7 @@ Three workload sets for the department:
 
 - [Quant-finance models for one RTX 6000 Pro (2026-12-26)](../quant-finance/2026-12-26-quant-finance-model-survey.md)
 - [Local model survey at 96 GB (2026-12-18)](../../workstation/2026-12-18-local-model-survey-at-96gb.md)
-- New capability candidates: [text-to-SQL](../../capabilities/query-authoring/2026-12-27-data-department-candidates.md),
+- New capability candidates: [SQL query authoring](../../capabilities/query-authoring/2026-12-27-data-department-candidates.md),
   [entity resolution](../../capabilities/entity-resolution/2026-12-27-data-department-candidates.md),
   [web extraction](../../capabilities/web-extraction/2026-12-27-data-department-candidates.md),
   [log anomaly detection and log parsing](../../capabilities/anomaly-detection/2026-12-27-data-department-candidates.md)

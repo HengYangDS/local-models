@@ -15,17 +15,25 @@ names under `text-generation`. Parameter counts and licences come from the Huggi
 on 2026-12-28. No model was downloaded or measured on this host; the tier follows the
 [survey method](../../../governance/surveys.md).
 
-## Incident and runbook candidates
+## Incident, runbook and SRE candidates
 
-| Model                                                       | Params | Licence    | Tier | Note                       |
-| ----------------------------------------------------------- | ------ | ---------- | ---- | -------------------------- |
-| anserinfo/root-cause-analyzer-long-desc-qwen2.5-7b-instruct | 7B     | Apache-2.0 | ≤32  | root-cause explanation     |
-| anserinfo/root-cause-analyzer-long                          | 7B     | Apache-2.0 | ≤32  | same family                |
-| siddharth797/gemma-RCA-GGUF                                 | n/r    | undeclared | ≤32  | root-cause analysis        |
-| mradermacher/incident-commander-qwen3-1.7b-grpo-shaped-GGUF | 1.7B   | undeclared | ≤32  | incident commander         |
-| sudhanshu/smollm2-noc-runbooks                              | n/r    | undeclared | ≤32  | NOC runbooks; SmolLM2 base |
+| Model                                                       | Params | Licence    | Tier                  | Note                       |
+| ----------------------------------------------------------- | ------ | ---------- | --------------------- | -------------------------- |
+| anserinfo/root-cause-analyzer-long-desc-qwen2.5-7b-instruct | 7B     | Apache-2.0 | ≤32                   | root-cause explanation     |
+| anserinfo/root-cause-analyzer-long                          | 7B     | Apache-2.0 | ≤32                   | same family                |
+| siddharth797/gemma-RCA-GGUF                                 | n/r    | undeclared | ≤32                   | root-cause analysis        |
+| mradermacher/incident-commander-qwen3-1.7b-grpo-shaped-GGUF | 1.7B   | undeclared | ≤32                   | incident commander         |
+| sudhanshu/smollm2-noc-runbooks                              | n/r    | undeclared | ≤32                   | NOC runbooks; SmolLM2 base |
+| mradermacher/gemma-4-E4B-it-SRE-GGUF                        | n/r    | Apache-2.0 | ≤32                   | SRE assistant              |
+| aywengo/kafka-sre-gemma4-31b-gguf                           | 31B    | Apache-2.0 | ≤32 at Q4 about 19 GB | Kafka SRE                  |
 
-| SASVAAI/Gemma-4-26B-A4B-sigma-rules | 25.81B | Apache-2.0 | ≤32 at Q4 about 15 GB | Sigma detection rules writer |
+## Security-operations candidates
+
+| Model                                            | Params | Licence    | Tier                  | Note                         |
+| ------------------------------------------------ | ------ | ---------- | --------------------- | ---------------------------- |
+| SASVAAI/Gemma-4-26B-A4B-sigma-rules              | 25.81B | Apache-2.0 | ≤32 at Q4 about 15 GB | Sigma detection rules writer |
+| HyperionGrayAI/cybermodels-soc-detection-siem-8b | 8B     | Apache-2.0 | ≤32                   | SOC detection; Qwen3-8B base |
+| srandev/siem-triage-35b-th                       | 35.11B | Apache-2.0 | ≤32 at Q4 about 21 GB | SIEM triage                  |
 
 ## Standard-format candidates
 
@@ -39,9 +47,10 @@ on 2026-12-28. No model was downloaded or measured on this host; the tier follow
 
 - Root-cause explanations are free text; when the output is one of a fixed label set the
   candidate belongs to `text-classification`.
-- ISO 20022, XBRL and FHIR are standard message or taxonomy formats; the models are fine-tunes
-  on those schemas. The XBRL page is a LoRA on Qwen3.5-0.8B; the FHIR model is a tool-call
-  fine-tune. No vendor weights for these standards were found in this scan.
+- ISO 20022 and FHIR are standard message formats; the models are fine-tunes on those
+  schemas. The FHIR model is a tool-call fine-tune. XBRL tagging is a closed-label classifier
+  and sits on the operations classification page. No vendor weights for these standards were
+  found in this scan.
 - `siddharth797/gemma-RCA-GGUF`, `mradermacher/incident-commander-qwen3-1.7b-grpo-shaped-GGUF`
   and `sudhanshu/smollm2-noc-runbooks` declare no licence field.
 - No candidate was measured on this host.

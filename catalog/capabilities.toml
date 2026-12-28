@@ -106,7 +106,7 @@ reason = "No consumer needs to operate an interface."
 [code-completion]
 effect = "Write or complete code or configuration for a named tool."
 status = "omitted"
-reason = "No consumer that uses a model produces code; coding agents write it."
+reason = "No consumer that uses a model produces code or configuration; coding agents write it."
 
 [translation]
 effect = "Translate between languages with a dedicated model."
