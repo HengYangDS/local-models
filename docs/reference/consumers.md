@@ -12,7 +12,7 @@ Who uses a local model on this host, and who may. A consumer that runs a model t
 in [catalog/consumers.toml](../../catalog/consumers.toml): the capabilities it uses, the file and
 key of each pin, the settings it sends to a shared runtime and the files of this repository it
 starts. `local-models doctor` checks those declarations against the host. The canonical
-repositories under `~/projects` that carry an `.ethos/` directory and run no model yet come next,
+repositories on this host that carry an `.ethos/` directory and run no model yet come next,
 with the capabilities they would use; their `-candidate-dev` worktrees are not listed. Those
 that should not be connected to a model come last. Each capability's model and measured numbers
 are in [capabilities/README.md](capabilities/README.md) and its page; this page names capability
@@ -29,7 +29,7 @@ keys, not models. A first version was written on 2026-12-10 and is in git histor
 | semble          | `code-retrieval`                                             |
 
 hindsight, opencode and semble are not repositories on this host; filmkit and rethinking-work
-are repositories under `~/projects`. When a consumer starts or stops running a model,
+are repositories on this host. When a consumer starts or stops running a model,
 `catalog/consumers.toml` changes first and this table follows it.
 
 ## May need a model, none yet

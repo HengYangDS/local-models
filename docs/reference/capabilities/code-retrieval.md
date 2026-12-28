@@ -5,8 +5,8 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/workstation/2026-12-12-coverage-snapshot.md
-    - ../../research/capabilities/code-retrieval/2026-12-27-potion-code-16m.md
+    - ../../research/workstation/coverage-snapshot.md
+    - ../../research/capabilities/code-retrieval/potion-code-16m.md
 ---
 
 # Code retrieval
@@ -55,5 +55,5 @@ teamai-cli. The 2026-12-17 measurements ran on semble 0.9.1; the 2026-12-12 meas
 
 ## Research
 
-- [2026-12-12-coverage-snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md)
-- [2026-12-27-potion-code-16m](../../research/capabilities/code-retrieval/2026-12-27-potion-code-16m.md)
+- [2026-12-12-coverage-snapshot](../../research/workstation/coverage-snapshot.md)
+- [2026-12-27-potion-code-16m](../../research/capabilities/code-retrieval/potion-code-16m.md)

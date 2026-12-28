@@ -72,7 +72,7 @@ throughout (「本仓库可以纯英文」).
 - Pages may no longer carry a current fact that the catalog holds; the command's `doctor` verb
   compares the catalog with the host.
 - Dated records keep the content of their day; their Chinese originals remain in Git history.
-- The absorption of `~/projects/local-ai-evals` and the rebuild of the ACE-Step and ltx-2-mlx
+- The absorption of the earlier local evaluation repository and the rebuild of the ACE-Step and ltx-2-mlx
   environments are separate Changes.
 
 ## Evidence and Revisit

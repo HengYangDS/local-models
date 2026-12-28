@@ -5,14 +5,14 @@ state: canonical
 relations:
   informs:
     - ../../../reference/capabilities/README.md
-    - ../../workstation/2026-12-18-local-model-survey-at-96gb.md
+    - ../../workstation/local-model-survey-at-96gb.md
 ---
 
 # Quant-finance models for one RTX 6000 Pro
 
 This page surveys the open-weight model kinds a quant-finance department uses on one RTX 6000
 Pro card with 96 GB of VRAM. The capability survey of
-[2026-12-18](../../workstation/2026-12-18-local-model-survey-at-96gb.md) and the capability
+[2026-12-18](../../workstation/local-model-survey-at-96gb.md) and the capability
 reference pages cover the host's general jobs; this page gathers the finance-specific families
 and the tools beside them into one scenario map: finance-tuned classifiers and LLMs, finance
 embeddings, candlestick and time-series foundation models, tabular models, reinforcement-learning
@@ -294,7 +294,7 @@ Three workload sets:
 
 ## Related pages
 
-- [Local model survey at 96 GB (2026-12-18)](../../workstation/2026-12-18-local-model-survey-at-96gb.md)
+- [Local model survey at 96 GB (2026-12-18)](../../workstation/local-model-survey-at-96gb.md)
 - Capability candidates for the kinds this page added:
   [entity and relation extraction](../../capabilities/entity-relation-extraction/candidates.md),
   [anomaly and drift detection](../../capabilities/anomaly-detection/candidates.md),
@@ -312,4 +312,4 @@ Three workload sets:
   [code-retrieval](../../../reference/capabilities/code-retrieval.md),
   [text-generation](../../../reference/capabilities/text-generation.md),
   [visual-understanding](../../../reference/capabilities/visual-understanding.md)
-- [System One decision models, intent routing and urgency (2026-12-09)](../../capabilities/text-classification/2026-12-09-decision-models-and-intent.md)
+- [System One decision models, intent routing and urgency (2026-12-09)](../../capabilities/text-classification/decision-models-and-intent.md)

@@ -6,8 +6,8 @@ relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
     - ../../research/capabilities/video-generation/candidates.md
-    - ../../research/capabilities/video-generation/2026-12-09-ltx.md
-    - ../../research/capabilities/video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/video-generation/ltx.md
+    - ../../research/capabilities/video-generation/video-listening-on-mlx-audio-0-6-13.md
 ---
 
 # Video generation
@@ -45,5 +45,5 @@ quality between the pipelines is not compared objectively.
 ## Research
 
 - [candidates](../../research/capabilities/video-generation/candidates.md)
-- [2026-12-09-ltx](../../research/capabilities/video-generation/2026-12-09-ltx.md)
-- [2026-12-24-video-listening-on-mlx-audio-0-6-13](../../research/capabilities/video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md)
+- [2026-12-09-ltx](../../research/capabilities/video-generation/ltx.md)
+- [2026-12-24-video-listening-on-mlx-audio-0-6-13](../../research/capabilities/video-generation/video-listening-on-mlx-audio-0-6-13.md)

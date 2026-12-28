@@ -23,6 +23,6 @@ or measured on this host unless a note says so.
 ## Notes
 
 - The catalog's chosen model is `EmbeddingGemma 2 4-bit`, measured on the
-  [multimodal embedding research page](2026-12-09-embeddinggemma-2.md).
+  [multimodal embedding research page](embeddinggemma-2.md).
 - Text-only embeddings are on the [text-embedding candidates page](../text-embedding/candidates.md).
 - Multimodal reranking is on the [reranking candidates page](../reranking/candidates.md).

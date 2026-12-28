@@ -5,8 +5,8 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/capabilities/text-classification/2026-10-12-typed-decision-shortlist-and-laya-pilot.md
-    - ../../research/capabilities/text-classification/2026-12-09-decision-models-and-intent.md
+    - ../../research/capabilities/text-classification/typed-decision-shortlist-and-laya-pilot.md
+    - ../../research/capabilities/text-classification/decision-models-and-intent.md
 ---
 
 # Text classification
@@ -43,5 +43,5 @@ all four need a ticket.
 
 ## Research
 
-- [2026-10-12-typed-decision-shortlist-and-laya-pilot](../../research/capabilities/text-classification/2026-10-12-typed-decision-shortlist-and-laya-pilot.md)
-- [2026-12-09-decision-models-and-intent](../../research/capabilities/text-classification/2026-12-09-decision-models-and-intent.md)
+- [2026-10-12-typed-decision-shortlist-and-laya-pilot](../../research/capabilities/text-classification/typed-decision-shortlist-and-laya-pilot.md)
+- [2026-12-09-decision-models-and-intent](../../research/capabilities/text-classification/decision-models-and-intent.md)

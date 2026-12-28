@@ -6,7 +6,7 @@ relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
     - ../../research/capabilities/image-generation/candidates.md
-    - ../../research/capabilities/image-generation/2026-12-09-image-generation.md
+    - ../../research/capabilities/image-generation/image-generation.md
 ---
 
 # Image generation
@@ -32,4 +32,4 @@ Three prompts each, 4-bit weights, peak memory 4.8 and 6.4 GB. Evidence:
 ## Research
 
 - [candidates](../../research/capabilities/image-generation/candidates.md)
-- [2026-12-09-image-generation](../../research/capabilities/image-generation/2026-12-09-image-generation.md)
+- [2026-12-09-image-generation](../../research/capabilities/image-generation/image-generation.md)

@@ -11,5 +11,5 @@ The multimodal retrieval shortlist from the absorbed record, and the measurement
 EmbeddingGemma 2.
 
 - [Candidates](candidates.md)
-- [Multimodal retrieval shortlist: EmbeddingGemma 2 and jina-embeddings-v5-omni-small (2026-10-12)](2026-10-12-embeddinggemma-2-and-jina-omni.md)
-- [Multimodal embedding: EmbeddingGemma 2, 4-bit (2026-12-09)](2026-12-09-embeddinggemma-2.md)
+- [Multimodal retrieval shortlist: EmbeddingGemma 2 and jina-embeddings-v5-omni-small (2026-10-12)](embeddinggemma-2-and-jina-omni.md)
+- [Multimodal embedding: EmbeddingGemma 2, 4-bit (2026-12-09)](embeddinggemma-2.md)

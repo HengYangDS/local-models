@@ -42,11 +42,11 @@ dated candidate research, where a survey names any, is under
 has a model installed and no measurement; `computer-use` has no consumer. Instruction
 extraction was measured and, until 2026-12-19, used; its
 [research pages](../../research/capabilities/instruction-extraction/README.md) keep the numbers.
-The 2026-12-12 [coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md)
+The 2026-12-12 [coverage snapshot](../../research/workstation/coverage-snapshot.md)
 keeps the earlier candidates, and the 2026-12-18 [local model survey at 96
-GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md) lists the candidates up
+GB](../../research/workstation/local-model-survey-at-96gb.md) lists the candidates up
 to 96 GB for every capability the catalog then listed. For `computer-use`, the 2026-10-12
-[Fara pilot](../../research/capabilities/computer-use/2026-10-12-fara-first-action.md) records
+[Fara pilot](../../research/capabilities/computer-use/fara-first-action.md) records
 one first action of `fara-1-5-4b` and does not qualify it.
 
 ## Reading the numbers

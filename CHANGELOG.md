@@ -53,6 +53,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
+- **BREAKING** No tracked file name begins with a date: measurement records, retrospectives,
+  plans and shortlists are renamed to their subject (retrospectives as
+  `retrospective-YYYY-MM-DD.md`), with links and subjects updated. Host-private paths and
+  private-repository names are replaced with neutral wording in tracked documents.
 - **BREAKING** Candidate research is one undated `candidates.md` per capability and each scenario
   has one undated `survey.md`; the dated candidate pages and dated surveys are removed and their
   content merged. Dated measurement records keep their dates as evidence.
@@ -95,7 +99,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - One reference page per capability under `docs/reference/capabilities/`, and the evidence rules in `docs/governance/evidence.md`.
 - The proof's two code gates, `static` (Ruff) and `behavior` (the suite with coverage), declared in `.ethos/profile.toml`.
 - `.ethos/release.toml`, which declares the private GitHub repository as the one publication peer.
-- The dated pilots and candidate shortlist of `~/projects/local-ai-evals`, as research pages under `docs/research/<capability>/` with their evidence under `build/evidence/local-ai-evals/`, and the shared fixtures `fixtures/asr/{jfk.wav,reference.json,LICENSE}` and `fixtures/tts/reference.json`.
+- The dated pilots and candidate shortlist of the earlier local evaluation repository, as research pages under `docs/research/<capability>/` with their evidence under `build/evidence/local-ai-evals/`, and the shared fixtures `fixtures/asr/{jfk.wav,reference.json,LICENSE}` and `fixtures/tts/reference.json`.
 - `catalog/models.toml` declares `qwen3-asr-1-7b-original`, and completes the revision and licence of `nemotron-asr-streaming-0-6b`, `fara-1-5-4b`, `laya-typed-decisions` and `laya-multilingual`.
 - Three evidence rules in `docs/governance/evidence.md`: a fixture pass is not a qualification, the parent recomputes the score from raw output, and every run binds the inputs it rests on.
 - `local_models.core.paths.models()` gives the directory of a downloaded weights package.
@@ -111,7 +115,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - The review page substitutes its four placeholders in one pass.
 - `project_items` and `proposals` parse arguments with `argparse`; `score` handles zero and one judged row; `judge_items --check` accepts an empty source; `eval_set.boundary` refuses empty rows; `project_items` refuses an empty source.
 - Duplicate imports and repeated path inserts are removed from the measurement scripts; `reorder_regions` and `symphron_samples` drop their `--selftest` entry points, whose checks live in the test suite.
-- The text-embedding shortlist page names where the evaluator's repository is archived instead of the removed `~/projects/local-ai-evals`.
+- The text-embedding shortlist page names where the evaluator's repository is archived instead of the removed the earlier local evaluation repository.
 
 ### Changed
 

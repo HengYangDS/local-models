@@ -39,7 +39,7 @@ None of these loads a model except an evaluation you run. Before running one, re
 
 ## Origin
 
-Moved from `~/qwen4-bench` on 2026-12-12, with the SHA-256 of all 52 scripts and documents
+Moved from an earlier benchmark repository on 2026-12-12, with the SHA-256 of all 52 scripts and documents
 unchanged by the move. Reorganised by capability, in English, on 2026-12-16 and 2026-12-17
 ([DR-0001](docs/decisions/dr-0001-capability-layout.md)); the earlier Chinese documents are in
 Git history.

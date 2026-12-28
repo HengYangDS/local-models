@@ -5,9 +5,9 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/capabilities/music-generation/2026-10-12-ace-step-pipeline-decision.md
-    - ../../research/capabilities/music-generation/2026-12-09-ace-step.md
-    - ../../research/capabilities/music-generation/2026-12-24-music-transcription-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/music-generation/ace-step-pipeline-decision.md
+    - ../../research/capabilities/music-generation/ace-step.md
+    - ../../research/capabilities/music-generation/music-transcription-on-mlx-audio-0-6-13.md
 ---
 
 # Music generation
@@ -44,6 +44,6 @@ re-run after the rebuild.
 
 ## Research
 
-- [2026-10-12-ace-step-pipeline-decision](../../research/capabilities/music-generation/2026-10-12-ace-step-pipeline-decision.md)
-- [2026-12-09-ace-step](../../research/capabilities/music-generation/2026-12-09-ace-step.md)
-- [2026-12-24-music-transcription-on-mlx-audio-0-6-13](../../research/capabilities/music-generation/2026-12-24-music-transcription-on-mlx-audio-0-6-13.md)
+- [2026-10-12-ace-step-pipeline-decision](../../research/capabilities/music-generation/ace-step-pipeline-decision.md)
+- [2026-12-09-ace-step](../../research/capabilities/music-generation/ace-step.md)
+- [2026-12-24-music-transcription-on-mlx-audio-0-6-13](../../research/capabilities/music-generation/music-transcription-on-mlx-audio-0-6-13.md)

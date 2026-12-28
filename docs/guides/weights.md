@@ -9,7 +9,7 @@ relations:
 # Weights this repository downloads
 
 Most models on this host are stored by their runtime: Ollama's store and the Hugging Face cache,
-recorded in `~/projects/agentic-workstation-notes/models.md`. Six packages were downloaded by
+recorded in the host notes repository. Six packages were downloaded by
 this repository itself, under `build/runtime/models/` (ignored by Git): the two image packages
 in `image/`, and the video and music packages in `video/` and `music/`. Each is pinned to a
 revision and recorded file by file, so a changed or truncated file is found before it is used.

@@ -5,10 +5,10 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/capabilities/document-ocr/2026-10-12-glm-ocr-original-reference.md
-    - ../../research/capabilities/document-ocr/2026-12-09-ocr.md
-    - ../../research/capabilities/document-ocr/2026-12-23-glm-ocr-on-mlx-vlm-0-8-6.md
-    - ../../plans/2026-12-13-ocr-pipeline-closeout.md
+    - ../../research/capabilities/document-ocr/glm-ocr-original-reference.md
+    - ../../research/capabilities/document-ocr/ocr.md
+    - ../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md
+    - ../../plans/ocr-pipeline-closeout.md
 ---
 
 # Document OCR
@@ -54,7 +54,7 @@ does not depend on mlx-vlm.
 
 ## Research
 
-- [2026-10-12-glm-ocr-original-reference](../../research/capabilities/document-ocr/2026-10-12-glm-ocr-original-reference.md)
-- [2026-12-09-ocr](../../research/capabilities/document-ocr/2026-12-09-ocr.md)
-- [2026-12-23-glm-ocr-on-mlx-vlm-0-8-6](../../research/capabilities/document-ocr/2026-12-23-glm-ocr-on-mlx-vlm-0-8-6.md)
-- [2026-12-13-ocr-pipeline-closeout](../../plans/2026-12-13-ocr-pipeline-closeout.md)
+- [2026-10-12-glm-ocr-original-reference](../../research/capabilities/document-ocr/glm-ocr-original-reference.md)
+- [2026-12-09-ocr](../../research/capabilities/document-ocr/ocr.md)
+- [2026-12-23-glm-ocr-on-mlx-vlm-0-8-6](../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md)
+- [2026-12-13-ocr-pipeline-closeout](../../plans/ocr-pipeline-closeout.md)

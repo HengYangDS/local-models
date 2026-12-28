@@ -40,7 +40,7 @@ Direct use, without an evaluation:
 ## The host's hard constraints
 
 1. **Memory is read at entry, before a load and during a run.** The entry readings are the
-   host's rule 9 in `~/projects/agent-rules/rules/AGENTS.md`; this repository keeps
+   host's rule 9 in the host's shared agent rules; this repository keeps
    no copy of its numbers. Before starting `llama-server`, the harness refuses a package whose
    GGUF files and `LOAD_MARGIN_MIB` do not fit in the memory `vm_stat` shows available (free,
    file-backed and purgeable pages): on 2026-12-19 a Nemotron 120B load took swap from 4.8 GB to
@@ -55,8 +55,7 @@ Direct use, without an evaluation:
    prints the exact `ethos host run --wait 14400 --root <this repository> -- ...` command, with
    the repository's Python in place of `local-models`, which is on `PATH` only inside the
    repository's environment. The
-   `queue-ticket.py` helper in `~/projects/agentic-workstation-notes/libexec/` wraps it with the
-   memory readings and the queue times; it needs `ETHOS_ACTOR` set and `ethos` on `PATH`, which
+   host's `queue-ticket.py` helper wraps it with the memory readings and the queue times; it needs `ETHOS_ACTOR` set and `ethos` on `PATH`, which
    the repository's mise environment puts there (`mise exec -- ...`). Read the queue file
    (`~/Library/Application Support/ethos/host-admission/v1/*.json`, its `since`) right after
    queueing, and send START and DONE, with the queue, admission and release times, to the

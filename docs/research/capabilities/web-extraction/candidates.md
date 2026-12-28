@@ -30,6 +30,6 @@ or measured on this host unless a note says so.
 - A general text model or a `visual-understanding` model can also read a page or its text;
   nothing here compares the two.
 - A page that needs a browser to render stays with `computer-use` (untested; candidates on the
-  [2026-12-18 survey](../../workstation/2026-12-18-local-model-survey-at-96gb.md)); a scanned page
+  [2026-12-18 survey](../../workstation/local-model-survey-at-96gb.md)); a scanned page
   stays with `document-ocr`.
 - The licence of each candidate was read from the card; no model was measured on this host.

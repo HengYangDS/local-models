@@ -88,7 +88,7 @@ stability, external-resource acceptance and compliance boundaries.
 
 - Web pages and APIs: `web-extraction` (A3); a page that only renders in a browser goes to
   `computer-use` (untested; one first action of `fara-1-5-4b` and the 2026-12-18 candidate list
-  are on the [2026-12-18 survey](../../workstation/2026-12-18-local-model-survey-at-96gb.md)).
+  are on the [2026-12-18 survey](../../workstation/local-model-survey-at-96gb.md)).
 - Files and scanned documents: `document-ocr` (chosen); candidates on
   [its page](../../capabilities/document-ocr/candidates.md).
 
@@ -418,7 +418,7 @@ Three workload sets for the department:
 ## Related pages
 
 - [Quant-finance models for one RTX 6000 Pro](../quant-finance/survey.md)
-- [Local model survey at 96 GB (2026-12-18)](../../workstation/2026-12-18-local-model-survey-at-96gb.md)
+- [Local model survey at 96 GB (2026-12-18)](../../workstation/local-model-survey-at-96gb.md)
 - [Survey method](../../../governance/surveys.md)
 - Capability references: [document-ocr](../../../reference/capabilities/document-ocr.md),
   [speech-recognition](../../../reference/capabilities/speech-recognition.md),

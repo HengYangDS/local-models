@@ -58,7 +58,7 @@ configuration before it is written. Results alone have led to wrong explanations
 A record that says a fixture passed says only that the declared fixture passed. Installation,
 execution, qualification and a consumer's admission are separate states, and each is stated on
 its own; a passing control, a strict load or an evaluator's test suite does not stand for the
-next one. The pilots absorbed from `~/projects/local-ai-evals` carry `model_qualified: false`
+next one. The pilots absorbed from the earlier local evaluation repository carry `model_qualified: false`
 on 166 of their 176 `result.json` records, and none marks a model qualified; the other ten
 carry no such field. A single literal PNG with zero character errors
 (`build/evidence/local-ai-evals/20261012T1025-glm-original-reference-resume/`) does not
