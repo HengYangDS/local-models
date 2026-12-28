@@ -18,9 +18,8 @@ repository is private while it is public.
   history keeps the tracked copies.
 - **BREAKING** No tracked file name carries a date anywhere. Daily work records, working plans
   and superseded snapshots are not tracked at all; the rule is recorded in a new decision record.
-- The private repository names `dmgr`, `web-ingestion-benchmark` and
-  `data-department-recruitment` become neutral wording in the consumers reference and the
-  data-department survey.
+- Three private repository names in the consumers reference and the data-department survey
+  become neutral wording.
 - The publication peer declares the role `public_distribution`; the publication specification
   states the public case beside the private one.
 - README, `docs/README.md`, `docs/research/README.md`, the workstation index, `AGENTS.md`, the
