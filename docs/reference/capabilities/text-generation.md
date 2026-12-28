@@ -5,14 +5,14 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/text-generation/2026-10-12-generation-shortlist.md
-    - ../../research/text-generation/2026-12-09-qwen4-measurements.md
-    - ../../research/text-generation/2026-12-18-tier-packages-llama-smoke.md
-    - ../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md
-    - ../../research/text-generation/2026-12-24-nemotron-scored-answers.md
-    - ../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md
-    - ../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md
-    - ../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md
+    - ../../research/capabilities/text-generation/2026-10-12-generation-shortlist.md
+    - ../../research/capabilities/text-generation/2026-12-09-qwen4-measurements.md
+    - ../../research/capabilities/text-generation/2026-12-18-tier-packages-llama-smoke.md
+    - ../../research/capabilities/text-generation/2026-12-19-tier-packages-deeper-measurements.md
+    - ../../research/capabilities/text-generation/2026-12-24-nemotron-scored-answers.md
+    - ../../research/capabilities/text-generation/2026-12-26-dory2-4b-llama-smoke.md
+    - ../../research/capabilities/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md
+    - ../../research/capabilities/text-generation/2026-12-27-dory2-4b-cap-2048.md
     - ../../research/workstation/2026-12-09-local-model-survey.md
 ---
 
@@ -116,12 +116,12 @@ made back to back in one ticket.
 
 ## Research
 
-- [2026-10-12-generation-shortlist](../../research/text-generation/2026-10-12-generation-shortlist.md)
-- [2026-12-09-qwen4-measurements](../../research/text-generation/2026-12-09-qwen4-measurements.md)
-- [2026-12-18-tier-packages-llama-smoke](../../research/text-generation/2026-12-18-tier-packages-llama-smoke.md)
-- [2026-12-19-tier-packages-deeper-measurements](../../research/text-generation/2026-12-19-tier-packages-deeper-measurements.md)
-- [2026-12-24-nemotron-scored-answers](../../research/text-generation/2026-12-24-nemotron-scored-answers.md)
-- [2026-12-26-dory2-4b-llama-smoke](../../research/text-generation/2026-12-26-dory2-4b-llama-smoke.md)
-- [2026-12-26-nemotron-reasoning-and-long-context](../../research/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
-- [2026-12-27-dory2-4b-cap-2048](../../research/text-generation/2026-12-27-dory2-4b-cap-2048.md)
+- [2026-10-12-generation-shortlist](../../research/capabilities/text-generation/2026-10-12-generation-shortlist.md)
+- [2026-12-09-qwen4-measurements](../../research/capabilities/text-generation/2026-12-09-qwen4-measurements.md)
+- [2026-12-18-tier-packages-llama-smoke](../../research/capabilities/text-generation/2026-12-18-tier-packages-llama-smoke.md)
+- [2026-12-19-tier-packages-deeper-measurements](../../research/capabilities/text-generation/2026-12-19-tier-packages-deeper-measurements.md)
+- [2026-12-24-nemotron-scored-answers](../../research/capabilities/text-generation/2026-12-24-nemotron-scored-answers.md)
+- [2026-12-26-dory2-4b-llama-smoke](../../research/capabilities/text-generation/2026-12-26-dory2-4b-llama-smoke.md)
+- [2026-12-26-nemotron-reasoning-and-long-context](../../research/capabilities/text-generation/2026-12-26-nemotron-reasoning-and-long-context.md)
+- [2026-12-27-dory2-4b-cap-2048](../../research/capabilities/text-generation/2026-12-27-dory2-4b-cap-2048.md)
 - [2026-12-09-local-model-survey](../../research/workstation/2026-12-09-local-model-survey.md)

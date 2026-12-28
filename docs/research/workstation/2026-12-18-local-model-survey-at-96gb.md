@@ -26,7 +26,7 @@ reference pages and their dated research, and every other figure is published me
 date, parameter count, licence, file size, the publisher's own benchmark) or an estimate from the
 parameter count. No chosen model changes. The two tier packages on disk were loaded and
 smoke-tested later the same day, after this page was written; the record is
-[llama.cpp smoke of the two tier packages](../text-generation/2026-12-18-tier-packages-llama-smoke.md).
+[llama.cpp smoke of the two tier packages](../capabilities/text-generation/2026-12-18-tier-packages-llama-smoke.md).
 
 ## How the 2026 sweep was made
 
@@ -469,7 +469,7 @@ the same tier but an older Qwen line than Qwen4, Step-3.7-Flash and GLM-5.3-Flas
 then loaded once each with `llama-server` 1.2.0 through `local-models eval text-generation
 llama-smoke` (four prompts at an 8,192-token context): one peaked at 36.6 GiB and the other at
 68.5 GiB resident, with no watchdog stop. The conditions, numbers and limits are on
-[the llama.cpp smoke record](../text-generation/2026-12-18-tier-packages-llama-smoke.md).
+[the llama.cpp smoke record](../capabilities/text-generation/2026-12-18-tier-packages-llama-smoke.md).
 
 ## Retirement: newer supersedes older
 
@@ -524,7 +524,7 @@ is), not by list coverage:
 1. The two tier packages now on disk, `qwen4-35b-a3b-q8` (32 to 64 GB) and
    `nemotron-3.5-super-vl-120b-a12b-q4-0` (64 to 96 GB), were smoke-tested on 2026-12-18 with
    `local-models eval text-generation llama-smoke`: four prompts at an 8,192-token context
-   ([record](../text-generation/2026-12-18-tier-packages-llama-smoke.md)). What remains of them:
+   ([record](../capabilities/text-generation/2026-12-18-tier-packages-llama-smoke.md)). What remains of them:
    longer context, Qwen4's reasoning modes, and a scored comparison with the Ollama package
    `qwen4:35b-a3b-q4_K_M`. Each further run still happens only when the host's memory rule
    allows a GPU run, with the 32 GiB swap and pressure watchdog.

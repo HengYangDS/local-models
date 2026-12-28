@@ -5,9 +5,9 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/speech-alignment/2026-12-09-forced-alignment.md
-    - ../../research/speech-alignment/2026-12-23-alignment-on-mlx-audio-0-6-13.md
-    - ../../research/speech-alignment/2026-12-27-onset-errors-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-alignment/2026-12-09-forced-alignment.md
+    - ../../research/capabilities/speech-alignment/2026-12-23-alignment-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-alignment/2026-12-27-onset-errors-on-mlx-audio-0-6-13.md
 ---
 
 # Speech alignment
@@ -57,6 +57,6 @@ then and could not be compared.
 
 ## Research
 
-- [2026-12-09-forced-alignment](../../research/speech-alignment/2026-12-09-forced-alignment.md)
-- [2026-12-23-alignment-on-mlx-audio-0-6-13](../../research/speech-alignment/2026-12-23-alignment-on-mlx-audio-0-6-13.md)
-- [2026-12-27-onset-errors-on-mlx-audio-0-6-13](../../research/speech-alignment/2026-12-27-onset-errors-on-mlx-audio-0-6-13.md)
+- [2026-12-09-forced-alignment](../../research/capabilities/speech-alignment/2026-12-09-forced-alignment.md)
+- [2026-12-23-alignment-on-mlx-audio-0-6-13](../../research/capabilities/speech-alignment/2026-12-23-alignment-on-mlx-audio-0-6-13.md)
+- [2026-12-27-onset-errors-on-mlx-audio-0-6-13](../../research/capabilities/speech-alignment/2026-12-27-onset-errors-on-mlx-audio-0-6-13.md)

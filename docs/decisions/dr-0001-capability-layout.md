@@ -33,7 +33,8 @@ throughout (「本仓库可以纯英文」).
 - A capability is named for its effect for the caller (`speech-recognition`,
   `instruction-extraction`), with the Hugging Face task name where one fits. It is the only
   directory axis below each role: `src/local_models/capabilities/<capability>/`,
-  `docs/reference/capabilities/<capability>.md`, `docs/research/<capability>/`.
+  `docs/reference/capabilities/<capability>.md`, `docs/research/capabilities/<capability>/`.
+  Amended 2026-12-28: research is grouped by axis; see [DR-0002](dr-0002-research-axes.md).
 - Current state is declared once, in `catalog/` (capabilities, models, runtimes, consumers,
   weight records), and read by the repository's command; pages explain it and do not
   restate it.

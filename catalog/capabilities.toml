@@ -104,7 +104,7 @@ alternatives = ["fara-1-5-4b"]
 reason = "No consumer needs to operate an interface."
 
 [code-completion]
-effect = "Complete code in an editor."
+effect = "Write or complete code or configuration for a named tool."
 status = "omitted"
 reason = "No consumer that uses a model produces code; coding agents write it."
 
@@ -208,10 +208,10 @@ effect = "Find personal identifiers in text and remove or mask them."
 status = "omitted"
 reason = "No consumer redacts personal data with a learned model yet; the 2026-12-26 quant-finance survey names one candidate."
 
-[text-to-sql]
-effect = "Write a SQL query that answers a question over a database schema."
+[query-authoring]
+effect = "Write a query in a query language, such as SQL, PromQL or LogQL, from a question over a schema or catalogue."
 status = "omitted"
-reason = "No consumer writes SQL with a learned model yet; the 2026-12-27 data-department survey names fifteen candidates."
+reason = "No consumer writes queries with a learned model yet; the 2026-12-27 and 2026-12-28 data-department surveys name its candidates."
 
 [entity-resolution]
 effect = "Decide whether two records refer to the same entity across sources."

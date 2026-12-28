@@ -5,9 +5,9 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/reranking/2026-10-12-jina-native-reranker-pilots.md
-    - ../../research/reranking/2026-12-09-reranking.md
-    - ../../research/reranking/2026-12-23-reranking-measured-again.md
+    - ../../research/capabilities/reranking/2026-10-12-jina-native-reranker-pilots.md
+    - ../../research/capabilities/reranking/2026-12-09-reranking.md
+    - ../../research/capabilities/reranking/2026-12-23-reranking-measured-again.md
 ---
 
 # Reranking
@@ -43,6 +43,6 @@ NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queri
 
 ## Research
 
-- [2026-10-12-jina-native-reranker-pilots](../../research/reranking/2026-10-12-jina-native-reranker-pilots.md)
-- [2026-12-09-reranking](../../research/reranking/2026-12-09-reranking.md)
-- [2026-12-23-reranking-measured-again](../../research/reranking/2026-12-23-reranking-measured-again.md)
+- [2026-10-12-jina-native-reranker-pilots](../../research/capabilities/reranking/2026-10-12-jina-native-reranker-pilots.md)
+- [2026-12-09-reranking](../../research/capabilities/reranking/2026-12-09-reranking.md)
+- [2026-12-23-reranking-measured-again](../../research/capabilities/reranking/2026-12-23-reranking-measured-again.md)

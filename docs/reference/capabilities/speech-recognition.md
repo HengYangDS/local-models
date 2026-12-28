@@ -5,12 +5,12 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/speech-recognition/2026-10-12-original-asr-pilots.md
-    - ../../research/speech-recognition/2026-12-09-chinese-asr.md
-    - ../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md
-    - ../../research/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md
-    - ../../research/speech-recognition/2026-12-27-auto-language-on-mlx-audio-0-6-13.md
-    - ../../research/speech-recognition/2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-recognition/2026-10-12-original-asr-pilots.md
+    - ../../research/capabilities/speech-recognition/2026-12-09-chinese-asr.md
+    - ../../research/capabilities/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-recognition/2026-12-27-auto-language-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-recognition/2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md
 ---
 
 # Speech recognition
@@ -64,9 +64,9 @@ synthetic alignment run.
 
 ## Research
 
-- [2026-10-12-original-asr-pilots](../../research/speech-recognition/2026-10-12-original-asr-pilots.md)
-- [2026-12-09-chinese-asr](../../research/speech-recognition/2026-12-09-chinese-asr.md)
-- [2026-12-23-chinese-asr-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)
-- [2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
-- [2026-12-27-auto-language-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-27-auto-language-on-mlx-audio-0-6-13.md)
-- [2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13](../../research/speech-recognition/2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md)
+- [2026-10-12-original-asr-pilots](../../research/capabilities/speech-recognition/2026-10-12-original-asr-pilots.md)
+- [2026-12-09-chinese-asr](../../research/capabilities/speech-recognition/2026-12-09-chinese-asr.md)
+- [2026-12-23-chinese-asr-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/2026-12-23-chinese-asr-on-mlx-audio-0-6-13.md)
+- [2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
+- [2026-12-27-auto-language-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/2026-12-27-auto-language-on-mlx-audio-0-6-13.md)
+- [2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md)

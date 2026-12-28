@@ -16,7 +16,8 @@ own rules; what happened on a given day belongs in `docs/research/workstation/`,
 - A capability is named for its effect for the caller. Its evaluations are declared in
   `src/local_models/capabilities/<capability>/__init__.py`, its conclusion is
   `docs/reference/capabilities/<capability>.md`, and its dated measurements are under
-  `docs/research/<capability>/`. A new capability adds all three and a catalog entry.
+  `docs/research/capabilities/<capability>/`. A new capability adds all three and a catalog
+  entry.
 - `build/` is generated and never committed: weights, evaluation output, work files. Raw output
   stays in `build/evidence/`; what must last goes into `docs/` and cites the file.
 

@@ -8,7 +8,7 @@ relations:
 
 # Capabilities
 
-One page per job a local model does on this host. Each states the current conclusion (the
+One page per chosen capability on this host. Each states the current conclusion (the
 model to use, the numbers behind it, how to run its evaluations and what is unproved) and links
 the dated research it rests on. Which model is chosen is declared once, in
 [catalog/capabilities.toml](../../../catalog/capabilities.toml); a page explains that choice and
@@ -35,28 +35,19 @@ interpreter it runs in and whether it needs a host ticket.
 
 ## Untested and omitted
 
-The catalog also lists capabilities whose status is `untested`:
-`streaming-speech-recognition` (a model is installed, no measurement yet) and `computer-use`,
-which no consumer needs. It also lists those this host deliberately does without (code
-completion, translation, voice activity detection, source separation, sound effects, image
-editing, safety filtering, speculative drafting, speech-to-speech, speech translation, image
-perception, video editing, 3D generation, time-series forecasting, tabular prediction,
-instruction extraction, entity and relation extraction, anomaly detection, symbolic regression,
-causal inference, policy learning, PII redaction, text-to-SQL, entity resolution, web extraction),
-each with its reason. They have no
-reference page: the reason in the catalog is the whole record. Instruction extraction is the
-exception: it was measured and, until 2026-12-19, used; its
-[research pages](../../research/instruction-extraction/README.md) keep the numbers. Every capability the 2026-12-26 quant-finance survey's scenario map names and every capability
-the 2026-12-27 data-department survey's map names has a dated research page under
-`docs/research/<capability>/`; the log-anomaly candidates sit on a second page under
-`anomaly-detection`, and `computer-use` names its candidates in the 2026-12-18 survey. For `computer-use`, the 2026-10-12
-[Fara pilot](../../research/computer-use/2026-10-12-fara-first-action.md) records one first
-action of `fara-1-5-4b` and does not qualify it. The 2026-12-12 [coverage
-snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md) keeps the candidates
-that were considered for each, and the 2026-12-18 [local model survey at 96
-GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md) lists the 2026
-candidates up to 96 GB for every one of the 33 capabilities the catalog then listed,
-including the omitted ones, and the two tier packages on disk.
+The catalog also lists capabilities whose status is `untested` and those this host deliberately
+does without (`omitted`), each with its reason; the catalog entry is the whole record. Their
+dated candidate research, where a survey names any, is under
+[research/capabilities](../../research/capabilities/README.md). `streaming-speech-recognition`
+has a model installed and no measurement; `computer-use` has no consumer. Instruction
+extraction was measured and, until 2026-12-19, used; its
+[research pages](../../research/capabilities/instruction-extraction/README.md) keep the numbers.
+The 2026-12-12 [coverage snapshot](../../research/workstation/2026-12-12-coverage-snapshot.md)
+keeps the earlier candidates, and the 2026-12-18 [local model survey at 96
+GB](../../research/workstation/2026-12-18-local-model-survey-at-96gb.md) lists the candidates up
+to 96 GB for every capability the catalog then listed. For `computer-use`, the 2026-10-12
+[Fara pilot](../../research/capabilities/computer-use/2026-10-12-fara-first-action.md) records
+one first action of `fara-1-5-4b` and does not qualify it.
 
 ## Reading the numbers
 

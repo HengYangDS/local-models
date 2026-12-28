@@ -5,9 +5,9 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/speech-synthesis/2026-10-12-original-tts-source-and-controls.md
-    - ../../research/speech-synthesis/2026-12-09-tts-round-trip.md
-    - ../../research/speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-synthesis/2026-10-12-original-tts-source-and-controls.md
+    - ../../research/capabilities/speech-synthesis/2026-12-09-tts-round-trip.md
+    - ../../research/capabilities/speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md
 ---
 
 # Speech synthesis
@@ -45,6 +45,6 @@ mlx-audio release before 0.6.12.
 
 ## Research
 
-- [2026-10-12-original-tts-source-and-controls](../../research/speech-synthesis/2026-10-12-original-tts-source-and-controls.md)
-- [2026-12-09-tts-round-trip](../../research/speech-synthesis/2026-12-09-tts-round-trip.md)
-- [2026-12-23-round-trip-on-mlx-audio-0-6-13](../../research/speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md)
+- [2026-10-12-original-tts-source-and-controls](../../research/capabilities/speech-synthesis/2026-10-12-original-tts-source-and-controls.md)
+- [2026-12-09-tts-round-trip](../../research/capabilities/speech-synthesis/2026-12-09-tts-round-trip.md)
+- [2026-12-23-round-trip-on-mlx-audio-0-6-13](../../research/capabilities/speech-synthesis/2026-12-23-round-trip-on-mlx-audio-0-6-13.md)

@@ -4,8 +4,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ## [Unreleased]
 
+### Changed
+
+- The catalog's Ollama version is now 0.40.26, the version found on this host on 2026-12-28.
+- **BREAKING** `text-to-sql` is renamed to `query-authoring`, one capability for writing a query
+- **BREAKING** `text-to-sql` is renamed to `query-authoring`, one capability for writing a query
+  in SQL, PromQL, LogQL and other query languages; `code-completion` now covers code or
+  configuration for a named tool. Research is grouped by axis under `docs/research/capabilities/`,
+  `docs/research/scenarios/` and `docs/research/workstation/`, and each directory keeps one index.
+
 ### Added
 
+- A 2026-12-28 data-department survey covers the standard-component model family (Grafana,
+  Prometheus/PromQL, Loki/LogQL, Kubernetes, Ansible, Terraform, Airflow, dbt, Flink SQL,
+  Kafka, SIEM/Sigma), query authoring, monitoring and alerting, analytics, data quality, schema
+  matching, regulated formats (ISO 20022, XBRL, FHIR) and the Toto 2.0 family, with new dated
+  candidate pages under `code-completion`, `text-classification`, `text-generation`,
+  `query-authoring`, `entity-resolution`, `policy-learning` and `time-series-forecasting`.
+  `docs/governance/surveys.md` owns the candidate-survey method.
 - A 2026-12-27 data-department model survey follows the data department's charter, organisation
   model and production-quality guide across information collection, development and production,
   production operations, analysis and modelling, data science, platform engineering and
