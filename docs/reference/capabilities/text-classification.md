@@ -43,5 +43,5 @@ all four need a ticket.
 
 ## Research
 
-- [2026-10-12-typed-decision-shortlist-and-laya-pilot](../../research/capabilities/text-classification/typed-decision-shortlist-and-laya-pilot.md)
-- [2026-12-09-decision-models-and-intent](../../research/capabilities/text-classification/decision-models-and-intent.md)
+- [Typed-decision shortlist and the Laya decision pilots (2026-10-12, re-run 2026-11-08)](../../research/capabilities/text-classification/typed-decision-shortlist-and-laya-pilot.md)
+- [System One decision models, intent routing and urgency (2026-12-09)](../../research/capabilities/text-classification/decision-models-and-intent.md)

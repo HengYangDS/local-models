@@ -7,7 +7,7 @@
 ## 2. Public wording
 
 - [ ] 2.1 Replace host-private paths and private-repository names in tracked docs; done when no
-      tracked doc contains `/Users/` or `~/projects/`.
+      tracked doc names a host-private path or private repository.
 - [ ] 2.2 Record the naming rule and update the changelog.
 
 ## 3. Checks

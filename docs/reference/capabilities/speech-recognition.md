@@ -64,9 +64,9 @@ synthetic alignment run.
 
 ## Research
 
-- [2026-10-12-original-asr-pilots](../../research/capabilities/speech-recognition/original-asr-pilots.md)
-- [2026-12-09-chinese-asr](../../research/capabilities/speech-recognition/chinese-asr.md)
-- [2026-12-23-chinese-asr-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/chinese-asr-on-mlx-audio-0-6-13.md)
-- [2026-12-23-chinese-asr-under-noise-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
-- [2026-12-27-auto-language-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/auto-language-on-mlx-audio-0-6-13.md)
-- [2026-12-27-synthesized-speech-under-white-noise-on-mlx-audio-0-6-13](../../research/capabilities/speech-recognition/synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md)
+- [Original ASR checkpoints: Qwen3-ASR-1.7B and Nemotron-3.5-ASR pilots (2026-10-12)](../../research/capabilities/speech-recognition/original-asr-pilots.md)
+- [Chinese speech recognition with Qwen3-ASR (2026-12-09)](../../research/capabilities/speech-recognition/chinese-asr.md)
+- [Chinese speech recognition on mlx-audio 0.6.13 (2026-12-23)](../../research/capabilities/speech-recognition/chinese-asr-on-mlx-audio-0-6-13.md)
+- [Chinese speech recognition under noise on mlx-audio 0.6.13 (2026-12-23)](../../research/capabilities/speech-recognition/chinese-asr-under-noise-on-mlx-audio-0-6-13.md)
+- [Automatic language detection on mlx-audio 0.6.13 (2026-12-27)](../../research/capabilities/speech-recognition/auto-language-on-mlx-audio-0-6-13.md)
+- [Synthesized speech under white noise on mlx-audio 0.6.13 (2026-12-27)](../../research/capabilities/speech-recognition/synthesized-speech-under-white-noise-on-mlx-audio-0-6-13.md)

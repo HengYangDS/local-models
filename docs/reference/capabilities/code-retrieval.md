@@ -55,5 +55,5 @@ teamai-cli. The 2026-12-17 measurements ran on semble 0.9.1; the 2026-12-12 meas
 
 ## Research
 
-- [2026-12-12-coverage-snapshot](../../research/workstation/coverage-snapshot.md)
-- [2026-12-27-potion-code-16m](../../research/capabilities/code-retrieval/potion-code-16m.md)
+- [Model coverage inventory (2026-12-12)](../../research/workstation/coverage-snapshot.md)
+- [potion-code-16m against blink-code-16m on this repository (2026-12-27)](../../research/capabilities/code-retrieval/potion-code-16m.md)

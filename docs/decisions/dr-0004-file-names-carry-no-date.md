@@ -24,11 +24,16 @@ before the page, and a date prefix sorts the tree by day of work rather than by 
 
 - No tracked file name begins with a date. A date lives in the page title and text; a daily
   retrospective is named `retrospective-YYYY-MM-DD.md`, with the date after the subject.
-- Frontmatter subjects carry no date.
+- A renamed page's frontmatter subject drops the date prefix; a daily retrospective's subject
+  keeps its date after `retrospective`.
 - OpenSpec archive directories keep their tool-generated `YYYY-MM-DD-<change>` names; they are
   read by the OpenSpec tool and are not renamed.
 - Tracked documents use neutral words instead of host-private paths or private-repository names.
-  The catalog's `~` paths that `doctor` reads stay, because they are the host's declared state.
+  Three things stay as they are: the catalog's `~` paths that `doctor` reads and the host runtime
+  paths it names; the evidence directory name `build/evidence/local-ai-evals/` that recorded
+  paths point at; and the OpenSpec archive under `openspec/changes/archive/`, whose content is
+  tool-owned history kept as written (only its directory names are exempt by name).
+- A dated record keeps the historical repository names it was written with.
 
 ## Alternatives Rejected
 

@@ -40,5 +40,5 @@ when the first one appears.
 
 ## Research
 
-- [2026-10-12-embedding-shortlist](../../research/capabilities/text-embedding/embedding-shortlist.md)
-- [2026-12-09-text-embedding](../../research/capabilities/text-embedding/text-embedding.md)
+- [Text embedding shortlist and the `/v1/embeddings` contract (2026-10-12)](../../research/capabilities/text-embedding/embedding-shortlist.md)
+- [Text embedding: Qwen3-Embedding and e5-small (2026-12-09)](../../research/capabilities/text-embedding/text-embedding.md)

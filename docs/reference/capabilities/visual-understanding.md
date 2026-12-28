@@ -38,5 +38,5 @@ Two self-made clips are a probe, not a benchmark. Layout reading of documents is
 
 ## Research
 
-- [2026-12-09-video-understanding](../../research/capabilities/visual-understanding/video-understanding.md)
-- [2026-10-12-generation-shortlist](../../research/capabilities/text-generation/generation-shortlist.md)
+- [Video understanding: sampled frames and native video input (2026-12-09)](../../research/capabilities/visual-understanding/video-understanding.md)
+- [Generation and visual-understanding shortlist: Qwen3.8-27B (2026-10-12)](../../research/capabilities/text-generation/generation-shortlist.md)

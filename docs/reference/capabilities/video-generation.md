@@ -45,5 +45,5 @@ quality between the pipelines is not compared objectively.
 ## Research
 
 - [candidates](../../research/capabilities/video-generation/candidates.md)
-- [2026-12-09-ltx](../../research/capabilities/video-generation/ltx.md)
-- [2026-12-24-video-listening-on-mlx-audio-0-6-13](../../research/capabilities/video-generation/video-listening-on-mlx-audio-0-6-13.md)
+- [Video generation: LTX-2.3 and LTX-2.5 (2026-12-09)](../../research/capabilities/video-generation/ltx.md)
+- [Video listening on mlx-audio 0.6.13 (2026-12-24)](../../research/capabilities/video-generation/video-listening-on-mlx-audio-0-6-13.md)

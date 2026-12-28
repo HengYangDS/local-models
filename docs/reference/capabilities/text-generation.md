@@ -116,12 +116,12 @@ made back to back in one ticket.
 
 ## Research
 
-- [2026-10-12-generation-shortlist](../../research/capabilities/text-generation/generation-shortlist.md)
-- [2026-12-09-qwen4-measurements](../../research/capabilities/text-generation/qwen4-measurements.md)
-- [2026-12-18-tier-packages-llama-smoke](../../research/capabilities/text-generation/tier-packages-llama-smoke.md)
-- [2026-12-19-tier-packages-deeper-measurements](../../research/capabilities/text-generation/tier-packages-deeper-measurements.md)
-- [2026-12-24-nemotron-scored-answers](../../research/capabilities/text-generation/nemotron-scored-answers.md)
-- [2026-12-26-dory2-4b-llama-smoke](../../research/capabilities/text-generation/dory2-4b-llama-smoke.md)
-- [2026-12-26-nemotron-reasoning-and-long-context](../../research/capabilities/text-generation/nemotron-reasoning-and-long-context.md)
-- [2026-12-27-dory2-4b-cap-2048](../../research/capabilities/text-generation/dory2-4b-cap-2048.md)
-- [2026-12-09-local-model-survey](../../research/workstation/local-model-survey.md)
+- [Generation and visual-understanding shortlist: Qwen3.8-27B (2026-10-12)](../../research/capabilities/text-generation/generation-shortlist.md)
+- [Qwen4-35B-A3B measurements and long context (2026-12-09)](../../research/capabilities/text-generation/qwen4-measurements.md)
+- [llama.cpp smoke of the two tier packages (2026-12-18)](../../research/capabilities/text-generation/tier-packages-llama-smoke.md)
+- [Deeper measurements of the Qwen4 tier package (2026-12-19)](../../research/capabilities/text-generation/tier-packages-deeper-measurements.md)
+- [Nemotron tier package: scored answers and long-context attempts (2026-12-24 to 2026-12-25)](../../research/capabilities/text-generation/nemotron-scored-answers.md)
+- [Dory 2.0-4B on a llama.cpp build with dory2 support (2026-12-26)](../../research/capabilities/text-generation/dory2-4b-llama-smoke.md)
+- [Nemotron tier package: reasoning levels and one long-context needle (2026-12-26)](../../research/capabilities/text-generation/nemotron-reasoning-and-long-context.md)
+- [Dory 2.0-4B at a 2,048-token cap on the llama.cpp dory2 build (2026-12-27)](../../research/capabilities/text-generation/dory2-4b-cap-2048.md)
+- [Local model survey on this host (2026-12-09)](../../research/workstation/local-model-survey.md)

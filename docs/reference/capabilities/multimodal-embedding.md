@@ -32,5 +32,5 @@ English 20.8% against 21.8%). Evidence:
 
 ## Research
 
-- [2026-10-12-embeddinggemma-2-and-jina-omni](../../research/capabilities/multimodal-embedding/embeddinggemma-2-and-jina-omni.md)
-- [2026-12-09-embeddinggemma-2](../../research/capabilities/multimodal-embedding/embeddinggemma-2.md)
+- [Multimodal retrieval shortlist: EmbeddingGemma 2 and jina-embeddings-v5-omni-small (2026-10-12)](../../research/capabilities/multimodal-embedding/embeddinggemma-2-and-jina-omni.md)
+- [Multimodal embedding: EmbeddingGemma 2, 4-bit (2026-12-09)](../../research/capabilities/multimodal-embedding/embeddinggemma-2.md)

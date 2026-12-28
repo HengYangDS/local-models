@@ -31,6 +31,9 @@ per scenario. Dated measurement records are evidence and stay.
   under its capability index after the current pages.
 - The root research index describes the two kinds and does not list every page.
 
+Amended 2026-12-28: measurement records keep their date in the title, not in the file name;
+see [DR-0004](dr-0004-file-names-carry-no-date.md).
+
 ## Alternatives Rejected
 
 - Keeping the dated candidate pages: a reader of one capability had to open several pages and

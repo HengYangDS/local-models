@@ -23,7 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - `catalog/capabilities.toml` lists six omitted capabilities named by the 2026-12-26 quant-finance survey: `entity-relation-extraction`, `anomaly-detection`, `symbolic-regression`, `causal-inference`, `policy-learning` and `pii-redaction`, each with its reason; six capability research directories under `docs/research/` carry their candidates, and the quant-finance survey now maps each model kind to its capability. The omitted translation, time-series forecasting, tabular prediction and safety filtering candidates also moved to their capability research directories.
 - The candidate tables of the eleven chosen capabilities the 2026-12-26 quant-finance survey
   names, and of `code-completion`, moved from the survey to
-  `docs/research/<capability>/2026-12-26-quant-finance-candidates.md`; the survey links them,
+  `docs/research/capabilities/<capability>/candidates.md`; the survey links them,
   and the research index lists every page.
 - Dory 2.0-4B (`NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16`) loaded on a local build of the draft
   llama.cpp dory2 pull request (`shan18/llama.cpp` branch `nemotron-academia`) on 2026-12-26:
@@ -115,7 +115,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - The review page substitutes its four placeholders in one pass.
 - `project_items` and `proposals` parse arguments with `argparse`; `score` handles zero and one judged row; `judge_items --check` accepts an empty source; `eval_set.boundary` refuses empty rows; `project_items` refuses an empty source.
 - Duplicate imports and repeated path inserts are removed from the measurement scripts; `reorder_regions` and `symphron_samples` drop their `--selftest` entry points, whose checks live in the test suite.
-- The text-embedding shortlist page names where the evaluator's repository is archived instead of the removed the earlier local evaluation repository.
+- The text-embedding shortlist page names where the evaluator's repository is archived instead of the removed earlier local evaluation repository.
 
 ### Changed
 

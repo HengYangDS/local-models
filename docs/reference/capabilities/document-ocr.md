@@ -54,7 +54,7 @@ does not depend on mlx-vlm.
 
 ## Research
 
-- [2026-10-12-glm-ocr-original-reference](../../research/capabilities/document-ocr/glm-ocr-original-reference.md)
-- [2026-12-09-ocr](../../research/capabilities/document-ocr/ocr.md)
-- [2026-12-23-glm-ocr-on-mlx-vlm-0-8-6](../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md)
-- [2026-12-13-ocr-pipeline-closeout](../../plans/ocr-pipeline-closeout.md)
+- [GLM-OCR original checkpoint: one reference recognition (2026-10-12)](../../research/capabilities/document-ocr/glm-ocr-original-reference.md)
+- [Document parsing (OCR) with Qwen4, clean and degraded captures (2026-12-09)](../../research/capabilities/document-ocr/ocr.md)
+- [GLM-OCR and its pipeline on mlx-vlm 0.8.6 (2026-12-23)](../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md)
+- [OCR pipeline closeout plan (2026-12-13)](../../plans/ocr-pipeline-closeout.md)

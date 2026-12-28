@@ -32,4 +32,4 @@ Three prompts each, 4-bit weights, peak memory 4.8 and 6.4 GB. Evidence:
 ## Research
 
 - [candidates](../../research/capabilities/image-generation/candidates.md)
-- [2026-12-09-image-generation](../../research/capabilities/image-generation/image-generation.md)
+- [Image generation: FLUX.2-klein and Z-Image-Turbo (2026-12-09)](../../research/capabilities/image-generation/image-generation.md)

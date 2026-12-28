@@ -3,8 +3,7 @@
 The repository still tracks 67 Markdown files whose names begin with a date (`YYYY-MM-DD-...`),
 outside the OpenSpec archive directories that the OpenSpec tool names. The owner asked why the
 date prefixes were not fixed at the root and judged the repository not yet a productized public
-repository. Host-private paths (`~/projects/...`, `/Users/...`) and private repository names also
-appear in tracked docs.
+repository. Host-private paths and private repository names also appear in tracked docs.
 
 ## Goals / Non-Goals
 
@@ -24,10 +23,9 @@ functional `~` paths that `doctor` reads; changing OpenSpec archive directories.
 - **Frontmatter subjects drop the date.** A subject keeps the capability and the page slug.
 - **OpenSpec archive directories stay.** Their names are produced and consumed by the OpenSpec
   tool; renaming them would break its archive lookups.
-- **Private paths become neutral words.** `~/projects/local-ai-evals` becomes the absorbed
-  evaluation repository; `~/projects/agent-rules/...` becomes the host's shared agent rules;
-  `/Users/.../symphron` becomes the consumer repository. Paths the catalog reads with `~` stay,
-  because `doctor` needs them.
+- **Private paths become neutral words.** The earlier evaluation repository, the host's shared
+  agent rules, the host notes repository and the consumer repository replace their private
+  paths and names. Paths the catalog reads with `~` stay, because `doctor` needs them.
 
 ## Risks / Trade-offs
 

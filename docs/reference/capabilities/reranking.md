@@ -43,6 +43,6 @@ NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queri
 
 ## Research
 
-- [2026-10-12-jina-native-reranker-pilots](../../research/capabilities/reranking/jina-native-reranker-pilots.md)
-- [2026-12-09-reranking](../../research/capabilities/reranking/reranking.md)
-- [2026-12-23-reranking-measured-again](../../research/capabilities/reranking/reranking-measured-again.md)
+- [jina-reranker-v3.5 native pilots: authored bilingual corpus and SciFact (2026-10-12)](../../research/capabilities/reranking/jina-native-reranker-pilots.md)
+- [Retrieval with near distractors, and reranking (2026-12-09)](../../research/capabilities/reranking/reranking.md)
+- [Reranking measured again, with evidence kept (2026-12-23)](../../research/capabilities/reranking/reranking-measured-again.md)

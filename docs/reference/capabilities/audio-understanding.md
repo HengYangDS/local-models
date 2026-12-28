@@ -51,7 +51,7 @@ releases before 0.6.12. The Chinese emotion set (2026-12-24, `build/evidence/aud
 ## Research
 
 - [candidates](../../research/capabilities/audio-understanding/candidates.md)
-- [2026-12-09-qwen2-audio](../../research/capabilities/audio-understanding/qwen2-audio.md)
-- [2026-12-23-qwen2-audio-on-mlx-audio-0-6-13](../../research/capabilities/audio-understanding/qwen2-audio-on-mlx-audio-0-6-13.md)
-- [2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13](../../research/capabilities/audio-understanding/chinese-sound-questions-on-mlx-audio-0-6-13.md)
-- [2026-12-24-emotion-with-options-in-another-order-and-in-chinese](../../research/capabilities/audio-understanding/emotion-with-options-in-another-order-and-in-chinese.md)
+- [Audio understanding with Qwen2-Audio (2026-12-09)](../../research/capabilities/audio-understanding/qwen2-audio.md)
+- [Audio understanding with Qwen2-Audio on mlx-audio 0.6.13 (2026-12-23)](../../research/capabilities/audio-understanding/qwen2-audio-on-mlx-audio-0-6-13.md)
+- [Chinese sound questions on mlx-audio 0.6.13 (2026-12-24)](../../research/capabilities/audio-understanding/chinese-sound-questions-on-mlx-audio-0-6-13.md)
+- [Emotion in the voice: option order and Chinese, on mlx-audio 0.6.13 (2026-12-24)](../../research/capabilities/audio-understanding/emotion-with-options-in-another-order-and-in-chinese.md)

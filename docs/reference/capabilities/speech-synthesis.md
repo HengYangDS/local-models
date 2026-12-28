@@ -45,6 +45,6 @@ mlx-audio release before 0.6.12.
 
 ## Research
 
-- [2026-10-12-original-tts-source-and-controls](../../research/capabilities/speech-synthesis/original-tts-source-and-controls.md)
-- [2026-12-09-tts-round-trip](../../research/capabilities/speech-synthesis/tts-round-trip.md)
-- [2026-12-23-round-trip-on-mlx-audio-0-6-13](../../research/capabilities/speech-synthesis/round-trip-on-mlx-audio-0-6-13.md)
+- [Original Qwen3-TTS-CustomVoice source, controls and one stopped load (2026-10-12)](../../research/capabilities/speech-synthesis/original-tts-source-and-controls.md)
+- [TTS round trip with Qwen3 on mlx-audio (2026-12-09)](../../research/capabilities/speech-synthesis/tts-round-trip.md)
+- [Speech synthesis round trip on mlx-audio 0.6.13 (2026-12-23)](../../research/capabilities/speech-synthesis/round-trip-on-mlx-audio-0-6-13.md)
