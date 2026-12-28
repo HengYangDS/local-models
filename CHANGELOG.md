@@ -53,6 +53,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
+- **BREAKING** Candidate research is one undated `candidates.md` per capability and each scenario
+  has one undated `survey.md`; the dated candidate pages and dated surveys are removed and their
+  content merged. Dated measurement records keep their dates as evidence.
 - The catalog's Ollama version is now 0.40.26, the version found on this host on 2026-12-28.
 - **BREAKING** `text-to-sql` is renamed to `query-authoring`, one capability for writing a query
   in SQL, PromQL, LogQL and other query languages; `code-completion` now covers code or

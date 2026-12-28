@@ -12,3 +12,4 @@ they are declared in `catalog/` and explained on the [capability pages](../refer
 
 - [DR-0001: The capability is the repository's one organizing axis](dr-0001-capability-layout.md)
 - [DR-0002: Research is grouped by axis](dr-0002-research-axes.md)
+- [DR-0003: Current research pages and dated records](dr-0003-current-research-and-records.md)
