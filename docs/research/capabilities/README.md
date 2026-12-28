@@ -7,8 +7,9 @@ relations: {}
 
 # Capability research
 
-One directory per capability with dated research. The catalog declares each capability and its
-status. A capability with no directory here has no dated research yet.
+One directory per capability, with its candidate page and its dated measurement records. The
+catalog declares each capability and its status. A capability with no directory here has no
+research yet.
 
 - `anomaly-detection`: [Research](anomaly-detection/README.md)
 - `audio-understanding`: [Research](audio-understanding/README.md)

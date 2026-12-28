@@ -12,7 +12,7 @@ host, with the English tasks, the Chinese sound questions and the emotion evalua
 0.6.13.
 
 - [Candidates](candidates.md)
-- [Gemma 4 audio: an unmeasured candidate (2026-10-12)](2026-10-12-gemma-audio-candidate.md)
+- [Gemma 4 audio: an unmeasured candidate (2026-10-12)](candidates.md)
 - [Audio understanding with Qwen2-Audio (2026-12-09)](2026-12-09-qwen2-audio.md)
 - [Audio understanding with Qwen2-Audio on mlx-audio 0.6.13 (2026-12-23)](2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
 - [Chinese sound questions on mlx-audio 0.6.13 (2026-12-24)](2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md)

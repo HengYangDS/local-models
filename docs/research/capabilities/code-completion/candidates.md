@@ -9,8 +9,8 @@ relations:
 # Code completion candidates
 
 Candidates for the `code-completion` capability that the scenario surveys name. Parameter counts and
-licences come from the Hugging Face and GitHub APIs at the read dates the surveys name; the
-shared method is the [survey method](../../../governance/surveys.md). No model was downloaded
+licences come from the Hugging Face and GitHub APIs read on 2026-12-26 and 2026-12-28; the shared method is the
+[survey method](../../../governance/surveys.md). No model was downloaded
 or measured on this host unless a note says so.
 
 ## Code models

@@ -8,9 +8,9 @@ relations:
 
 # Survey method
 
-How a dated candidate survey is made, so a page can be read after the fact. A survey page
-names its own read date and any page-specific limit; this page holds the method every survey
-shares.
+How a candidate survey is made, so a page can be read after the fact. A candidate page or
+scenario survey names the API read dates in its text and any page-specific limit; this page
+holds the method every survey shares.
 
 ## Sources
 

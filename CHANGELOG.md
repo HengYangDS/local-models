@@ -12,14 +12,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
   matching, regulated formats (ISO 20022, XBRL, FHIR) and the Toto 2.0 family, with new dated
   candidate pages under `code-completion`, `text-classification`, `text-generation`,
   `query-authoring`, `entity-resolution`, `policy-learning` and `time-series-forecasting`.
-  `docs/governance/surveys.md` owns the candidate-survey method.
+  `docs/governance/surveys.md` owns the candidate-survey method; candidates are merged into one
+  `candidates.md` per capability.
 - A 2026-12-27 data-department model survey follows the data department's charter, organisation
   model and production-quality guide across information collection, development and production,
   production operations, analysis and modelling, data science, platform engineering and
   infrastructure. `catalog/capabilities.toml` gains three omitted capabilities named there —
-  `text-to-sql`, `entity-resolution` and `web-extraction` — each with a research directory and a
-  2026-12-27 candidate page; log anomaly detection and log parsing candidates sit on a new page
-  under `anomaly-detection`.
+  `text-to-sql`, `entity-resolution` and `web-extraction` — each with a research directory and
+  candidates; log anomaly detection and log parsing candidates sit under `anomaly-detection`.
 - `catalog/capabilities.toml` lists six omitted capabilities named by the 2026-12-26 quant-finance survey: `entity-relation-extraction`, `anomaly-detection`, `symbolic-regression`, `causal-inference`, `policy-learning` and `pii-redaction`, each with its reason; six capability research directories under `docs/research/` carry their candidates, and the quant-finance survey now maps each model kind to its capability. The omitted translation, time-series forecasting, tabular prediction and safety filtering candidates also moved to their capability research directories.
 - The candidate tables of the eleven chosen capabilities the 2026-12-26 quant-finance survey
   names, and of `code-completion`, moved from the survey to

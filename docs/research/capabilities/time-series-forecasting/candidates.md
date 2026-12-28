@@ -9,8 +9,8 @@ relations:
 # Time-series forecasting candidates
 
 Candidates for the `time-series-forecasting` capability that the scenario surveys name. Parameter counts and
-licences come from the Hugging Face and GitHub APIs at the read dates the surveys name; the
-shared method is the [survey method](../../../governance/surveys.md). No model was downloaded
+licences come from the Hugging Face and GitHub APIs read on 2026-12-26 and 2026-12-28; the shared method is the
+[survey method](../../../governance/surveys.md). No model was downloaded
 or measured on this host unless a note says so.
 
 ## Time-series foundation models
@@ -79,6 +79,5 @@ to weights.
   also carries anomaly-detection implementations, which belong to `anomaly-detection`.
 - No candidate was measured on this host.
 - Toto 2.0 is the 2026-04 generation of Datadog's multivariate forecasting family, from 4m to
-  2.5B parameters; Toto-Open-Base-1.0 on the 2026-12-26 page is the earlier generation.
+  2.5B parameters; Toto-Open-Base-1.0 listed above is the earlier generation.
 - The models forecast numeric series; they do not replace econometric models or a backtest.
-- No candidate was measured on this host.

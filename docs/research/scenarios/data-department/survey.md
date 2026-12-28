@@ -133,9 +133,8 @@ Code retrieval is the separate `code-retrieval` (chosen;
   text: `text-generation` (chosen;
   [candidates](../../capabilities/text-generation/candidates.md)).
 - Value anomalies and distribution drift: `anomaly-detection` (omitted;
-  [candidates](../../capabilities/anomaly-detection/candidates.md)) and its
-  [log candidates](../../capabilities/anomaly-detection/candidates.md) on the
-  anomaly-detection page.
+  [candidates](../../capabilities/anomaly-detection/candidates.md)), including the
+  [log libraries and models](../../capabilities/anomaly-detection/candidates.md#log-parsing-and-log-anomaly-libraries).
 - Row scoring and reconciliation flags: `tabular-prediction` (omitted;
   [candidates](../../capabilities/tabular-prediction/candidates.md)).
 
@@ -317,7 +316,7 @@ engines, capacity, reliability, cost, monitoring, backup and recovery.
 Kubernetes, Ansible, Terraform, Airflow and dbt fine-tunes run from 0.13B to 35B parameters;
 all are community models. They map to `code-completion`, whose effect now includes
 configuration for a named tool. The rows are on the
-[infrastructure and pipeline configuration page](../../capabilities/code-completion/candidates.md).
+[code-completion candidates page](../../capabilities/code-completion/candidates.md).
 Each candidate is a draft: the tool's own validator still decides whether a manifest,
 playbook, module or DAG is valid.
 
@@ -326,7 +325,7 @@ vendor-trained family in this survey.
 
 ### Query authoring
 
-`query-authoring` collects the SQL candidates of 2026-12-27 and adds:
+`query-authoring` covers the SQL candidates above and the monitoring and dialect candidates:
 
 - SQL dialects: `antgroup/Agentar-Scale-SQL-Generation-32B`,
   `CMBTech/CMB-Qwen3-8B-Flinksql` (Flink SQL), `rakshith2631/Qwen3_clickhouse_sql_coder` and
@@ -344,7 +343,7 @@ vendor-trained family in this survey.
   match columns across schemas under `entity-resolution`
   ([page](../../capabilities/entity-resolution/candidates.md)).
 - **Data quality.** The fastText quality classifier and the data-quality judge are on the
-  operations classification page; scoring rows of a table stays `tabular-prediction`.
+  text-classification candidates page; scoring rows of a table stays `tabular-prediction`.
 - **Forecasting.** Datadog's Toto 2.0 family, 4m to 2.5B, is on the
   [Toto 2.0 page](../../capabilities/time-series-forecasting/candidates.md).
 - **Table and chart output.** Table extraction stays `document-ocr` plus
@@ -357,19 +356,26 @@ vendor-trained family in this survey.
 
 ## K. Licence red lines
 
-| Category       | Licences                      | New candidates                                                                                                                                                                                                                                                        |
-| -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Commercial use | Apache-2.0, MIT, BSD-3-Clause | Grafana o11y-1-flash, the Apache-licensed Kubernetes, Terraform, Airflow and dbt models, Toto 2.0, Spreadsheet-RL, Agentar, CMB Flink SQL, schema matchers, ISO 20022, XBRL, FHIR, root-cause analyzers, o11y-alert-tuner, on-call classifier, Kafka SRE, SIEM models |
-| Conditional    | llama3, gemma, other          | nl-to-logql llama-3.1-logql (Llama 3), gemma-2-logql (Gemma), lfm2.5-350m-promql, taguser ansible, lanczos dbt LoRA                                                                                                                                                   |
-| Non-commercial | none new                      | —                                                                                                                                                                                                                                                                     |
-| Undeclared     | no licence field              | granite-ansible, qwen2.5-1.5b-airflow, airflow LoRA, starcoder2 dbt, clickhouse 1.7b, Dumi2025 log anomaly, llama-3.2-3b-sys-log-analysis, gemma-RCA, incident-commander, smollm2-noc-runbooks                                                                        |
-| Read the card  | `other`                       | lfm2.5-350m-promql, taguser ansible, lanczos dbt LoRA                                                                                                                                                                                                                 |
+| Category       | Licences                                          | Candidates                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commercial use | Apache-2.0, MIT, BSD-3-Clause, OpenMDW, CC-BY-4.0 | Grafana o11y-1-flash, the Apache-licensed Kubernetes, Terraform, Airflow and dbt models, Toto 2.0, Spreadsheet-RL, Agentar, CMB Flink SQL, schema matchers, ISO 20022, FHIR, root-cause analyzers, o11y-alert-tuner, on-call classifier, Kafka SRE, SIEM models, OmniSQL, Arctic-Text2SQL-R1, SQLForge, SQLinguist, Align-SQL, flash-sqlite, Minnow-SQL, SLMAgents, Qwen3-Coder, NuExtract3, splink, dedupe, recordlinkage, loglizer, Drain3, logbert, bert-log-anomaly-detection, arctic-embed-xs-entity-resolution |
+| Conditional    | CC-BY-SA-4.0, llama3, gemma                       | sqlcoder-7b-2, nl-to-logql llama-3.1-logql (Llama 3), gemma-2-logql (Gemma)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Non-commercial | CC-BY-NC-4.0                                      | ReaderLM-v2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Undeclared     | no licence field; all rights reserved             | SiriusAI-Text2SQL-9b and 27b, granite-ansible, qwen2.5-1.5b-airflow, airflow LoRA, starcoder2 dbt, clickhouse 1.7b, Dumi2025 log anomaly, llama-3.2-3b-sys-log-analysis, gemma-RCA, incident-commander, smollm2-noc-runbooks                                                                                                                                                                                                                                                                                         |
+| Read the card  | `other`; NOASSERTION with a per-parser file       | lfm2.5-350m-promql, taguser ansible, lanczos dbt LoRA, log-analysis-slm-3b-GGUF, logparser (each parser its own licence), loghub (dataset)                                                                                                                                                                                                                                                                                                                                                                           |
 
 External deliverables use only the commercial-use row. The conditional row needs the full text
 read and its conditions met. Non-commercial and undeclared models stay in internal research
 until replaced.
 
 ## L. Memory tiers and resident sets
+
+For the SQL query authoring candidates: at Q4 every candidate fits at most 32 GB except
+`Qwen3-Coder-Next` (about 48 GB, 32 to 64 GB). At Q8, `OmniSQL-14B` and
+`SiriusAI-Text2SQL-27b` fit at most 32 GB, and `Qwen3-Coder-30B-A3B-Instruct` (about 34 GB)
+sits in 32 to 64 GB. At BF16, `OmniSQL-14B` (about 33 GB), `SiriusAI-Text2SQL-27b` (about
+60 GB) and `Qwen3-Coder-30B-A3B-Instruct` (about 67 GB) move up a tier, and `OmniSQL-32B`
+(about 72 GB) reaches 64 to 96 GB.
 
 All new candidates fit at most 32 GB at Q4. At BF16, `Agentar-Scale-SQL-Generation-32B` (about
 72 GB) sits in the 64 to 96 GB tier, and `o11y-1-flash` (about 61 GB) plus the three 14.77B
@@ -404,8 +410,10 @@ Three workload sets for the department:
   fine-tunes are trained on current tool versions; whether they pass the tools' own validators.
 - Not covered: hosted or closed observability models; FIX and SWIFT; OpenTelemetry traces;
   orchestration and lineage products; models the search did not return.
-- Excluded from this page: media generation, speech and OCR, covered by the other capability
-  candidate pages.
+- Excluded from this page: media generation (image, video, music, 3D); speech and OCR are in
+  sections B1 and B2.
+- Still without an open model: data profiling, DolphinDB, chart or dashboard specifications,
+  FIX and SWIFT messages, and OpenTelemetry traces.
 
 ## Related pages
 

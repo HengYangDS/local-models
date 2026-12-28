@@ -5,7 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/capabilities/video-generation/2026-10-12-ltx-original-candidate.md
+    - ../../research/capabilities/video-generation/candidates.md
     - ../../research/capabilities/video-generation/2026-12-09-ltx.md
     - ../../research/capabilities/video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md
 ---
@@ -44,6 +44,6 @@ quality between the pipelines is not compared objectively.
 
 ## Research
 
-- [2026-10-12-ltx-original-candidate](../../research/capabilities/video-generation/2026-10-12-ltx-original-candidate.md)
+- [candidates](../../research/capabilities/video-generation/candidates.md)
 - [2026-12-09-ltx](../../research/capabilities/video-generation/2026-12-09-ltx.md)
 - [2026-12-24-video-listening-on-mlx-audio-0-6-13](../../research/capabilities/video-generation/2026-12-24-video-listening-on-mlx-audio-0-6-13.md)

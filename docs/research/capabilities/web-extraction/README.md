@@ -7,7 +7,7 @@ relations: {}
 
 # Web extraction research
 
-The capability is omitted: no model is installed. The 2026-12-27 data-department survey names
-its candidates.
+The capability is omitted: no model is installed. Candidates are catalogued in
+[candidates.md](candidates.md).
 
 - [Candidates](candidates.md)

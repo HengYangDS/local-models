@@ -10,5 +10,6 @@ relations: {}
 The unmeasured Qwen-Image candidate from the absorbed record, and the measurements of FLUX.2-klein
 and Z-Image-Turbo.
 
-- [Qwen-Image-2.1: an unmeasured candidate (2026-10-12)](2026-10-12-qwen-image-candidate.md)
+- [Candidates](candidates.md)
+- [Qwen-Image-2.1: an unmeasured candidate (2026-10-12)](candidates.md)
 - [Image generation: FLUX.2-klein and Z-Image-Turbo (2026-12-09)](2026-12-09-image-generation.md)

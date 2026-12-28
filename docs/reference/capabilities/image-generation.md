@@ -5,7 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/capabilities/image-generation/2026-10-12-qwen-image-candidate.md
+    - ../../research/capabilities/image-generation/candidates.md
     - ../../research/capabilities/image-generation/2026-12-09-image-generation.md
 ---
 
@@ -31,5 +31,5 @@ Three prompts each, 4-bit weights, peak memory 4.8 and 6.4 GB. Evidence:
 
 ## Research
 
-- [2026-10-12-qwen-image-candidate](../../research/capabilities/image-generation/2026-10-12-qwen-image-candidate.md)
+- [candidates](../../research/capabilities/image-generation/candidates.md)
 - [2026-12-09-image-generation](../../research/capabilities/image-generation/2026-12-09-image-generation.md)

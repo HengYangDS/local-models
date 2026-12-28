@@ -5,7 +5,7 @@ state: canonical
 relations:
   derives_from: ../../../catalog/capabilities.toml
   informed_by:
-    - ../../research/capabilities/audio-understanding/2026-10-12-gemma-audio-candidate.md
+    - ../../research/capabilities/audio-understanding/candidates.md
     - ../../research/capabilities/audio-understanding/2026-12-09-qwen2-audio.md
     - ../../research/capabilities/audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md
     - ../../research/capabilities/audio-understanding/2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md
@@ -50,7 +50,7 @@ releases before 0.6.12. The Chinese emotion set (2026-12-24, `build/evidence/aud
 
 ## Research
 
-- [2026-10-12-gemma-audio-candidate](../../research/capabilities/audio-understanding/2026-10-12-gemma-audio-candidate.md)
+- [candidates](../../research/capabilities/audio-understanding/candidates.md)
 - [2026-12-09-qwen2-audio](../../research/capabilities/audio-understanding/2026-12-09-qwen2-audio.md)
 - [2026-12-23-qwen2-audio-on-mlx-audio-0-6-13](../../research/capabilities/audio-understanding/2026-12-23-qwen2-audio-on-mlx-audio-0-6-13.md)
 - [2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13](../../research/capabilities/audio-understanding/2026-12-24-chinese-sound-questions-on-mlx-audio-0-6-13.md)

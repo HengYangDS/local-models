@@ -9,8 +9,8 @@ relations:
 # Query authoring candidates
 
 Candidates for the `query-authoring` capability that the scenario surveys name. Parameter counts and
-licences come from the Hugging Face and GitHub APIs at the read dates the surveys name; the
-shared method is the [survey method](../../../governance/surveys.md). No model was downloaded
+licences come from the Hugging Face and GitHub APIs read on 2026-12-27 and 2026-12-28; the shared method is the
+[survey method](../../../governance/surveys.md). No model was downloaded
 or measured on this host unless a note says so.
 
 ## SQL query authoring
@@ -56,9 +56,9 @@ or measured on this host unless a note says so.
 
 ## Notes
 
-- All candidates are Apache-2.0 except `defog/sqlcoder-7b-2` (CC-BY-SA-4.0, the conditional
-  row) and the two `xian-tan/SiriusAI-Text2SQL-*` checkpoints, whose card declares no licence:
-  all rights stay with the author.
+- The SQL query authoring candidates are Apache-2.0 except `defog/sqlcoder-7b-2`
+  (CC-BY-SA-4.0, the conditional row) and the two `xian-tan/SiriusAI-Text2SQL-*` checkpoints,
+  whose card declares no licence: all rights stay with the author.
 - The general code models `Qwen/Qwen3-Coder-30B-A3B-Instruct` and `Qwen/Qwen3-Coder-Next` also
   write SQL; `code-completion` is omitted because coding agents write code, so these two are
   listed for comparison.
@@ -70,7 +70,6 @@ or measured on this host unless a note says so.
   example DolphinDB) were not tested.
 - A general text model can draft a query from a schema in context; nothing here compares it
   with a fine-tuned SQL model.
-- No candidate was measured on this host or on the department's own schemas.
 - `grafanalabs/o11y-1-flash-gguf` (2,181 downloads) and `grafanalabs/o11y-1-flash-fp8`
   (493 downloads) are quantised repositories of the same model and licence.
 - The monitoring models write a query from a description; a page that needs the live metric
@@ -81,6 +80,5 @@ or measured on this host unless a note says so.
 - `nl-to-logql` models use Llama and Gemma licences, not Apache-2.0; `lazos/lfm2.5-350m-promql`
   declares `other`.
 - SQL dialect coverage is per model: Flink SQL and ClickHouse are named by their cards; the
-  other dialects were not checked. The SQL rows that the 2026-12-27 page already lists are not
-  repeated here.
+  other dialects were not checked.
 - No candidate was measured on this host.

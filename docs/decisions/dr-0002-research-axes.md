@@ -38,6 +38,8 @@ models span several tools and query languages and did not fit a capability per t
   broadens from an editor to code or configuration for a named tool.
 - `docs/governance/surveys.md` owns the candidate-survey method; dated candidate pages keep
   their read dates and limits and link it.
+  Amended 2026-12-28: candidate pages and scenario surveys are current undated pages; see
+  [DR-0003](dr-0003-current-research-and-records.md).
 - The catalog owns capability status; the reference index does not repeat its omitted list.
 
 ## Alternatives Rejected

@@ -3,14 +3,14 @@ subject: local-models:research:text-generation:candidates
 role: research
 state: canonical
 relations:
-  informs: ../../../reference/capabilities/README.md
+  informs: ../../../reference/capabilities/text-generation.md
 ---
 
 # Text generation candidates
 
 Candidates for the `text-generation` capability that the scenario surveys name. Parameter counts and
-licences come from the Hugging Face and GitHub APIs at the read dates the surveys name; the
-shared method is the [survey method](../../../governance/surveys.md). No model was downloaded
+licences come from the Hugging Face and GitHub APIs read on 2026-12-26 and 2026-12-28; the shared method is the
+[survey method](../../../governance/surveys.md). No model was downloaded
 or measured on this host unless a note says so.
 
 ## General LLMs
@@ -62,11 +62,10 @@ or measured on this host unless a note says so.
 
 ## Standard-format candidates
 
-| Model                                      | Params | Licence    | Tier position                                    | Note               |
-| ------------------------------------------ | ------ | ---------- | ------------------------------------------------ | ------------------ |
-| MichalGurin/Qwen2.5-14B-ISO20022           | 14.77B | Apache-2.0 | ≤32 at Q8 about 16 GB; 32–64 at BF16 about 33 GB | ISO 20022 messages |
-| TextLayerAI/qwen3.5-0.8b-xbrl-tagging-lora | 0.8B   | Apache-2.0 | ≤32                                              | XBRL tagging LoRA  |
-| metacareai/metacare-fhir-tools-qwen3-0.6b  | 0.60B  | Apache-2.0 | ≤32                                              | FHIR tool calls    |
+| Model                                     | Params | Licence    | Tier position                                    | Note               |
+| ----------------------------------------- | ------ | ---------- | ------------------------------------------------ | ------------------ |
+| MichalGurin/Qwen2.5-14B-ISO20022          | 14.77B | Apache-2.0 | ≤32 at Q8 about 16 GB; 32–64 at BF16 about 33 GB | ISO 20022 messages |
+| metacareai/metacare-fhir-tools-qwen3-0.6b | 0.60B  | Apache-2.0 | ≤32                                              | FHIR tool calls    |
 
 ## Notes
 
@@ -82,7 +81,7 @@ or measured on this host unless a note says so.
   candidate belongs to `text-classification`.
 - ISO 20022 and FHIR are standard message formats; the models are fine-tunes on those
   schemas. The FHIR model is a tool-call fine-tune. XBRL tagging is a closed-label classifier
-  and sits on the operations classification page. No vendor weights for these standards were
+  and sits on the text-classification candidates page. No vendor weights for these standards were
   found in this scan.
 - `siddharth797/gemma-RCA-GGUF`, `mradermacher/incident-commander-qwen3-1.7b-grpo-shaped-GGUF`
   and `sudhanshu/smollm2-noc-runbooks` declare no licence field.

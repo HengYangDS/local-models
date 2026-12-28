@@ -3,14 +3,14 @@ subject: local-models:research:document-ocr:candidates
 role: research
 state: canonical
 relations:
-  informs: ../../../reference/capabilities/README.md
+  informs: ../../../reference/capabilities/document-ocr.md
 ---
 
 # Document OCR candidates
 
 Candidates for the `document-ocr` capability that the scenario surveys name. Parameter counts and
-licences come from the Hugging Face and GitHub APIs at the read dates the surveys name; the
-shared method is the [survey method](../../../governance/surveys.md). No model was downloaded
+licences come from the Hugging Face and GitHub APIs read on 2026-12-25 and 2026-12-26; the shared method is the
+[survey method](../../../governance/surveys.md). No model was downloaded
 or measured on this host unless a note says so.
 
 ## Candidates

@@ -3,14 +3,14 @@ subject: local-models:research:text-classification:candidates
 role: research
 state: canonical
 relations:
-  informs: ../../../reference/capabilities/README.md
+  informs: ../../../reference/capabilities/text-classification.md
 ---
 
 # Text classification candidates
 
 Candidates for the `text-classification` capability that the scenario surveys name. Parameter counts and
-licences come from the Hugging Face and GitHub APIs at the read dates the surveys name; the
-shared method is the [survey method](../../../governance/surveys.md). No model was downloaded
+licences come from the Hugging Face and GitHub APIs read on 2026-12-26 and 2026-12-28; the shared method is the
+[survey method](../../../governance/surveys.md). No model was downloaded
 or measured on this host unless a note says so.
 
 ## Finance classifiers

@@ -9,8 +9,8 @@ relations:
 # Entity resolution candidates
 
 Candidates for the `entity-resolution` capability that the scenario surveys name. Parameter counts and
-licences come from the Hugging Face and GitHub APIs at the read dates the surveys name; the
-shared method is the [survey method](../../../governance/surveys.md). No model was downloaded
+licences come from the Hugging Face and GitHub APIs read on 2026-12-27 and 2026-12-28; the shared method is the
+[survey method](../../../governance/surveys.md). No model was downloaded
 or measured on this host unless a note says so.
 
 ## Record-linkage libraries
@@ -55,4 +55,3 @@ or measured on this host unless a note says so.
   [record-linkage libraries](#record-linkage-libraries) remain the
   general-purpose option; a schema matcher is a comparison feature or a candidate generator
   beside them.
-- No candidate was measured on this host.
