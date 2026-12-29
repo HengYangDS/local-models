@@ -13,3 +13,5 @@ How to run things on this host.
   measurement methods, what the host does not have, licences.
 - [Weights](weights.md): the packages this repository downloads, and how to verify and replace
   them.
+- [Rewriting the repository history](rewriting-history.md): removing tracked paths from the
+  whole history, re-signing, and confirming the result.

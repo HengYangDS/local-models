@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
+- `docs/guides/rewriting-history.md` records how tracked paths are removed from the whole history, re-signed and confirmed.
 - `local-models eval video-generation generate` was run again on the ltx-2-mlx environment rebuilt on 2026-12-17: LTX-2.3 made all 8 clips (51.4–94.7 s for the 4-second clips, 144.0 s at 1280×704) and the repeated clip matched the first by sha256; LTX-2.5 and the other steps were not re-run.
 - `local-models eval music-generation generate` was run again on the ace-step environment rebuilt on 2026-12-17: all 20 songs were produced, 20.0–62.3 s a song, peak memory 16.8–19.0 GB. Their lyric error was measured on 2026-12-29: median 9.4% Chinese and 7.3% English.
 - A test keeps the `docs/` tree to the role homes `docs/README.md` declares and checks that every page declares its `subject`, `role` and `state`.
