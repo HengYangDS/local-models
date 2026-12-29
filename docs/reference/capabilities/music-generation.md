@@ -18,9 +18,10 @@ Compose a song with sung lyrics from a description. Status in the catalog: `chos
 ## Conclusion
 
 `ace-step-1-5` writes a 2.6 to 4 minute song with sung lyrics in 20 to 35 seconds
-(real-time factor about 0.14). Lyric error, median, 6.1% in Chinese and 4.3% in English; this
-adds the song's singing errors to the recogniser's hearing errors, so the lyric accuracy is at
-least this good.
+(real-time factor about 0.14) in the 2026-12-09 batch; the 2026-12-29 re-run on the rebuilt
+environment made them in 20.0 to 62.3 seconds (real-time factor 0.154 to 0.187). Lyric error,
+median, 6.1% in Chinese and 4.3% in English; this adds the song's singing errors to the
+recogniser's hearing errors, so the lyric accuracy is at least this good.
 No consumer uses it: the films are designed without music.
 
 ## Measured on this host
@@ -50,3 +51,4 @@ The lyric error rate was not re-measured on those songs.
 - [ACE-Step XL Turbo source identity and the MiniMax Music 3 alternative (2026-10-12)](../../research/capabilities/music-generation/ace-step-pipeline-decision.md)
 - [Music generation: ACE-Step 1.5 (2026-12-09)](../../research/capabilities/music-generation/ace-step.md)
 - [Music transcription on mlx-audio 0.6.13 (2026-12-24)](../../research/capabilities/music-generation/music-transcription-on-mlx-audio-0-6-13.md)
+- [Music generation on the rebuilt ace-step environment (2026-12-29)](../../research/capabilities/music-generation/ace-step-after-rebuild.md)

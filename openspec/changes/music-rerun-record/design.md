@@ -20,8 +20,8 @@ the 2026-12-09 figures; comparing wall-clock time across the two tickets.
   wall-clock time only within one ticket, so the page reports the 2026-12-29 numbers alone
   and names the 2026-12-09 batch only to show the same weights and settings were used.
 - **The page states what matched and what did not.** All 20 songs were generated, durations
-  matched each request as in 2026-12-09, peak memory ranges are the same, and the load was
-  18.6 s against 21.8 s; the wall time per song was 20.0 to 62.3 s against 20.6 to 35.4 s.
+  matched each request as in 2026-12-09, peak memory ranges are the same, and the load took
+  18.6 s; the wall time per song in this ticket was 20.0 to 62.3 s.
 - **`/.cache/` is ignored at the root.** ACE-Step writes its progress cache under the
   project root the run starts in; ignoring the directory keeps the tree clean without
   changing the evaluation.

@@ -6,7 +6,7 @@ The music-generation reference page says the ace-step environment was rebuilt at
 path on 2026-12-17 and that `generate` was not re-run after the rebuild. On 2026-12-29 the
 same 20 official examples (10 Chinese, 10 English) were generated again on the rebuilt
 environment in one host ticket: all 20 were produced, the peak memory matched the 2026-12-09
-batch, and the wall time was longer (20.0 to 62.3 s a song).
+batch, and the wall time was 20.0 to 62.3 s a song.
 
 ## What Changes
 
