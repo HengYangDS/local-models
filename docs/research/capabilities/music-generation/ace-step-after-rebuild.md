@@ -27,23 +27,45 @@ Loading took 18.6 s. The PyTorch MPS driver allocation after a song peaked at 25
 process resident peak was 14.84 GB. Swap in use after a song was at most 18,036 MiB and the
 memory pressure level was 1 after every song.
 
+## Lyric error
+
+The 20 songs were transcribed with Qwen3-ASR-1.7B on mlx-audio 0.6.13 and rated with the
+2026-12-17 rules:
+
+| Measure                                                | 10 Chinese | 10 English |
+| ------------------------------------------------------ | ---------- | ---------- |
+| Lyric error, median                                    | 9.4%       | 7.3%       |
+| Mean                                                   | 11.1%      | 8.1%       |
+| Worst                                                  | 26.6%      | 20.7%      |
+| Control: same transcript against another song's lyrics | 115.9%     | 106.2%     |
+
+As on the [2026-12-09 page](ace-step.md), the lyric error adds the song's singing error to the
+recogniser's hearing error and cannot separate them; the control means show that the low error
+comes from singing the lyrics.
+
 ## How it was run
 
 `local-models eval music-generation generate` with no options, in host ticket 75874:
 queued and admitted at 16:34:19 and released at 16:46:17 (UTC+8), 11 min 58 s in the slot,
 exit 0. The precheck was `local-models doctor`, which reported the host matches the catalog.
+`local-models eval music-generation transcribe build/evidence/music/out/gen-083457.json` ran in
+host ticket 45986: queued 19:57:09, admitted 19:57:24, released 19:58:47 (UTC+8), exit 0;
+`local-models eval music-generation rate` ran without a model.
 
 ## Evidence
 
 - Report: `build/evidence/music/out/gen-083457.json`; the 20 songs are under
   `build/evidence/music/out/example_*/`.
-- Ticket log and output: `build/evidence/music/rerun-20261229.log` and `rerun-20261229.log.out`.
+- Ticket log and output: `build/evidence/music/rerun-20261229.log` and `rerun-20261229.log.out`;
+  transcription ticket: `build/evidence/music/transcribe-083457.log` and `.log.out`.
+- Transcripts and rating: `build/evidence/music/out/transcripts-083457.json` and
+  `rated-083457.json`.
 - The 2026-12-09 batch it repeats: `build/evidence/music/out/gen-212401.json`, with the same
   weights revision and code commit. The two batches ran in different tickets, so the evidence
   rules do not compare their wall-clock times.
 
 ## Unproved
 
-The lyric error rate of the new songs was not measured: `transcribe` and `rate` were not re-run,
-and the lyric figures on the reference page rest on the 2026-12-09 songs. The wall time per song
-is one observation from one ticket; across batches the evidence rules do not compare it.
+The wall time per song is one observation from one ticket; across batches the evidence rules do
+not compare it. The lyric error still combines singing and recognition error, from one ASR pass
+over the saved songs.
