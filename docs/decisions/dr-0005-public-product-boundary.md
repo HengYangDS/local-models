@@ -29,8 +29,10 @@ daily work records: they track the product, its documentation and its evidence.
   and the evaluations (`src/local_models/`, `fixtures/`), and the documentation — reference,
   guides, governance, decisions and research (candidate surveys and dated measurement records).
 - Daily retrospectives, working plans and superseded snapshots are local work records. They
-  are not tracked; they stay in local evidence under `build/evidence/` (ignored by Git), and
-  Git history keeps the copies that were tracked before this decision.
+  are not tracked; they belong in local evidence under `build/evidence/` (ignored by Git).
+  Amended 2026-12-29: the owner directed that the copies made before this decision be
+  deleted too; the local copies were removed, and the Git history was rewritten so that no
+  commit carries them.
 - No tracked file name carries a date anywhere in its name. A date lives in the page title and
   text; OpenSpec archive directories keep their tool-generated names.
 - Tracked documents describe private repositories without naming them, as DR-0004 states.
@@ -46,11 +48,13 @@ daily work records: they track the product, its documentation and its evidence.
 
 ## Consequences and Boundary
 
-- The retrospectives, plans and snapshots leave the tracked tree; Git history keeps them and
-  local evidence keeps a working copy.
+- The retrospectives, plans and snapshots left the tracked tree, local evidence and the Git
+  history: no branch or tag carries them. GitHub may still serve a pre-rewrite commit by its
+  hash until those objects are cleaned up.
 - Pages that cited them link to the current reference page, guide or research page instead.
 - A new working record goes to `build/evidence/`, not to `docs/`.
 
 ## Evidence and Revisit
 
-The change is `openspec/changes/public-product-boundary/`.
+The change is `openspec/changes/public-product-boundary/`; the removal of the copies is
+`openspec/changes/dr-0005-history-records/`.

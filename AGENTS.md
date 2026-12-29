@@ -4,8 +4,8 @@ Use the installed ETHOS product. Run `ethos status --json` in the target worktre
 
 The shared writing and execution rules for this host's repositories and the directory-family
 rules live outside this repository. This file holds only this repository's own rules. Daily work
-records, working plans and superseded snapshots are not tracked here: they stay in local evidence
-under `build/evidence/`.
+records, working plans and superseded snapshots are not tracked here: they belong in local
+evidence under `build/evidence/`.
 
 ## What goes where
 
