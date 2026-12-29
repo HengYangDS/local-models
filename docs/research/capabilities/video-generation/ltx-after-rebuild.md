@@ -23,14 +23,14 @@ batch](ltx.md). All 8 clips exited 0 and none was stopped for swap.
 | Duration                   | 4.04 s                             | 4.04 s            |
 | Swap in use during the run | 15,831–15,889 MiB                  | 15,889 MiB        |
 
-The repeated clip `ocean-repeat` has the same sha256 as `ocean`, so the same seed reproduced
-the same file once more.
+The repeated clip `ocean-repeat` has the same sha256 as `ocean`
+(`build/evidence/video/out/ocean.mp4` and `ocean-repeat.mp4`), so the same seed reproduced the
+same file once more.
 
 ## How it was run
 
 `local-models eval video-generation generate` with no options, in host ticket 3319: queued and
-admitted at 17:48:09 and released at 17:58:51 (UTC+8), 10 min 42 s in the slot, exit 0. The
-precheck was `local-models doctor`, which reported the host matches the catalog.
+admitted at 17:48:09 and released at 17:58:51 (UTC+8), 10 min 42 s in the slot, exit 0. The precheck was `local-models doctor`.
 
 ## Evidence
 

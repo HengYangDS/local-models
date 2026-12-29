@@ -20,7 +20,7 @@ Make a short video clip from a description or an image. Status in the catalog: `
 `ltx-2-5-q8` and `ltx-2-3-q8` make clips with sound: 4 seconds at 768 by 512 in 80 to 110 s,
 8 seconds in about 102 s; one 16-second clip with LTX-2.5 took 235 s at 31 GB peak. The two
 generations take the same time per step back to back. With LTX-2.3 the same seed reproduced the
-same file three times; LTX-2.5 was not checked for this. In the 2026-12-29 re-run on the
+same file three times in the 2026-12-09 batch; LTX-2.5 was not checked for this. In the 2026-12-29 re-run on the
 rebuilt environment, LTX-2.3 made the 4-second clips in 51.4 to 94.7 s and the 1280×704 clip in
 144.0 s, at 25.7 and 28.0 GB peak, and the repeated clip matched the first by sha256. No
 consumer uses it: the films' pictures are drawn by code.
@@ -44,7 +44,7 @@ The LTX-2 community licence requires a commercial licence above 10 million US do
 annual revenue; its other terms were not read in full. The ltx-2-mlx environment was rebuilt
 at its current path on 2026-12-17; `generate` was re-run on 2026-12-29 with LTX-2.3 (all 8
 clips succeeded; [research](../../research/capabilities/video-generation/ltx-after-rebuild.md)),
-while LTX-2.5, the 8-second clips, the judge and the listening step were not re-run. Picture
+while LTX-2.5, the 8-second and 16-second clips, the judge and the listening step were not re-run. Picture
 quality between the pipelines is not compared objectively.
 
 ## Research
