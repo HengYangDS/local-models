@@ -26,14 +26,16 @@ with the steps below.
 1. **Inventory every path in all history.** Compare the paths of the whole history with the
    paths at the branch heads, with `git -c core.quotePath=false log --all --name-only`; old
    directories and non-ASCII names are easy to miss because they no longer exist at the head.
-2. **Rewrite in a mirror clone.** For each path, run
-   `git filter-repo --invert-paths --path <path>`; repeat for every path found in step 1.
-   Before anything is pushed, confirm that the rewritten branch heads have the same tree as
-   the old ones.
-3. **Re-sign every commit and tag.** `filter-repo` leaves `%G?` as `N`. In the mirror, re-create
-   each commit with `git commit-tree -S`, keeping the original author, committer and dates
-   from the environment variable form, and re-create each tag with `git tag -s`; check that
-   `%G?` is `G` for every commit on every branch and for every tag.
+2. **Rewrite in a mirror clone.** Run `git filter-repo --invert-paths` once, with one
+   `--path` for each path found in step 1. Before anything is pushed, confirm that the
+   rewritten branch heads have the same tree as the old ones; the paths were already absent
+   at the heads, so only the history changed.
+3. **Re-sign every commit and tag.** `filter-repo` leaves `%G?` as `N`. In the mirror,
+   re-create each commit with `git commit-tree -S`, feeding the original commit message on
+   standard input and keeping the original author, committer and dates from the environment
+   variables; the signing key comes from `user.signingkey`, not from the old committer.
+   Re-create each tag with `git tag -s`, and check that `%G?` is `G` for every commit on every
+   branch and for every tag.
 4. **Open the ruleset for the push and close it again.** The repository ruleset forbids
    deletion and non-fast-forward updates on `dev` and `main` and has no bypass actor. Save the
    ruleset with `gh api`, update it to `disabled`, push, and set it back to `active` at once.
@@ -55,11 +57,10 @@ with the steps below.
    `ethos status` passes.
 7. **Align `main` afterwards, if it must be aligned.** ETHOS admits a move of `main` only to
    the accepted head under a release tag. Make a Change that raises `VERSION` and updates
-   `CHANGELOG.md`, land it and run the full proof, close out to `dev`, then
-   `ethos land --release --expect-head <dev head> --release-head <main head> --apply
---authorize`. Probe `refs/heads/main` and the new tag separately with `ethos publish
---probe-remote` and apply each receipt; both refs in one probe is refused as a ref-kind
-   mismatch.
+   `CHANGELOG.md`, land it and run the full proof, close out to `dev`, then run
+   `ethos land --release` with `--expect-head`, `--release-head`, `--apply` and `--authorize`.
+   Probe `refs/heads/main` and the new tag one at a time with `ethos publish --probe-remote`
+   and apply each receipt; both refs in one probe is refused as a ref-kind mismatch.
 
 ## What the confirmations catch
 

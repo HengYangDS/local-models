@@ -30,4 +30,4 @@ ETHOS product.
 ## Risks / Trade-offs
 
 - Rewriting history changes every commit hash; anything outside Git that records an old hash
-  stops resolving. The guide says to check the confirmations before retiring the old state.
+  stops resolving. The guide lists what each confirmation catches.
