@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 
 - `docs/guides/rewriting-history.md` records how tracked paths are removed from the whole history, re-signed and confirmed.
