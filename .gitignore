@@ -2,6 +2,9 @@
 # catalog/. A work lane links it to the main checkout's build tree, hence no trailing slash.
 /build
 
+# ACE-Step writes its progress cache under the project root it starts in.
+/.cache/
+
 # Python's environment, bytecode and coverage data.
 /.venv/
 __pycache__/

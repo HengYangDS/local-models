@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
+- `local-models eval music-generation generate` was run again on the ace-step environment rebuilt on 2026-12-17: all 20 songs were produced, 20.0–62.3 s a song, peak memory 16.8–19.0 GB; the lyric error rate was not re-measured.
 - A test keeps the `docs/` tree to the role homes `docs/README.md` declares and checks that every page declares its `subject`, `role` and `state`.
 
 ## [0.2.0] - 2026-12-29
