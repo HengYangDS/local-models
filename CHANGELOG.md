@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ## [Unreleased]
 
+### Added
+
+- A test keeps the `docs/` tree to the role homes `docs/README.md` declares and checks that every page declares its `subject`, `role` and `state`.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
