@@ -24,10 +24,10 @@ same file three times in the 2026-12-09 batch; LTX-2.5 was not checked for this.
 2026-12-29 re-run on the rebuilt environment, LTX-2.3 made the 4-second clips in 51.4 to 94.7 s
 and the 1280×704 clip in 144.0 s, at 25.7 and 28.0 GB peak, and the repeated clip matched the
 first by sha256; LTX-2.5 made the 4-second clips in 55.0 to 89.3 s and the 1280×704 clip in
-151.8 s, at 25.8 and 28.0 GB peak, and its repeat also matched by sha256; in separate tickets
-one 8-second `ocean` clip took 95.8 s (LTX-2.3) and 98.4 s (LTX-2.5), and one 16-second clip
-took 253.9 s at 31.1 GB peak (LTX-2.5). No consumer uses it: the films' pictures are drawn by
-code.
+151.8 s, at 25.8 and 28.0 GB peak, and its repeat also matched by sha256; each in its own
+ticket, one 8-second `ocean` clip took 95.8 s with LTX-2.3 and another took 98.4 s with
+LTX-2.5, and a 16-second clip with LTX-2.5 took 253.9 s at 31.1 GB peak. No consumer uses
+it: the films' pictures are drawn by code.
 
 ## Measured on this host
 

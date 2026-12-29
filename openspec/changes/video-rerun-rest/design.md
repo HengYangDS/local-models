@@ -4,7 +4,8 @@ The ltx-2-mlx environment was rebuilt at its current path on 2026-12-17. On 2026
 default LTX-2.3 `generate` run was repeated and recorded on the page
 `ltx-after-rebuild.md`, which left LTX-2.5, the 8-second and 16-second clips, the judge and
 the listening step unproved. Eight more host tickets that day ran those steps on the same
-rebuilt environment with the same weights, code commit (`fb838fb`) and seed 42.
+rebuilt environment: the five generate tickets used the same weights, code commit (`fb838fb`)
+and seed 42, and the judge and listen tickets used their own judge and recogniser models.
 
 ## Goals / Non-Goals
 
@@ -21,8 +22,9 @@ image-to-video, two-stage or low-RAM checks; looking at the judge's frames again
 - **Extend the existing page, not a new file.** `ltx-after-rebuild.md` owns the 2026-12-29
   re-runs on the rebuilt environment, so the eight steps sit beside the LTX-2.3 default run.
 - **Each ticket is one observation.** Following `docs/governance/evidence.md`, the page gives
-  each run's times alone and compares none across tickets, including the 2026-12-09 batch and
-  the separate tickets of the two 8-second clips.
+  each ticket's numbers under its ticket number, keeps the two default runs in separate
+  tables, and makes no comparison across tickets, including the 2026-12-09 batch and the
+  separate tickets of the two 8-second clips.
 - **The 8-second and 16-second clips ran the `ocean` prompt only** (`--only ocean` with
   `--frames 193` or `385`). They hold no speech clip, so the judge and the listening check do
   not apply to them.

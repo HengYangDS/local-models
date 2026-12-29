@@ -21,15 +21,28 @@ The default `generate` run is the six prompts at 768×512, the first prompt repe
 same seed, then the first prompt at 1280×704, all at 97 frames and 24 fps (4.04 s).
 
 LTX-2.3 used pack `69f8f11` and the Gemma 3 12B 4-bit text encoder `86cc6a8`; LTX-2.5 used
-pack `746ca9a` and its in-pack Gemma-4 text encoder. Both used the distilled pipeline.
+pack `746ca9a` and its in-pack Gemma-4 text encoder. Both used the distilled pipeline. Each
+run has its own ticket, reported below.
 
-| Measure                    | LTX-2.3 768×512 (6 clips, then the repeat) | LTX-2.3 1280×704 (1 clip) | LTX-2.5 768×512 (6 clips, then the repeat) | LTX-2.5 1280×704 (1 clip) |
-| -------------------------- | ------------------------------------------ | ------------------------- | ------------------------------------------ | ------------------------- |
-| Time per clip              | 51.4–94.7 s; repeat 88.5 s                 | 144.0 s                   | 55.0–89.3 s; repeat 55.0 s                 | 151.8 s                   |
-| Peak memory footprint      | 25.73–25.74 GB                             | 28.04 GB                  | 25.79–25.80 GB                             | 28.02 GB                  |
-| Maximum resident set size  | 21.49–22.52 GB                             | 22.51 GB                  | 16.36–21.15 GB                             | 21.47 GB                  |
-| Duration                   | 4.04 s                                     | 4.04 s                    | 4.04 s                                     | 4.04 s                    |
-| Swap in use during the run | 15,831–15,889 MiB                          | 15,889 MiB                | 8,612.9–8,635.7 MiB                        | 8,635.7 MiB               |
+LTX-2.3, ticket 3319:
+
+| Measure                    | 768×512 (6 clips, then the repeat) | 1280×704 (1 clip) |
+| -------------------------- | ---------------------------------- | ----------------- |
+| Time per clip              | 51.4–94.7 s; repeat 88.5 s         | 144.0 s           |
+| Peak memory footprint      | 25.73–25.74 GB                     | 28.04 GB          |
+| Maximum resident set size  | 21.49–22.52 GB                     | 22.51 GB          |
+| Duration                   | 4.04 s                             | 4.04 s            |
+| Swap in use during the run | 15,831–15,889 MiB                  | 15,889 MiB        |
+
+LTX-2.5, ticket 95230:
+
+| Measure                    | 768×512 (6 clips, then the repeat) | 1280×704 (1 clip) |
+| -------------------------- | ---------------------------------- | ----------------- |
+| Time per clip              | 55.0–89.3 s; repeat 55.0 s         | 151.8 s           |
+| Peak memory footprint      | 25.79–25.80 GB                     | 28.02 GB          |
+| Maximum resident set size  | 16.36–21.15 GB                     | 21.47 GB          |
+| Duration                   | 4.04 s                             | 4.04 s            |
+| Swap in use during the run | 8,612.9–8,635.7 MiB                | 8,635.7 MiB       |
 
 In both runs the repeated clip has the same sha256 as the first clip: LTX-2.3 `ocean` and
 `ocean-repeat` (`669affc6…`), LTX-2.5 `v25-ocean` and `v25-ocean-repeat` (`d4ec7d46…`). With
@@ -39,16 +52,17 @@ had not been checked for this before.
 ## 8-second and 16-second clips
 
 Each was run with `--only ocean`, one clip per host ticket at 768×512: `--frames 193` for
-8 seconds and `--frames 385` for 16 seconds.
+8 seconds and `--frames 385` for 16 seconds. The figures are one ticket each and are not
+compared.
 
-| Clip          | Model   | Time    | Peak footprint | Maximum RSS | Swap peak   | Duration | File                 |
-| ------------- | ------- | ------- | -------------- | ----------- | ----------- | -------- | -------------------- |
-| 8 s, `ocean`  | LTX-2.3 | 95.8 s  | 27.38 GB       | 21.29 GB    | 8,635.7 MiB | 8.04 s   | `193f-ocean.mp4`     |
-| 8 s, `ocean`  | LTX-2.5 | 98.4 s  | 27.20 GB       | 21.50 GB    | 8,619.7 MiB | 8.04 s   | `v25-193f-ocean.mp4` |
-| 16 s, `ocean` | LTX-2.5 | 253.9 s | 31.06 GB       | 21.13 GB    | 8,619.7 MiB | 16.04 s  | `v25-385f-ocean.mp4` |
+- LTX-2.3, 8 s, ticket 45247: 95.8 s, peak 27.38 GB, maximum RSS 21.29 GB, swap peak
+  8,635.7 MiB, duration 8.04 s, file `193f-ocean.mp4`.
+- LTX-2.5, 8 s, ticket 60850: 98.4 s, peak 27.20 GB, maximum RSS 21.50 GB, swap peak
+  8,619.7 MiB, duration 8.04 s, file `v25-193f-ocean.mp4`.
+- LTX-2.5, 16 s, ticket 73708: 253.9 s, peak 31.06 GB, maximum RSS 21.13 GB, swap peak
+  8,619.7 MiB, duration 16.04 s, file `v25-385f-ocean.mp4`.
 
-The two 8-second clips ran in separate tickets, so the page does not compare their times. The
-`ocean` prompt has no speech, so the listening check does not apply, and the judge was not
+The `ocean` prompt has no speech, so the listening check does not apply, and the judge was not
 run on these clips.
 
 ## Vision judge
@@ -62,10 +76,11 @@ frames and the same questions about another prompt's clip as a control, on both 
 | LTX-2.5 | 16/24     | 1/24          |
 
 LTX-2.3's five "no" answers are two on `ocean`, one on `dog` (the fur colour) and two on
-`ocean-repeat`; its two control "yes" answers are on `pour`. LTX-2.5's eight "no" answers are
-two on `ocean`, one on `dog`, one on `sign`, two on `ocean-repeat` and two on `ocean-hd`; its
-one control "yes" answer is on `pour`. The frames were not looked at by eye in this re-run;
-the [2026-12-09 page](ltx.md) records the visual check of that batch.
+`ocean-repeat`; its two control "yes" answers are in the `pour` row's control, which is the
+`sign` clip. LTX-2.5's eight "no" answers are two on `ocean`, one on `dog`, one on `sign`, two
+on `ocean-repeat` and two on `ocean-hd`; its one control "yes" answer is in the `pour` row's
+control, on the `sign` clip. The frames were not looked at by eye in this re-run; the
+[2026-12-09 page](ltx.md) records the visual check of that batch.
 
 ## Listening
 
