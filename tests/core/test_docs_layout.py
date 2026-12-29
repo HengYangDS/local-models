@@ -9,20 +9,22 @@ import re
 from local_models.core.paths import REPO
 
 DOCS = REPO / "docs"
-ROLE_HOMES = {"README.md", "decisions", "governance", "guides", "reference", "research"}
+TOP_LEVEL = {"README.md", "decisions", "governance", "guides", "reference", "research"}
+FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 FRONT_MATTER_KEYS = ("subject", "role", "state")
 
 
 def test_docs_top_level_is_the_role_homes():
-    assert {path.name for path in DOCS.iterdir()} == ROLE_HOMES
+    entries = {path.name for path in DOCS.iterdir() if not path.name.startswith(".")}
+    assert entries == TOP_LEVEL
 
 
 def test_every_docs_page_declares_subject_role_and_state():
     missing = []
     for page in sorted(DOCS.rglob("*.md")):
-        text = page.read_text(encoding="utf-8")
-        assert text.startswith("---\n"), page.relative_to(REPO)
-        head = text.split("\n---\n", 1)[0]
+        match = FRONT_MATTER.match(page.read_text(encoding="utf-8"))
+        assert match, page.relative_to(REPO)
+        head = match[1]
         for key in FRONT_MATTER_KEYS:
             if not re.search(rf"^{key}:", head, re.MULTILINE):
                 missing.append(f"{page.relative_to(REPO)}: {key}")

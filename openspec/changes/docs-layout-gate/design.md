@@ -11,8 +11,8 @@ superseded snapshots local work records that are not tracked. The test suite rea
 declared role homes or without its front matter, so the boundary DR-0005 set is held by
 `mise run check`.
 
-**Non-Goals:** moving or renaming any existing page; checking the content of front-matter
-values beyond the three declared keys; guarding paths outside `docs/`.
+**Non-Goals:** moving or renaming any existing page; validating front-matter values, beyond
+requiring the three declared keys; guarding paths outside `docs/`.
 
 ## Decisions
 
