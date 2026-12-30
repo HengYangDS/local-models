@@ -16,9 +16,10 @@ style.
 
 ## Decisions
 
-- **The limits come from the research pages already on record.** No new claim is added: the
-  text restates the unproved points of `image-generation.md`, `embeddinggemma-2.md`,
-  `reranking-measured-again.md` and the reranking conclusion.
+- **The limits come from the research pages already on record.** No new measurement is added:
+  the text restates the unproved points of `image-generation.md`, `embeddinggemma-2.md`,
+  `embeddinggemma-2-and-jina-omni.md`, `reranking-measured-again.md`,
+  `jina-native-reranker-pilots.md` and the reranking conclusion.
 - **One section list in the test.** The test names the five level-two headings once and checks
   every capability page against that closed set.
 

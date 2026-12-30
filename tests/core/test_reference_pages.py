@@ -4,7 +4,8 @@
 "Running a model today" in `docs/reference/consumers.md` names each declared consumer with the
 capabilities it uses. Both are read here against `catalog/`, so a chosen capability or a consumer
 that changes fails until the pages agree. The capability pages' status lines name model keys and
-are not checked: the catalog spec says a chosen model change needs no document edit.
+are not checked: the catalog spec says a chosen model change needs no document edit. Each
+capability page also declares the same five level-two sections in the same order.
 """
 
 import re
@@ -17,6 +18,13 @@ CONSUMERS_HEADING = "## Running a model today"
 CAPABILITY_KEY = re.compile(r"`([a-z]+(?:-[a-z]+)*)`")
 # A repository name and filmkit's command, not capability keys.
 NOT_CAPABILITIES = {"ethos-film", "supply"}
+SECTIONS = (
+    "## Conclusion",
+    "## Measured on this host",
+    "## Run it",
+    "## Limits and unproved",
+    "## Research",
+)
 
 
 def keys(cell):
@@ -62,22 +70,14 @@ def test_consumers_page_names_only_declared_capabilities():
     assert set(CAPABILITY_KEY.findall(text)) - NOT_CAPABILITIES <= set(c.capabilities)
 
 
-SECTIONS = (
-    "## Conclusion",
-    "## Measured on this host",
-    "## Run it",
-    "## Limits and unproved",
-    "## Research",
-)
-
-
 def test_capability_pages_declare_the_five_sections():
-    missing = []
+    wrong = {}
     for page in sorted((REFERENCE / "capabilities").glob("*.md")):
         if page.name == "README.md":
             continue
-        lines = page.read_text(encoding="utf-8").splitlines()
-        for heading in SECTIONS:
-            if heading not in lines:
-                missing.append(f"{page.name}: {heading}")
-    assert missing == []
+        headings = tuple(
+            line for line in page.read_text(encoding="utf-8").splitlines() if line.startswith("## ")
+        )
+        if headings != SECTIONS:
+            wrong[page.name] = headings
+    assert wrong == {}

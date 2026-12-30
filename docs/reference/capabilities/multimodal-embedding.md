@@ -34,7 +34,10 @@ English 20.8% against 21.8%). Evidence:
 
 Video retrieval (the model card has this task) was not tested; the image task used English
 captions only, and Chinese image retrieval was not tested; the image and text tasks have 4-bit
-numbers only, and bf16 was tested on audio only.
+numbers only, and bf16 was tested on audio only. The challenger `jina-embeddings-v5-omni-small`
+was not measured. The original-pipeline pilot's record marks quality and consumer admission
+false and leaves the whole-pipeline peak and numerical equivalence to the reference serving
+stack unproved; its video input was two identical frames.
 
 ## Research
 

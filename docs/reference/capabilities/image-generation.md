@@ -31,11 +31,13 @@ Three prompts each, 4-bit weights, peak memory 4.8 and 6.4 GB. Evidence:
 
 ## Limits and unproved
 
-Three prompts each; image quality has no objective metric. The steady speeds are for the
-images after the first, which includes Metal compilation (10.0 s for FLUX.2-klein and 20.6 s
-for Z-Image-Turbo). With Chinese, Z-Image-Turbo wrote only the main title correctly and the
-smaller text was fake characters, and FLUX.2-klein wrote no readable Chinese; English lettering
-was clean on both. Only the mflux 4-bit conversions were measured.
+The first image includes Metal compilation (10.0 s for FLUX.2-klein and 20.6 s for
+Z-Image-Turbo); only the images after it show the steady speed. Image quality was recorded only
+as pass/fail judgements on these prompts, not as a metric: FLUX.2-klein lost the regional
+features of the Beijing hutong prompt and drew an English red-brick alley with a cobbled
+street, while Z-Image-Turbo kept the place. With Chinese, Z-Image-Turbo wrote only the main
+title correctly and the smaller text was fake characters, and FLUX.2-klein wrote no readable
+Chinese; English lettering was clean on both. Only the mflux 4-bit conversions were measured.
 
 ## Research
 

@@ -47,8 +47,11 @@ Twenty questions in one language on one self-made corpus are few; the counts say
 here and no more. The order before reranking was not scored in the same run: the comparison
 uses the order kept from the earlier run and assumes the new candidates match it. The
 embedding got the bare question, while the [text-embedding page](text-embedding.md) advises an
-instruction; reranking that shortlist was not measured. No other reranker was measured, and
-neither was `mmarco-minilm-l12`, the one Hindsight uses. The gain is at the first place only:
+instruction; reranking that shortlist was not measured. A weaker shortlist was not tested
+either: on 2026-12-12 other embeddings left more room in the top five, and reranking after them
+was not measured. No other reranker was measured, and neither was `mmarco-minilm-l12`, the one
+Hindsight uses. The 2026-10-12 SciFact pilot stopped after 17 of 20 queries with quality not
+evaluated, so no SciFact quality figure is used. The gain is at the first place only:
 after the 0.6B embedding the right answer is already in the top five for 95% of the questions.
 
 ## Research
