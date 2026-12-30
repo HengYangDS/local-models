@@ -64,8 +64,8 @@ compared.
 - LTX-2.5, 16 s, ticket 73708: 253.9 s, peak 31.06 GB, maximum RSS 21.13 GB, swap peak
   8,619.7 MiB, duration 16.04 s, file `v25-385f-ocean.mp4`.
 
-The `ocean` prompt has no speech, so the listening check does not apply, and the judge was not
-run on these clips.
+The `ocean` prompt has no speech, so the listening check does not apply; the judge was run on
+them on 2026-12-30 (see below).
 
 ## Image to video, two-stage and low-RAM
 
@@ -184,25 +184,26 @@ The four tickets of 2026-12-30, same clock and format:
 
 The seven judge tickets of 2026-12-30, same clock and format:
 
-| Step                            | Report                     | Ticket | Queued   | Admitted | Released | In the slot |
-| ------------------------------- | -------------------------- | ------ | -------- | -------- | -------- | ----------- |
-| Judge on LTX-2.3 8 s            | `gen-20261229-130712.json` | 48576  | 18:28:46 | 18:29:31 | 18:29:46 | 15 s        |
-| Judge on LTX-2.5 8 s            | `gen-20261229-130901.json` | 70058  | 18:29:49 | 18:30:09 | 18:30:20 | 11 s        |
-| Judge on LTX-2.5 16 s           | `gen-20261229-131249.json` | 76305  | 18:30:23 | 18:32:33 | 18:32:47 | 14 s        |
-| Judge on LTX-2.3 image to video | `gen-20261230-021419.json` | 99582  | 18:32:50 | 18:32:55 | 18:33:06 | 11 s        |
-| Judge on LTX-2.5 image to video | `gen-20261230-021648.json` | 6258   | 18:33:09 | 18:33:08 | 18:33:20 | 12 s        |
-| Judge on LTX-2.5 two-stage      | `gen-20261230-021816.json` | 10300  | 18:33:23 | 18:33:28 | 18:33:39 | 11 s        |
-| Judge on LTX-2.5 low-RAM        | `gen-20261230-022314.json` | 17275  | 18:33:43 | 18:33:42 | 18:33:54 | 12 s        |
+| Step                            | Report                       | Ticket | Queued   | Admitted | Released | In the slot |
+| ------------------------------- | ---------------------------- | ------ | -------- | -------- | -------- | ----------- |
+| Judge on LTX-2.3 8 s            | `judge-20261229-130712.json` | 48576  | 18:28:45 | 18:29:31 | 18:29:46 | 15 s        |
+| Judge on LTX-2.5 8 s            | `judge-20261229-130901.json` | 70058  | 18:29:49 | 18:30:09 | 18:30:20 | 11 s        |
+| Judge on LTX-2.5 16 s           | `judge-20261229-131249.json` | 76305  | 18:30:23 | 18:32:33 | 18:32:47 | 14 s        |
+| Judge on LTX-2.3 image to video | `judge-20261230-021419.json` | 99582  | 18:32:50 | 18:32:55 | 18:33:06 | 11 s        |
+| Judge on LTX-2.5 image to video | `judge-20261230-021648.json` | 6258   | 18:33:08 | 18:33:08 | 18:33:20 | 12 s        |
+| Judge on LTX-2.5 two-stage      | `judge-20261230-021816.json` | 10300  | 18:33:23 | 18:33:28 | 18:33:39 | 11 s        |
+| Judge on LTX-2.5 low-RAM        | `judge-20261230-022314.json` | 17275  | 18:33:42 | 18:33:42 | 18:33:54 | 12 s        |
 
 ## Evidence
 
 - Reports: the nine 2026-12-29 files, the four 2026-12-30 files and the seven judge files
-  named in the tables above, under `build/evidence/video/out/`. The default runs wrote `ocean`, `dog`, `hutong`, `pour`,
-  `sign`, `speaker`, `ocean-repeat` and `ocean-hd` (`v25-` prefixed for LTX-2.5); the 8-second
+  named in the tables above, under `build/evidence/video/out/`. The default runs wrote
+  `ocean`, `dog`, `hutong`, `pour`, `sign`, `speaker`, `ocean-repeat` and `ocean-hd` (`v25-`
+  prefixed for LTX-2.5); the 8-second
   and 16-second runs wrote `193f-ocean.mp4`, `v25-193f-ocean.mp4` and `v25-385f-ocean.mp4`;
   the 2026-12-30 runs wrote `i2v-ocean.mp4`, `i2v-v25-ocean.mp4`, `two-stage-v25-ocean.mp4`
   and `lowram-two-stage-v25-ocean.mp4`, from the starting image `i2v-start.png`; the visual
-  check tiles are the six `review-*.png` files named above, in the same directory.
+  check tiles are the thirteen `review-*.png` files named above, in the same directory.
 - Ticket logs and output: `build/evidence/video/rerun-20261229.log`, `rerun-25-20261229.log`,
   `rerun-8s-23-20261229.log`, `rerun-8s-25-20261229.log`, `rerun-16s-25-20261229.log`,
   `rerun-judge-23-20261229.log`, `rerun-judge-25-20261229.log`,

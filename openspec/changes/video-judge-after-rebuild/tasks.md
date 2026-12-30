@@ -1,7 +1,7 @@
 ## 1. Measure
 
 - [x] 1.1 Run `local-models eval video-generation judge` on the three 2026-12-29 single-clip reports and the four 2026-12-30 reports, each in a host ticket; done when each `judge-*.json` exists and its ticket log is under `build/evidence/video/`.
-- [x] 1.2 Build the four-frame tiles of the seven clips and look at them; done when each tile is a `review-*.png` under `build/evidence/video/out/`.
+- [x] 1.2 Build the four-frame tiles of the seven clips and look at them; done when each tile is a `review-*.png` under `build/evidence/video/out/` and the look is recorded in the research page.
 
 ## 2. Record
 
