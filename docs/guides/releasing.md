@@ -76,8 +76,11 @@ status` reports pass.
 
 ## Retire the Work Lane
 
+Preview the retirement, then apply it:
+
 ```bash
 ethos lane retire landed --branch work/<lane> --expect-head <head>
+ethos lane retire landed --branch work/<lane> --expect-head <head> --apply --authorize
 ```
 
 When it asks for a content review, confirm the worktree holds only ignored caches, `.venv` and
@@ -92,8 +95,9 @@ The second command applies the receipt it returns, with `--receipt`, `--receipt-
 
 ## What went wrong before this guide existed
 
-- On 0.2.0 `main` was behind `dev` and a plain branch update was refused; the release Change
-  and `ethos land --release` were the way to move it.
+- On 0.2.0 `main` was behind `dev`, and ETHOS admits a move of `main` only to the accepted
+  head under a release tag; the release Change and `ethos land --release` were the way to
+  move it.
 - On 0.3.0 `origin/dev` was left at the previous head after closeout and had to be published
   after `main` and the tag.
 - A shell left with its working directory inside the lane worktree makes the retirement refuse

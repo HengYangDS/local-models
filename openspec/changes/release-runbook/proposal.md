@@ -5,7 +5,8 @@
 The 0.2.0 and 0.3.0 releases showed steps that the repository did not write down: `main` moves
 only under a release tag, `ethos publish` refuses a probe of `main` and the tag together, and
 after closeout `origin/dev` still points at the old head until it is published. Both releases
-needed a correction in the middle.
+needed a correction in the middle, and a lane retirement refuses while a shell's working
+directory is inside its worktree.
 
 ## What Changes
 
