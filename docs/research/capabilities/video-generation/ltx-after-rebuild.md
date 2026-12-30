@@ -83,15 +83,16 @@ Comparing frame 0 with the starting image gives a PSNR of 38.5 dB (LTX-2.3) and 
 (LTX-2.5) and a mean absolute difference of 2.1 and 1.6 (0–255), the same rounded figures as
 the 2026-12-09 batch: both kept the starting image as the first frame.
 
-**Two-stage.** LTX-2.5, one 4-second 768×512 clip (`ocean`), with and without `--low-ram`:
+**Two-stage.** LTX-2.5, one 4-second 768×512 clip (`ocean`). Each run below is a separate
+ticket or batch and one observation.
 
 - Ticket 10682, default loading: 247.6 s, peak 31.93 GB, maximum RSS 21.50 GB, swap peak
-  1,728.9 MiB, exit 0, file `two-stage-v25-ocean.mp4`. On 2026-12-09 the same settings were
-  stopped for memory pressure (level 2) at 20.2 s with no frames produced; the swap in use
-  was 4,636.9 MiB in that run and 1,728.9 MiB in this one. The two are separate observations.
+  1,728.9 MiB, exit 0, file `two-stage-v25-ocean.mp4`. The 2026-12-09 run with the same
+  settings was stopped for memory pressure (level 2) at 20.2 s with no frames produced; swap
+  in use was 4,636.9 MiB then and 1,728.9 MiB in this run.
 - Ticket 60620, with `--low-ram` (`low_ram` true in the start event): 363.5 s, peak 23.93 GB,
   maximum RSS 20.97 GB, swap peak 1,728.9 MiB, exit 0, file `lowram-two-stage-v25-ocean.mp4`.
-  On 2026-12-09 the `--low-ram` run took 413.2 s at 23.88 GB peak.
+  The 2026-12-09 `--low-ram` run was a separate ticket (413.2 s at 23.88 GB peak).
 
 **Visual check of the judge's tiles.** For the 2026-12-29 judge answers I rebuilt the
 four-frame tiles (15/40/65/90% of each clip, 2×2) for the clips with a "no" answer: `ocean`,
@@ -185,3 +186,5 @@ The four tickets of 2026-12-30, same clock and format:
   attribute the difference.
 - The 8-second and 16-second clips were not judged or listened to: they hold only the `ocean`
   prompt, which has no speech.
+- The 2026-12-30 image-to-video and two-stage clips hold only the `ocean` prompt and were not
+  judged or listened to.

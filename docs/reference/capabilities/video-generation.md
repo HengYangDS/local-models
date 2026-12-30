@@ -32,9 +32,10 @@ it: the films' pictures are drawn by code.
 ## Measured on this host
 
 Image to video keeps the first frame (PSNR 38.5 and 41.1 dB, on 2026-12-09 and again on
-2026-12-30). The two-stage pipeline with LTX-2.5 took 413 s with `--low-ram` on 2026-12-09;
-on 2026-12-30 it took 363.5 s at 23.9 GB with `--low-ram` and 247.6 s at 31.9 GB without it
-(the 2026-12-09 run without it was stopped for memory pressure at 20.2 s). A local vision
+2026-12-30). On 2026-12-30 the two-stage pipeline with LTX-2.5 ran without `--low-ram` in
+ticket 10682 (247.6 s, 31.9 GB) and with it in ticket 60620 (363.5 s, 23.9 GB); a separate
+2026-12-09 run with `--low-ram` took 413 s, and one without it was stopped for memory
+pressure at 20.2 s. A local vision
 judge said yes to 21 of 24 on-topic questions for
 LTX-2.3, against 2 of 24 for the wrong clip; for LTX-2.5 it said yes to 16 of 24 (1 of 24 for
 the control), and looking at the frames overturned 7 of its "no" answers. Listening to the speaker clip of the LTX-2.3 and LTX-2.5 clips with the recogniser gave the same words on mlx-audio 0.6.13 on 2026-12-24 (`build/evidence/remeasure-20261223/video/`). In the 2026-12-29 re-run the judge answered yes to 19 of 24 on-topic questions for LTX-2.3 (2 of 24 for the control) and 16 of 24 for LTX-2.5 (1 of 24 for the control), and the recogniser transcribed the speaker clip's sentence word for word for both models; on 2026-12-30 a visual check of those tiles overturned the ocean, ocean-repeat, ocean-hd and sign "no" answers and kept the dog's fur colour as a strict call. Evidence: `build/evidence/video/`.
@@ -54,9 +55,9 @@ at its current path on 2026-12-17; `generate`, the judge and the listening step 
 16-second clip for LTX-2.5 (all succeeded;
 [research](../../research/capabilities/video-generation/ltx-after-rebuild.md)). On 2026-12-30
 the image-to-video, two-stage and low-RAM checks were re-run and the judge's tiles were looked
-at by eye (same research page). The 8- and 16-second clips were not judged or listened to,
-and the visual check is one reader's judgement, not a metric. Picture quality between the
-pipelines is not compared objectively.
+at by eye (same research page). The 8- and 16-second clips and the 2026-12-30 image-to-video
+and two-stage clips were not judged or listened to, and the visual check is one reader's
+judgement, not a metric. Picture quality between the pipelines is not compared objectively.
 
 ## Research
 
