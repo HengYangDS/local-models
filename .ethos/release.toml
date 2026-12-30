@@ -7,3 +7,6 @@ provider = "github"
 role = "public_distribution"
 git_remote = "origin"
 capabilities = ["repository", "publication"]
+
+[release]
+mirror = "accepted_ff"
