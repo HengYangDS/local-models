@@ -65,6 +65,47 @@ compared.
 The `ocean` prompt has no speech, so the listening check does not apply, and the judge was not
 run on these clips.
 
+## Image to video, two-stage and low-RAM
+
+On 2026-12-30 four more host tickets ran the checks that the 2026-12-29 re-run left out, on
+the same rebuilt environment and with the same weights, code commit (`fb838fb`) and seed 42.
+
+**Image to video.** The first frame of `ocean` (`build/evidence/video/out/i2v-start.png`,
+768×512) as the starting image, `--image PATH 0 1.0`, the same prompt as text to video, one
+clip for each model:
+
+- LTX-2.3, ticket 73691: 61.0 s, peak 29.18 GB, maximum RSS 11.73 GB, swap peak 1,728.9 MiB,
+  duration 4.04 s, file `i2v-ocean.mp4`.
+- LTX-2.5, ticket 95518: 57.5 s, peak 28.68 GB, maximum RSS 20.93 GB, swap peak 1,728.9 MiB,
+  duration 4.04 s, file `i2v-v25-ocean.mp4`.
+
+Comparing frame 0 with the starting image gives a PSNR of 38.5 dB (LTX-2.3) and 41.1 dB
+(LTX-2.5) and a mean absolute difference of 2.1 and 1.6 (0–255), the same rounded figures as
+the 2026-12-09 batch: both kept the starting image as the first frame.
+
+**Two-stage.** LTX-2.5, one 4-second 768×512 clip (`ocean`), with and without `--low-ram`:
+
+- Ticket 10682, default loading: 247.6 s, peak 31.93 GB, maximum RSS 21.50 GB, swap peak
+  1,728.9 MiB, exit 0, file `two-stage-v25-ocean.mp4`. On 2026-12-09 the same settings were
+  stopped for memory pressure (level 2) at 20.2 s with no frames produced; the swap in use
+  was 4,636.9 MiB in that run and 1,728.9 MiB in this one. The two are separate observations.
+- Ticket 60620, with `--low-ram` (`low_ram` true in the start event): 363.5 s, peak 23.93 GB,
+  maximum RSS 20.97 GB, swap peak 1,728.9 MiB, exit 0, file `lowram-two-stage-v25-ocean.mp4`.
+  On 2026-12-09 the `--low-ram` run took 413.2 s at 23.88 GB peak.
+
+**Visual check of the judge's tiles.** For the 2026-12-29 judge answers I rebuilt the
+four-frame tiles (15/40/65/90% of each clip, 2×2) for the clips with a "no" answer: `ocean`,
+`dog`, `ocean-hd` and `sign` (the repeat clip has the same sha256 as `ocean`). The ocean,
+ocean-repeat and ocean-hd tiles show waves with white foam, a sandy beach and warm low golden
+light; the 2.5 sign tiles show a glowing red neon "OPEN" sign at night. I judge the "no"
+answers to those questions wrong: 4 of the 5 "no" answers for LTX-2.3 (two on `ocean` and two
+on `ocean-repeat`) and 7 of the 8 for LTX-2.5 (two on `ocean`, two on `ocean-repeat`, two on
+`ocean-hd` and one on `sign`). The remaining "no" in each run is the dog's fur colour: both
+dogs are light golden retrievers, pale cream-gold in the LTX-2.3 clip and golden with a
+lighter chest in the LTX-2.5 clip; I leave it as a strict call. The tiles are
+`build/evidence/video/out/review-23-ocean.png`, `review-23-dog.png`, `review-25-ocean.png`,
+`review-25-dog.png`, `review-25-sign.png` and `review-25-ocean-hd.png`.
+
 ## Vision judge
 
 The local judge `qwen4:35b-a3b-q4_K_M` answered three yes/no questions per clip from four
@@ -79,8 +120,8 @@ LTX-2.3's five "no" answers are two on `ocean`, one on `dog` (the fur colour) an
 `ocean-repeat`; its two control "yes" answers are in the `pour` row's control, which is the
 `sign` clip. LTX-2.5's eight "no" answers are two on `ocean`, one on `dog`, one on `sign`, two
 on `ocean-repeat` and two on `ocean-hd`; its one control "yes" answer is in the `pour` row's
-control, on the `sign` clip. The frames were not looked at by eye in this re-run; the
-[2026-12-09 page](ltx.md) records the visual check of that batch.
+control, on the `sign` clip. The tiles were looked at by eye on 2026-12-30; the section above
+records what the check found, and the [2026-12-09 page](ltx.md) records that batch's check.
 
 ## Listening
 
@@ -105,25 +146,42 @@ Each step ran as `local-models eval video-generation <step>` in one host ticket,
 | Listen on LTX-2.3          | `listen-20261229-094809.json` | 35378  | 21:27:23 | 22:00:44 | 22:00:46 | 2 s         |
 | Listen on LTX-2.5          | `listen-20261229-125516.json` | 85214  | 22:01:44 | 22:19:05 | 22:19:07 | 2 s         |
 
+The four tickets of 2026-12-30, same clock and format:
+
+| Step                          | Report                     | Ticket | Queued   | Admitted | Released | In the slot |
+| ----------------------------- | -------------------------- | ------ | -------- | -------- | -------- | ----------- |
+| LTX-2.3 image to video        | `gen-20261230-021419.json` | 73691  | 10:13:44 | 10:14:19 | 10:15:20 | 1 min 1 s   |
+| LTX-2.5 image to video        | `gen-20261230-021648.json` | 95518  | 10:16:08 | 10:16:48 | 10:17:46 | 58 s        |
+| LTX-2.5 two-stage             | `gen-20261230-021816.json` | 10682  | 10:18:16 | 10:18:16 | 10:22:24 | 4 min 8 s   |
+| LTX-2.5 two-stage `--low-ram` | `gen-20261230-022314.json` | 60620  | 10:23:14 | 10:23:14 | 10:29:18 | 6 min 4 s   |
+
 ## Evidence
 
-- Reports: the nine files named in the table above, under `build/evidence/video/out/`. The
-  default runs wrote `ocean`, `dog`, `hutong`, `pour`, `sign`, `speaker`, `ocean-repeat` and
-  `ocean-hd` (`v25-` prefixed for LTX-2.5); the 8-second and 16-second runs wrote
-  `193f-ocean.mp4`, `v25-193f-ocean.mp4` and `v25-385f-ocean.mp4` in the same directory.
+- Reports: the nine 2026-12-29 files and the four 2026-12-30 files named in the tables above,
+  under `build/evidence/video/out/`. The default runs wrote `ocean`, `dog`, `hutong`, `pour`,
+  `sign`, `speaker`, `ocean-repeat` and `ocean-hd` (`v25-` prefixed for LTX-2.5); the 8-second
+  and 16-second runs wrote `193f-ocean.mp4`, `v25-193f-ocean.mp4` and `v25-385f-ocean.mp4`;
+  the 2026-12-30 runs wrote `i2v-ocean.mp4`, `i2v-v25-ocean.mp4`, `two-stage-v25-ocean.mp4`
+  and `lowram-two-stage-v25-ocean.mp4`, from the starting image `i2v-start.png`; the visual
+  check tiles are the six `review-*.png` files named above, in the same directory.
 - Ticket logs and output: `build/evidence/video/rerun-20261229.log`, `rerun-25-20261229.log`,
   `rerun-8s-23-20261229.log`, `rerun-8s-25-20261229.log`, `rerun-16s-25-20261229.log`,
   `rerun-judge-23-20261229.log`, `rerun-judge-25-20261229.log`,
-  `rerun-listen-23-20261229.log` and `rerun-listen-25-20261229.log`, each with a `.log.out`.
+  `rerun-listen-23-20261229.log`, `rerun-listen-25-20261229.log`,
+  `rerun-i2v-23-20261230.log`, `rerun-i2v-25-20261230.log`, `rerun-ts-25-20261230.log` and
+  `rerun-ts-lowram-25-20261230.log`, each with a `.log.out`.
 - The 2026-12-09 batch the page repeats: `build/evidence/video/out/gen-123953.json` and the
-  other reports of that date, with the same weights and code commit. The two batches ran in
+  other reports of that date, with the same weights and code commit. The batches ran in
   different tickets, so the evidence rules do not compare their wall-clock times.
 
 ## Unproved
 
 - The wall time per clip is one observation from one ticket; the page does not compare it with
   the 2026-12-09 batch or across tickets, the two 8-second clips included.
-- The judge's answers were not checked against the frames in this re-run.
+- The visual check is my judgement from the four-frame tiles, not a second model or a metric;
+  the dog's fur colour stays a strict call.
+- The two-stage default-loading result differs from 2026-12-09 (247.6 s completed here;
+  stopped for memory pressure at 20.2 s then); the swap in use differed, and the page does not
+  attribute the difference.
 - The 8-second and 16-second clips were not judged or listened to: they hold only the `ocean`
   prompt, which has no speech.
-- The image-to-video, two-stage and low-RAM checks were not re-run after the rebuild.
