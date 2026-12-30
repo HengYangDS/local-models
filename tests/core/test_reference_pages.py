@@ -60,3 +60,24 @@ def test_consumers_page_names_only_declared_capabilities():
     c = catalog.load()
     text = (REFERENCE / "consumers.md").read_text(encoding="utf-8")
     assert set(CAPABILITY_KEY.findall(text)) - NOT_CAPABILITIES <= set(c.capabilities)
+
+
+SECTIONS = (
+    "## Conclusion",
+    "## Measured on this host",
+    "## Run it",
+    "## Limits and unproved",
+    "## Research",
+)
+
+
+def test_capability_pages_declare_the_five_sections():
+    missing = []
+    for page in sorted((REFERENCE / "capabilities").glob("*.md")):
+        if page.name == "README.md":
+            continue
+        lines = page.read_text(encoding="utf-8").splitlines()
+        for heading in SECTIONS:
+            if heading not in lines:
+                missing.append(f"{page.name}: {heading}")
+    assert missing == []

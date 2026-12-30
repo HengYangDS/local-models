@@ -41,6 +41,16 @@ NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queri
 
 `local-models eval reranking recall` (ticket, hindsight-embed); `--hard` for the distractor set.
 
+## Limits and unproved
+
+Twenty questions in one language on one self-made corpus are few; the counts say what happened
+here and no more. The order before reranking was not scored in the same run: the comparison
+uses the order kept from the earlier run and assumes the new candidates match it. The
+embedding got the bare question, while the [text-embedding page](text-embedding.md) advises an
+instruction; reranking that shortlist was not measured. No other reranker was measured, and
+neither was `mmarco-minilm-l12`, the one Hindsight uses. The gain is at the first place only:
+after the 0.6B embedding the right answer is already in the top five for 95% of the questions.
+
 ## Research
 
 - [jina-reranker-v3.5 native pilots: authored bilingual corpus and SciFact (2026-10-12)](../../research/capabilities/reranking/jina-native-reranker-pilots.md)

@@ -29,6 +29,14 @@ Three prompts each, 4-bit weights, peak memory 4.8 and 6.4 GB. Evidence:
 
 `local-models eval image-generation generate` (ticket, mflux).
 
+## Limits and unproved
+
+Three prompts each; image quality has no objective metric. The steady speeds are for the
+images after the first, which includes Metal compilation (10.0 s for FLUX.2-klein and 20.6 s
+for Z-Image-Turbo). With Chinese, Z-Image-Turbo wrote only the main title correctly and the
+smaller text was fake characters, and FLUX.2-klein wrote no readable Chinese; English lettering
+was clean on both. Only the mflux 4-bit conversions were measured.
+
 ## Research
 
 - [candidates](../../research/capabilities/image-generation/candidates.md)

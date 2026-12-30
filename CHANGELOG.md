@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
+- A `Limits and unproved` section was added to the `image-generation`, `multimodal-embedding` and `reranking` reference pages, and a test now requires every chosen-capability page to declare its five sections.
 - `docs/guides/releasing.md` records the steps that cut a release: the release Change, proof, closeout, the signed tag, publishing `dev`, `main` and the tag separately, and retiring the lane.
 - The video-generation re-run on the rebuilt ltx-2-mlx environment continued on 2026-12-30: image to video kept the first frame (PSNR 38.5 and 41.1 dB) for LTX-2.3 and LTX-2.5; two-stage with LTX-2.5 ran without `--low-ram` in ticket 10682 (247.6 s, 31.9 GB peak) and with it in ticket 60620 (363.5 s, 23.9 GB); a separate 2026-12-09 run with `--low-ram` took 413 s and one without it was stopped for memory pressure at 20.2 s; and looking at the judge's four-frame tiles overturned the ocean, ocean-repeat, ocean-hd and sign "no" answers (4 of 5 for LTX-2.3, 7 of 8 for LTX-2.5), keeping the dog's fur colour as a strict call.
 

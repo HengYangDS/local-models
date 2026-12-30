@@ -30,6 +30,12 @@ English 20.8% against 21.8%). Evidence:
 
 `local-models eval multimodal-embedding cross-modal` (ticket, mmembed).
 
+## Limits and unproved
+
+Video retrieval (the model card has this task) was not tested; the image task used English
+captions only, and Chinese image retrieval was not tested; the image and text tasks have 4-bit
+numbers only, and bf16 was tested on audio only.
+
 ## Research
 
 - [Multimodal retrieval shortlist: EmbeddingGemma 2 and jina-embeddings-v5-omni-small (2026-10-12)](../../research/capabilities/multimodal-embedding/embeddinggemma-2-and-jina-omni.md)
