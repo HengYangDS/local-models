@@ -38,7 +38,7 @@ ticket 10682 (247.6 s, 31.9 GB) and with it in ticket 60620 (363.5 s, 23.9 GB); 
 pressure at 20.2 s. A local vision
 judge said yes to 21 of 24 on-topic questions for
 LTX-2.3, against 2 of 24 for the wrong clip; for LTX-2.5 it said yes to 16 of 24 (1 of 24 for
-the control), and looking at the frames overturned 7 of its "no" answers. Listening to the speaker clip of the LTX-2.3 and LTX-2.5 clips with the recogniser gave the same words on mlx-audio 0.6.13 on 2026-12-24 (`build/evidence/remeasure-20261223/video/`). In the 2026-12-29 re-run the judge answered yes to 19 of 24 on-topic questions for LTX-2.3 (2 of 24 for the control) and 16 of 24 for LTX-2.5 (1 of 24 for the control), and the recogniser transcribed the speaker clip's sentence word for word for both models; on 2026-12-30 a visual check of those tiles overturned the ocean, ocean-repeat, ocean-hd and sign "no" answers and kept the dog's fur colour as a strict call. Evidence: `build/evidence/video/`.
+the control), and looking at the frames overturned 7 of its "no" answers. Listening to the speaker clip of the LTX-2.3 and LTX-2.5 clips with the recogniser gave the same words on mlx-audio 0.6.13 on 2026-12-24 (`build/evidence/remeasure-20261223/video/`). In the 2026-12-29 re-run the judge answered yes to 19 of 24 on-topic questions for LTX-2.3 (2 of 24 for the control) and 16 of 24 for LTX-2.5 (1 of 24 for the control), and the recogniser transcribed the speaker clip's sentence word for word for both models; on 2026-12-30 a visual check of those tiles overturned the ocean, ocean-repeat, ocean-hd and sign "no" answers and kept the dog's fur colour as a strict call. On 2026-12-30 the judge also answered the `ocean` questions on the 8-second, 16-second and 2026-12-30 clips (1 to 3 of 3 "yes", no control clip), and a look at their four-frame tiles showed waves, a sandy beach and warm golden light in all seven. Evidence: `build/evidence/video/`.
 
 ## Run it
 
@@ -56,7 +56,8 @@ at its current path on 2026-12-17; `generate`, the judge and the listening step 
 [research](../../research/capabilities/video-generation/ltx-after-rebuild.md)). On 2026-12-30
 the image-to-video, two-stage and low-RAM checks were re-run and the judge's tiles were looked
 at by eye (same research page). The 8- and 16-second clips and the 2026-12-30 image-to-video
-and two-stage clips were not judged or listened to, and the visual check is one reader's
+and two-stage clips hold only the `ocean` prompt, which has no speech, so they were not
+listened to; the judge on them had no control clip, and the visual check is one reader's
 judgement, not a metric. Picture quality between the pipelines is not compared objectively.
 
 ## Research

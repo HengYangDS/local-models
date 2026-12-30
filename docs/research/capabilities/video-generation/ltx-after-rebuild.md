@@ -13,7 +13,9 @@ current path on 2026-12-17, in nine host tickets on 2026-12-29: the default `gen
 with LTX-2.3 and with LTX-2.5, the 8-second clip with each model, the 16-second clip with
 LTX-2.5, the vision judge on both default runs and the listening check on both default runs.
 All clips exited 0 and none was stopped for swap. Weights, text encoder, code commit
-(`fb838fb`) and seed 42 are the same as the [2026-12-09 batch](ltx.md).
+(`fb838fb`) and seed 42 are the same as the [2026-12-09 batch](ltx.md). Four more tickets on
+2026-12-30 ran image to video, two-stage and low-RAM checks, and seven more that day ran the
+judge on the 8-second, 16-second and 2026-12-30 clips.
 
 ## Default generate run
 
@@ -124,6 +126,30 @@ on `ocean-repeat` and two on `ocean-hd`; its one control "yes" answer is in the 
 control, on the `sign` clip. The tiles were looked at by eye on 2026-12-30; the section above
 records what the check found, and the [2026-12-09 page](ltx.md) records that batch's check.
 
+## Judge on the 8-, 16-second and 2026-12-30 clips
+
+On 2026-12-30 the same judge `qwen4:35b-a3b-q4_K_M` and the same three `ocean` questions were
+run on the three single-clip reports of 2026-12-29 and the four of 2026-12-30, each in its own
+ticket. Each report holds only the `ocean` clip, so there is no control clip and the control
+answers are 0/0.
+
+| Clip                               | Report                     | Judge report                 | Own "yes" |
+| ---------------------------------- | -------------------------- | ---------------------------- | --------- |
+| LTX-2.3 8 s, `193f-ocean.mp4`      | `gen-20261229-130712.json` | `judge-20261229-130712.json` | 2/3       |
+| LTX-2.5 8 s, `v25-193f-ocean.mp4`  | `gen-20261229-130901.json` | `judge-20261229-130901.json` | 2/3       |
+| LTX-2.5 16 s, `v25-385f-ocean.mp4` | `gen-20261229-131249.json` | `judge-20261229-131249.json` | 2/3       |
+| LTX-2.3 image to video             | `gen-20261230-021419.json` | `judge-20261230-021419.json` | 3/3       |
+| LTX-2.5 image to video             | `gen-20261230-021648.json` | `judge-20261230-021648.json` | 1/3       |
+| LTX-2.5 two-stage                  | `gen-20261230-021816.json` | `judge-20261230-021816.json` | 2/3       |
+| LTX-2.5 two-stage `--low-ram`      | `gen-20261230-022314.json` | `judge-20261230-022314.json` | 3/3       |
+
+**Visual check.** I built the four-frame tiles (15/40/65/90% of each clip, 2×2) for these
+seven clips on 2026-12-30 and looked at them: all seven show waves with white foam on a sandy
+beach in warm golden light. The judge's "no" answers to those questions are wrong by that
+look; the "yes" answers agree. The tiles are `review-8s-23-ocean.png`, `review-8s-25-ocean.png`,
+`review-16s-25-ocean.png`, `review-i2v-23-ocean.png`, `review-i2v-25-ocean.png`,
+`review-ts-25-ocean.png` and `review-lowram-25-ocean.png`.
+
 ## Listening
 
 The `speaker` clip asked for "Good morning, everyone.". Qwen3-ASR-1.7B
@@ -156,10 +182,22 @@ The four tickets of 2026-12-30, same clock and format:
 | LTX-2.5 two-stage             | `gen-20261230-021816.json` | 10682  | 10:18:16 | 10:18:16 | 10:22:24 | 4 min 8 s   |
 | LTX-2.5 two-stage `--low-ram` | `gen-20261230-022314.json` | 60620  | 10:23:14 | 10:23:14 | 10:29:18 | 6 min 4 s   |
 
+The seven judge tickets of 2026-12-30, same clock and format:
+
+| Step                            | Report                     | Ticket | Queued   | Admitted | Released | In the slot |
+| ------------------------------- | -------------------------- | ------ | -------- | -------- | -------- | ----------- |
+| Judge on LTX-2.3 8 s            | `gen-20261229-130712.json` | 48576  | 18:28:46 | 18:29:31 | 18:29:46 | 15 s        |
+| Judge on LTX-2.5 8 s            | `gen-20261229-130901.json` | 70058  | 18:29:49 | 18:30:09 | 18:30:20 | 11 s        |
+| Judge on LTX-2.5 16 s           | `gen-20261229-131249.json` | 76305  | 18:30:23 | 18:32:33 | 18:32:47 | 14 s        |
+| Judge on LTX-2.3 image to video | `gen-20261230-021419.json` | 99582  | 18:32:50 | 18:32:55 | 18:33:06 | 11 s        |
+| Judge on LTX-2.5 image to video | `gen-20261230-021648.json` | 6258   | 18:33:09 | 18:33:08 | 18:33:20 | 12 s        |
+| Judge on LTX-2.5 two-stage      | `gen-20261230-021816.json` | 10300  | 18:33:23 | 18:33:28 | 18:33:39 | 11 s        |
+| Judge on LTX-2.5 low-RAM        | `gen-20261230-022314.json` | 17275  | 18:33:43 | 18:33:42 | 18:33:54 | 12 s        |
+
 ## Evidence
 
-- Reports: the nine 2026-12-29 files and the four 2026-12-30 files named in the tables above,
-  under `build/evidence/video/out/`. The default runs wrote `ocean`, `dog`, `hutong`, `pour`,
+- Reports: the nine 2026-12-29 files, the four 2026-12-30 files and the seven judge files
+  named in the tables above, under `build/evidence/video/out/`. The default runs wrote `ocean`, `dog`, `hutong`, `pour`,
   `sign`, `speaker`, `ocean-repeat` and `ocean-hd` (`v25-` prefixed for LTX-2.5); the 8-second
   and 16-second runs wrote `193f-ocean.mp4`, `v25-193f-ocean.mp4` and `v25-385f-ocean.mp4`;
   the 2026-12-30 runs wrote `i2v-ocean.mp4`, `i2v-v25-ocean.mp4`, `two-stage-v25-ocean.mp4`
@@ -169,8 +207,10 @@ The four tickets of 2026-12-30, same clock and format:
   `rerun-8s-23-20261229.log`, `rerun-8s-25-20261229.log`, `rerun-16s-25-20261229.log`,
   `rerun-judge-23-20261229.log`, `rerun-judge-25-20261229.log`,
   `rerun-listen-23-20261229.log`, `rerun-listen-25-20261229.log`,
-  `rerun-i2v-23-20261230.log`, `rerun-i2v-25-20261230.log`, `rerun-ts-25-20261230.log` and
-  `rerun-ts-lowram-25-20261230.log`, each with a `.log.out`.
+  `rerun-i2v-23-20261230.log`, `rerun-i2v-25-20261230.log`, `rerun-ts-25-20261230.log`,
+  `rerun-ts-lowram-25-20261230.log`, `judge-8s-23-20261230.log`, `judge-8s-25-20261230.log`,
+  `judge-16s-25-20261230.log`, `judge-i2v-23-20261230.log`, `judge-i2v-25-20261230.log`,
+  `judge-ts-25-20261230.log` and `judge-ts-lowram-25-20261230.log`, each with a `.log.out`.
 - The 2026-12-09 batch the page repeats: `build/evidence/video/out/gen-123953.json` and the
   other reports of that date, with the same weights and code commit. The batches ran in
   different tickets, so the evidence rules do not compare their wall-clock times.
@@ -184,7 +224,6 @@ The four tickets of 2026-12-30, same clock and format:
 - The two-stage default-loading result differs from 2026-12-09 (247.6 s completed here;
   stopped for memory pressure at 20.2 s then); the swap in use differed, and the page does not
   attribute the difference.
-- The 8-second and 16-second clips were not judged or listened to: they hold only the `ocean`
-  prompt, which has no speech.
-- The 2026-12-30 image-to-video and two-stage clips hold only the `ocean` prompt and were not
-  judged or listened to.
+- The 8-second and 16-second clips and the 2026-12-30 image-to-video and two-stage clips hold
+  only the `ocean` prompt, which has no speech, so the listening check does not apply to them.
+  The judge had no control clip on these single-clip reports.
