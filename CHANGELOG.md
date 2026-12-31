@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
+- On 2026-12-31 the reranker was run over the top-20 shortlists of `qwen3-embedding:8b` (plain and with instruction) and of the 0.6B model with instruction; reranking gave 12 of 20 first and 19 or 20 of 20 in the top five, against 13 and 19 after the 0.6B plain shortlist; `rerank_eval.py` gained `--embed` and `--instruct`.
 - `docs/guides/releasing.md` now describes the `accepted_ff` release mirror: closeout fast-forwards `main` to the accepted head, and `ethos land --release` uses the accepted head for both coordinates and only signs the tag.
 - A `Limits and unproved` section was added to the `image-generation`, `multimodal-embedding` and `reranking` reference pages, and a test now requires every chosen-capability page to declare its five sections.
 - `docs/guides/releasing.md` records the steps that cut a release: the release Change, proof, closeout, the signed tag, publishing `dev`, `main` and the tag separately, and retiring the lane.
