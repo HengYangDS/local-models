@@ -18,8 +18,9 @@ the clean set.
   unchanged; `--instruct` writes the task instruction into the query as the 2026-12-12
   embedding run did. The script also reports the embedding's own recall@1 and recall@5 from
   the same shortlist, so before and after come from one run.
-- **No change to the default run.** Without the new flags the output gains an `embed@1` line
-  only.
+- **No change to the default run.** Without the new flags a `--hard` run also prints the
+  embedding's own `embed@1` and `embed@5` beside `rerank@1` and `rerank@5`; a clean run's
+  output is unchanged.
 
 ## Risks / Trade-offs
 

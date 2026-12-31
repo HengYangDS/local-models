@@ -32,7 +32,7 @@ these.
 - After the 8b plain shortlist, reranking put 3 more right answers in the top five (16 to 19)
   and 4 more first (8 to 12). After the 8b instruction shortlist, 2 more in the top five (18 to 20) and 5 more first (7 to 12). After the 0.6b instruction shortlist, 4 more first (8 to 12)
   and the top five stayed at 19.
-- Reranking after all three weaker shortlists gave 12 of 20 first and 19 or 20 of 20 in the top
+- Reranking after the three new shortlists gave 12 of 20 first and 19 or 20 of 20 in the top
   five, against 13 and 19 after the 0.6b plain shortlist.
 - The embedding counts match the 2026-12-12 table for the same query forms: 0.6b instruction 8
   and 19, 8b plain 8 and 16, 8b instruction 7 and 18.

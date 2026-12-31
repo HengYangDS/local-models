@@ -27,8 +27,8 @@ Hindsight uses `mmarco-minilm-l12`, its own choice.
 
 ## Measured on this host
 
-20 questions over 202 passages (20 targets and 182 near distractors), top 20 from the 0.6B
-embedding. On 2026-12-23, after reranking, 13 of 20 were at rank one and 19 of 20 in the top five.
+20 questions over 202 passages (20 targets and 182 near distractors). On 2026-12-23, over the top
+20 from the 0.6B embedding, after reranking, 13 of 20 were at rank one and 19 of 20 in the top five.
 Before reranking they are 7 and 19, counted from the order kept from the earlier run and not scored
 again that day; no question lost its first place. On the 20 targets alone the reranker put all 20
 first. The slowest query took 1,023 ms on the first set and 53 ms on the second. The scores
@@ -44,7 +44,9 @@ NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queri
 
 ## Run it
 
-`local-models eval reranking recall` (ticket, hindsight-embed); `--hard` for the distractor set.
+`local-models eval reranking recall` (ticket, hindsight-embed); `--hard` for the distractor set,
+`--embed <model>` for another Ollama embedding and `--instruct` to write the task instruction into
+the query.
 
 ## Limits and unproved
 

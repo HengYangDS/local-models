@@ -6,9 +6,9 @@ Two sets, both from fixtures/zh-passages.json:
 - Hard (`--hard`): the 20 passages plus the 182 near misses. Candidates per query are the top 20
   by cosine similarity to an embedding through Ollama (default qwen3-embedding:0.6b, `--embed` to
   choose another one), so the reranker has to recover the gold passage from a shortlist its own
-  vocabulary tricked the embedder on. recall@1 and recall@5 are reported for the embedding's own
-  shortlist and after reranking. `--instruct` writes the task instruction into each query in the
-  qwen3-embedding form `Instruct: <task>\nQuery:<question>`.
+  vocabulary tricked the embedder on. On this set recall@1 and recall@5 are reported for the
+  embedding's own shortlist and after reranking. `--instruct` writes the task instruction into
+  each query in the qwen3-embedding form `Instruct: <task>\\nQuery:<question>`.
 
 The reranker is jina-reranker-v3.5-mlx. Its snapshot ships the `rerank` module beside the weights,
 so the snapshot directory joins sys.path and becomes the working directory for loading.
@@ -123,10 +123,10 @@ def main():
             misses.append((q, gold, ranked[0]))
     n = len(QUERIES)
     s = sorted(lat)
-    screen.info(
-        f"embed@1 = {embed1}/{n} = {embed1 / n:.0%}"
-        + (f"  embed@5 = {embed5}/{n} = {embed5 / n:.0%}" if args.hard else "")
-    )
+    if args.hard:
+        screen.info(
+            f"embed@1 = {embed1}/{n} = {embed1 / n:.0%}  embed@5 = {embed5}/{n} = {embed5 / n:.0%}"
+        )
     screen.info(
         f"rerank@1 = {hits1}/{n} = {hits1 / n:.0%}"
         + (f"  rerank@5 = {hits5}/{n} = {hits5 / n:.0%}" if args.hard else "")
