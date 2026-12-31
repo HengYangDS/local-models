@@ -44,13 +44,15 @@ ethos land --closeout --apply --authorize --expect-head <old dev head> --candida
 `[release] mirror = "accepted_ff"`, closeout also fast-forwards the protected release branch
 `main` to the accepted head, so `main` equals `dev` too. If the Change being closed out is the
 one that first declares the mirror, this closeout runs under the old policy and leaves `main`
-behind; run closeout again at the same head to move it:
+behind; preview and apply closeout again at the landed head to move it:
 
 ```bash
-ethos land --closeout --apply --authorize --expect-head <head> --candidate-head <head>
+ethos land --closeout --expect-head <landed head> --candidate-head <landed head> --json
+ethos land --closeout --apply --authorize --expect-head <landed head> --candidate-head <landed head>
 ```
 
-A closeout refused for a diverged release mirror names a generic gap; read the cause in
+The repeat answers `accepted_current`. A closeout refused for a diverged release mirror names
+a generic gap and prints its own apply; do not run that apply, and read the cause in
 `accepted_update.stderr` of the result.
 
 ## Release: sign the tag
@@ -63,7 +65,8 @@ ethos land --release --expect-head <accepted head> --release-head <accepted head
 
 With the mirror, `main` already equals the accepted head, so both coordinates name the same
 head and this command signs the tag `v<version>` without advancing either branch. If the
-preview refuses because the mirror is misaligned, run the closeout above first.
+preview refuses because the mirror is behind, run the same-head closeout above; a diverged
+mirror is refused there too.
 
 ## Publish the three refs
 
@@ -109,9 +112,9 @@ The second command applies the receipt it returns, with `--receipt`, `--receipt-
 
 ## What went wrong before this guide existed
 
-- On 0.2.0 `main` was behind `dev`, and ETHOS admits a move of `main` only to the accepted
-  head under a release tag; the release Change and `ethos land --release` were the way to
-  move it.
+- On 0.2.0, before the mirror was declared, `main` was behind `dev`, and ETHOS admitted a
+  move of `main` only to the accepted head under a release tag; the release Change and
+  `ethos land --release` were the way to move it.
 - On 0.3.0 `origin/dev` was left at the previous head after closeout and had to be published
   after `main` and the tag.
 - A shell left with its working directory inside the lane worktree makes the retirement refuse

@@ -16,4 +16,4 @@ How to run things on this host.
 - [Rewriting the repository history](rewriting-history.md): removing tracked paths from the
   whole history, re-signing, and confirming the result.
 - [Releasing a version](releasing.md): raising `VERSION` and `CHANGELOG.md`, proving the
-  Change, advancing `main` under the signed tag, and publishing the three refs.
+  Change, closeout aligning `main`, signing the tag, and publishing the three refs.
