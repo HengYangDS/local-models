@@ -8,8 +8,9 @@ relations: {}
 # Releasing a version
 
 How to cut a release of this repository: raise `VERSION` and `CHANGELOG.md` in a Change, prove
-it, close out `dev`, advance `main` under a signed tag, and publish `dev`, `main` and the tag.
-The steps are the ones used for 0.2.0 and 0.3.0.
+it, close out `dev` (which also fast-forwards `main` under the `accepted_ff` mirror), sign the
+tag, and publish `dev`, `main` and the tag. The steps are the ones used for 0.2.0 and 0.3.0,
+with the closeout and release steps updated for the mirror declared in `.ethos/release.toml`.
 
 ## Make the release Change
 
@@ -39,17 +40,30 @@ In the main checkout:
 ethos land --closeout --apply --authorize --expect-head <old dev head> --candidate-head <archive head>
 ```
 
-`dev` now equals the archive head.
+`dev` now equals the archive head. Because `.ethos/release.toml` declares
+`[release] mirror = "accepted_ff"`, closeout also fast-forwards the protected release branch
+`main` to the accepted head, so `main` equals `dev` too. If the Change being closed out is the
+one that first declares the mirror, this closeout runs under the old policy and leaves `main`
+behind; run closeout again at the same head to move it:
 
-## Release: sign the tag and move main
+```bash
+ethos land --closeout --apply --authorize --expect-head <head> --candidate-head <head>
+```
+
+A closeout refused for a diverged release mirror names a generic gap; read the cause in
+`accepted_update.stderr` of the result.
+
+## Release: sign the tag
 
 Preview, then apply with `--apply --authorize`:
 
 ```bash
-ethos land --release --expect-head <dev head> --release-head <current main head> --apply --authorize
+ethos land --release --expect-head <accepted head> --release-head <accepted head> --apply --authorize
 ```
 
-This signs the tag `v<version>` and advances `main` to the accepted head.
+With the mirror, `main` already equals the accepted head, so both coordinates name the same
+head and this command signs the tag `v<version>` without advancing either branch. If the
+preview refuses because the mirror is misaligned, run the closeout above first.
 
 ## Publish the three refs
 
