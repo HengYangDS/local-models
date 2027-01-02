@@ -12,6 +12,7 @@ relations:
     - ../../research/capabilities/text-generation/nemotron-scored-answers.md
     - ../../research/capabilities/text-generation/dory2-4b-llama-smoke.md
     - ../../research/capabilities/text-generation/nemotron-reasoning-and-long-context.md
+    - ../../research/capabilities/text-generation/nemotron-long-context-five-needles.md
     - ../../research/capabilities/text-generation/dory2-4b-cap-2048.md
     - ../../research/workstation/local-model-survey.md
 ---
@@ -61,6 +62,11 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
   five needle cases returned HTTP 503. An earlier attempt the same night served no prompt
   (connection error). Evidence:
   `build/evidence/text-generation/llama-longctx-nemotron-3.5-super-vl-120b-a12b-q4-0-20261225-194151.json`.
+- `nemotron-3.5-super-vl-120b-a12b-q4-0` in the same 163,840-token window, 2027-01-02: the
+  single needles at 0, 10, 50, 90 and 99 % of a 131,132-token prompt were all found (245.3 to
+  269.0 s wall, 488.6 to 535.7 tokens a second prefilled, 69.4 to 70.4 GiB resident); the
+  ten-needle prompt returned HTTP 503 after the server was stopped on memory pressure. Evidence:
+  `build/evidence/text-generation/llama-longctx-nemotron-3.5-super-vl-120b-a12b-q4-0-20270102-012027.json`.
 - `qwen4-35b-a3b-q8` against the chosen `qwen4:35b-a3b-q4_K_M`, back to back in one ticket:
   both passed all 16 checks of the four scored smoke answers. The q4_K_M package generated 30
   to 42 % more tokens a second on the three longer answers but wrote longer answers, so the Q8
@@ -109,10 +115,10 @@ with the answers unscored, each in its own host ticket. The deeper measurements 
 cover `qwen4-35b-a3b-q8`, and in the scored answers also the chosen Ollama package, with one
 counted run per evaluation; the long-context and reasoning-level results have no Ollama
 counterpart in that batch. The Nemotron package has the unscored smoke, the scored answers of
-2026-12-24, the three-level reasoning run of 2026-12-26, and one of six long-context needle
-cases (the needle at the start of the prompt); the other five long-context cases have no result.
-Wall-clock numbers vary with the disk cache and with other models loaded; compare only runs
-made back to back in one ticket.
+2026-12-24, the three-level reasoning run of 2026-12-26, and the five single-needle
+long-context cases of 2027-01-02; the ten-needle long-context case has no result (stopped on
+memory pressure). Wall-clock numbers vary with the disk cache and with other models loaded;
+compare only runs made back to back in one ticket.
 
 ## Research
 
@@ -123,5 +129,6 @@ made back to back in one ticket.
 - [Nemotron tier package: scored answers and long-context attempts (2026-12-24 to 2026-12-25)](../../research/capabilities/text-generation/nemotron-scored-answers.md)
 - [Dory 2.0-4B on a llama.cpp build with dory2 support (2026-12-26)](../../research/capabilities/text-generation/dory2-4b-llama-smoke.md)
 - [Nemotron tier package: reasoning levels and one long-context needle (2026-12-26)](../../research/capabilities/text-generation/nemotron-reasoning-and-long-context.md)
+- [Nemotron long context: five single needles found, ten needles stopped on pressure (2027-01-02)](../../research/capabilities/text-generation/nemotron-long-context-five-needles.md)
 - [Dory 2.0-4B at a 2,048-token cap on the llama.cpp dory2 build (2026-12-27)](../../research/capabilities/text-generation/dory2-4b-cap-2048.md)
 - [Local model survey on this host (2026-12-09)](../../research/workstation/local-model-survey.md)
