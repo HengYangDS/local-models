@@ -36,10 +36,13 @@ parser.add_argument(
     help="speak the sentences in the voice of the fixture's FLEURS reference clip",
 )
 args = parser.parse_args()
-ref = {}
+clone_ref = {}
 if args.clone:
     spec = fixtures.load("tts/clone-reference")
-    ref = {"ref_audio": str(FIXTURES / "tts" / "clone-reference.wav"), "ref_text": spec["text"]}
+    clone_ref = {
+        "ref_audio": str(FIXTURES / "tts" / "clone-reference.wav"),
+        "ref_text": spec["text"],
+    }
 
 
 def norm(s):
@@ -79,7 +82,7 @@ screen.info(f"TTS load {time.perf_counter() - t0:.1f}s")
 paths, durs = [], []
 for i, text in enumerate(SENTENCES, 1):
     t = time.perf_counter()
-    chunks = list(tts.generate(text=text, lang_code="zh", verbose=False, **ref))
+    chunks = list(tts.generate(text=text, lang_code="chinese", verbose=False, **clone_ref))
     gen = time.perf_counter() - t
     audio = np.concatenate([np.array(c.audio).reshape(-1) for c in chunks])
     sr = chunks[0].sample_rate

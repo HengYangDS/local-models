@@ -9,10 +9,11 @@ clip.
 
 ## What Changes
 
-- `local-models eval speech-synthesis clone-round-trip` runs the same five sentences with a
-  cloned voice from a short FLEURS Chinese reference clip (new fixture under `fixtures/tts/`)
-  and scores the ASR round trip like `round-trip`.
-- `audio_eval.py` takes `--clone`; the default `round-trip` run is unchanged.
+- `local-models eval speech-synthesis clone-round-trip` runs the same five-sentence round trip
+  with a cloned voice from a short FLEURS Chinese reference clip (new fixture under
+  `fixtures/tts/`).
+- `audio_eval.py` takes `--clone` and passes the model's language name `chinese` to the TTS
+  call instead of `zh`, which it ignores.
 
 ## Capabilities
 

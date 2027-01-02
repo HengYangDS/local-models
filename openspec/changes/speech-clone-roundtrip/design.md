@@ -18,9 +18,10 @@ rate), with the reference clipped from the FLEURS Chinese test split.
   FLEURS clip id, text, duration, licence and sha256 of `fixtures/tts/clone-reference.wav`
   (the 4.02-second clip `12537777433733171491.wav`, 「然而在这方面，申根区有点像一个国家。」).
   The existing fixture test checks the digest.
-- **`--clone` is the only change to the script:** with it, each `generate()` call carries
-  `ref_audio` and `ref_text` from the fixture. Voice similarity is not scored, because no
-  speaker verification model is on this host.
+- **`--clone` adds `ref_audio` and `ref_text` from the fixture to each `generate()` call.**
+  The call passes `lang_code="chinese"`, the model's language name; `zh` was ignored and left
+  the language to detection. Voice similarity is not scored, because no speaker verification
+  model is on this host.
 
 ## Risks / Trade-offs
 
