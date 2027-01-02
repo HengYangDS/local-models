@@ -10,8 +10,11 @@ Two sets, both from fixtures/zh-passages.json:
   embedding's own shortlist and after reranking. `--instruct` writes the task instruction into
   each query in the qwen3-embedding form `Instruct: <task>\\nQuery:<question>`.
 
-The reranker is jina-reranker-v3.5-mlx. Its snapshot ships the `rerank` module beside the weights,
-so the snapshot directory joins sys.path and becomes the working directory for loading.
+The reranker is jina-reranker-v3.5-mlx by default; `--reranker mmarco` scores the same candidates
+with mmarco-minilm-l12 (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), the cross-encoder Hindsight
+uses, loaded with transformers on CPU. Both snapshots come from the catalog. The jina snapshot
+ships the `rerank` module beside the weights, so its directory joins sys.path and becomes the
+working directory for loading.
 
 Run it with an interpreter that has both `mlx` and `mlx_lm`; on this host that is the
 hindsight-embed uv tool's python, the catalog runtime `hindsight-embed`. The default `python3` has
@@ -25,18 +28,15 @@ import os
 import sys
 import time
 import urllib.request
-from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
-from local_models.core import fixtures, screen
+from local_models.core import catalog, fixtures, screen
 
 _fixture = fixtures.load("zh-passages")
 PASSAGES, QUERIES, DISTRACT = _fixture["passages"], _fixture["queries"], _fixture["distractors"]
 
-MODEL = "jinaai/jina-reranker-v3.5-mlx"
-REV = "3dd4ac901ccdcac85abe3815df0a0aaaf44e4a21"
-SNAPSHOTS = Path.home() / ".cache/huggingface/hub/models--jinaai--jina-reranker-v3.5-mlx/snapshots"
+RERANKERS = {"jina": "jina-reranker-v3-5", "mmarco": "mmarco-minilm-l12"}
 OLLAMA = "http://127.0.0.1:11434"
 EMBED_MODEL = "qwen3-embedding:0.6b"
 TASK = "Given a web search query, retrieve relevant passages that answer the query"
@@ -78,30 +78,71 @@ def candidates(hard, model, instruct):
     return out
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
+def by_score(scores, docs):
+    """The docs from the highest score down; a tie keeps the original order."""
+    return [docs[i] for i in sorted(range(len(docs)), key=lambda i: -scores[i])]
+
+
+def load_reranker(name):
+    """A rerank(query, docs) returning the docs in ranked order, for the named reranker."""
+    model = catalog.load().models[RERANKERS[name]]
+    snapshot = model.snapshot()
+    if not snapshot.is_dir():
+        raise SystemExit(f"{model.id} snapshot not found at {snapshot}")
+    if name == "jina":
+        sys.path.insert(0, str(snapshot))
+        os.chdir(snapshot)
+        from rerank import MLXReranker
+
+        return MLXReranker().rerank
+    import torch
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(str(snapshot))
+    network = AutoModelForSequenceClassification.from_pretrained(str(snapshot)).eval()
+
+    def rerank(query, docs):
+        scores = []
+        for start in range(0, len(docs), 16):
+            batch = docs[start : start + 16]
+            enc = tokenizer(
+                [query] * len(batch),
+                batch,
+                padding=True,
+                truncation=True,
+                max_length=512,
+                return_tensors="pt",
+            )
+            with torch.no_grad():
+                scores.extend(network(**enc).logits.squeeze(-1).tolist())
+        return by_score(scores, docs)
+
+    return rerank
+
+
+def parser():
+    p = argparse.ArgumentParser()
+    p.add_argument(
         "--hard", action="store_true", help="202-passage corpus; rerank the embedder's top 20"
     )
-    parser.add_argument("--embed", default=EMBED_MODEL, help="Ollama embedding model for --hard")
-    parser.add_argument(
+    p.add_argument("--embed", default=EMBED_MODEL, help="Ollama embedding model for --hard")
+    p.add_argument(
         "--instruct", action="store_true", help="write the task instruction into the query"
     )
-    args = parser.parse_args()
-    screen.info(f"embed model {args.embed} instruct {args.instruct}")
+    p.add_argument(
+        "--reranker",
+        choices=sorted(RERANKERS),
+        default="jina",
+        help="jina (default) or mmarco, the cross-encoder Hindsight uses",
+    )
+    return p
 
-    snapshot = SNAPSHOTS / REV
-    if not snapshot.is_dir():
-        raise SystemExit(
-            f"reranker snapshot {REV} not found under {SNAPSHOTS}\n"
-            f"  hf download {MODEL} --revision {REV}"
-        )
-    sys.path.insert(0, str(snapshot))
-    os.chdir(snapshot)
-    from rerank import MLXReranker
 
+def main():
+    args = parser().parse_args()
+    screen.info(f"embed model {args.embed} instruct {args.instruct} reranker {args.reranker}")
     t0 = time.perf_counter()
-    r = MLXReranker()
+    rerank = load_reranker(args.reranker)
     screen.info(f"load {time.perf_counter() - t0:.1f}s")
 
     sets = candidates(args.hard, args.embed, args.instruct)
@@ -111,7 +152,7 @@ def main():
     misses = []
     for (docs, ids, gold), (_, q, _) in zip(sets, QUERIES, strict=False):
         t = time.perf_counter()
-        res = r.rerank(q, docs)
+        res = rerank(q, docs)
         lat.append(time.perf_counter() - t)
         order = [docs.index(x["document"]) if isinstance(x, dict) else docs.index(x) for x in res]
         ranked = [ids[o] for o in order]
