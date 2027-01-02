@@ -118,6 +118,7 @@ def zh_load(monkeypatch, tmp_path, names, zh_names):
     import numpy as np
 
     dim = 8
+    calls = []
 
     def vec(name):
         v = np.zeros(dim)
@@ -136,6 +137,7 @@ def zh_load(monkeypatch, tmp_path, names, zh_names):
             return np.stack([vec(name) for name in images])
 
         def text(self, texts, batch=16):
+            calls.append(list(texts))
             out = []
             for text in texts:
                 body = text
@@ -167,6 +169,7 @@ def zh_load(monkeypatch, tmp_path, names, zh_names):
         "images": [{"name": n, "captions": [f"{n} 中文一", f"{n} 中文二"]} for n in zh_names]
     }
     monkeypatch.setattr(module.fixtures, "load", lambda name: fixture)
+    module.calls = calls
     return module
 
 
@@ -184,6 +187,14 @@ def test_zh_captions_score_the_fixture_images_and_their_english_captions(
     assert report["image_zh"] == {"images": 3, "captions": 6, **wanted}
     assert report["image_en_same_images"] == {"images": 3, "captions": 6, **wanted}
     assert report["image"]["n"] == 5
+    zh_calls = [
+        call
+        for call in module.calls
+        if any(t.startswith(module.DOC_PREFIX + "i") and "中文" in t for t in call)
+    ]
+    assert zh_calls == [
+        [module.DOC_PREFIX + f"i{k}.jpg 中文{c}" for k in range(3) for c in ("一", "二")]
+    ]
 
 
 def test_the_default_report_has_no_chinese_rows(monkeypatch, tmp_path, capsys):

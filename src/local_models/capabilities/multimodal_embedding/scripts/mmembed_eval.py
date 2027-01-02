@@ -323,7 +323,7 @@ def rank_report(emb_q: np.ndarray, emb_c: np.ndarray, correct: np.ndarray) -> di
 
 
 def best_of(scores: np.ndarray, owner: list[int]) -> dict:
-    """Recall of each query against its own item, a hit being any of the item's candidates."""
+    """Recall of each query against its own group, a hit being any of the group's texts."""
     best = np.full((len(scores), max(owner) + 1), -2.0)
     for j, item in enumerate(owner):
         best[:, item] = np.maximum(best[:, item], scores[:, j])
@@ -440,17 +440,17 @@ def main() -> None:
             owner.append(i)
     caption_emb = e.text(all_captions, batch=32)
     scores = image_emb @ caption_emb.T
-    # A hit is any caption of the right picture, so score against the best caption of each picture.
-    best = np.full((len(images), len(images)), -2.0)
-    for j, owner_index in enumerate(owner):
-        best[:, owner_index] = np.maximum(best[:, owner_index], scores[:, j])
-    r_image = recall(best, np.arange(len(images)))
+    r_image = best_of(scores, owner)
     screen.event("image_text", images=len(images), captions=len(all_captions), **r_image)
 
     r_image_zh = r_image_en_same = None
     if args.zh_captions:
         fixture = fixtures.load("flickr8k-captions-zh")
         by_name = {entry["name"]: entry for entry in fixture["images"]}
+        if len(by_name) != len(fixture["images"]) or not all(
+            entry["captions"] for entry in fixture["images"]
+        ):
+            parser.error("--zh-captions: the fixture repeats an image name or has an empty caption")
         rows = [
             (i, by_name[case["name"]]) for i, case in enumerate(images) if case["name"] in by_name
         ]

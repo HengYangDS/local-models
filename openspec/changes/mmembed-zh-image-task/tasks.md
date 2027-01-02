@@ -7,5 +7,5 @@
 ## 2. Record and check
 
 - [x] 2.1 Add the `CHANGELOG.md` entry; done when it sits under `[Unreleased]`.
-- [ ] 2.2 Have the change read by a reader who has not seen it; done when each finding is answered.
+- [x] 2.2 Have the change read by a reader who has not seen it; done when each finding is answered.
 - [x] 2.3 Run `mise run check`; done when it exits 0.
