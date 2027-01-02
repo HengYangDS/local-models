@@ -1,9 +1,9 @@
 ## Context
 
 On 2026-12-26 `llama-long-context` on the Nemotron package found `edge-00` and was stopped on
-memory pressure during `edge-10`. The remaining wait for available memory (89,000 MiB) ran six
-8-hour waiters from 2026-12-30 to 2027-01-01 without reaching it. After a machine reboot on
-2027-01-02 the four Hindsight launchd services were unloaded and the ticket was queued.
+memory pressure during `edge-10`. Seven waiters ran from 2026-12-30 to 2027-01-01 without
+logging the 89,000 MiB threshold. After a machine reboot on 2027-01-02 the four Hindsight
+launchd services were unloaded and the ticket was queued.
 
 ## Goals / Non-Goals
 

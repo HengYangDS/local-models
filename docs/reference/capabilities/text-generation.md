@@ -63,8 +63,9 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
   (connection error). Evidence:
   `build/evidence/text-generation/llama-longctx-nemotron-3.5-super-vl-120b-a12b-q4-0-20261225-194151.json`.
 - `nemotron-3.5-super-vl-120b-a12b-q4-0` in the same 163,840-token window, 2027-01-02: the
-  single needles at 0, 10, 50, 90 and 99 % of a 131,132-token prompt were all found (245.3 to
-  269.0 s wall, 488.6 to 535.7 tokens a second prefilled, 69.4 to 70.4 GiB resident); the
+  single needles at 0, 10, 50, 90 and 99 % of a 131,132- or 131,133-token prompt were all
+  found (245.3 to 269.0 s wall, 488.6 to 535.7 tokens a second prefilled, 69.5 to 70.4 GiB
+  resident); the
   ten-needle prompt returned HTTP 503 after the server was stopped on memory pressure. Evidence:
   `build/evidence/text-generation/llama-longctx-nemotron-3.5-super-vl-120b-a12b-q4-0-20270102-012027.json`.
 - `qwen4-35b-a3b-q8` against the chosen `qwen4:35b-a3b-q4_K_M`, back to back in one ticket:

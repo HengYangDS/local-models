@@ -10,11 +10,13 @@ relations:
 
 The date and the times in this section are local time (UTC+8). The
 [2026-12-26 run](nemotron-reasoning-and-long-context.md) found only `edge-00` and was stopped
-on memory pressure during `edge-10`. On 2027-01-02, after a machine reboot at about 09:09,
-available memory stood at about 92,000 MiB. The four Hindsight launchd services were unloaded
-at 09:19 and restored at 09:43. Six earlier 8-hour waiters from 2026-12-30 to 2027-01-01
-(`build/runtime/work/nemotron-wait2/waiter*.log`, ignored by Git) recorded available memory
-between 50,798 and 77,140 MiB and never reached the 89,000 MiB threshold they waited for.
+on memory pressure during `edge-10`. On 2027-01-02, after a machine reboot at 09:09
+(`kern.boottime`), available memory stood at about 92,000 MiB (`vm_stat`, read by hand at
+09:20); the four Hindsight launchd services were unloaded at 09:19 and restored at 09:43
+(launchctl, by hand). Neither reading is kept in a file under `build/`. Seven waiters started
+between 2026-12-30 and 2027-01-01 (`build/runtime/work/nemotron-wait2/waiter*.log`, ignored by
+Git); the samples they logged show available memory between 50,798 and 77,140 MiB, and none
+logged the 89,000 MiB threshold they waited for.
 
 ## The ticket
 
@@ -38,13 +40,15 @@ swap peak 0.0 MiB. The watchdog stopped the server for memory pressure (`kill_re
 | `edge-00`  | 0 %             | 131,132       | 269.0 s | 488.6 tok/s | 9 tok at 16.0 tok/s | 70.4 GiB | `ZQ-EDGE-00` | yes |
 | `edge-10`  | 10 %            | 131,132       | 260.4 s | 504.8 tok/s | 9 tok at 21.1 tok/s | 70.3 GiB | `ZQ-EDGE-10` | yes |
 | `edge-50`  | 50 %            | 131,132       | 258.4 s | 508.6 tok/s | 9 tok at 21.1 tok/s | 69.5 GiB | `ZQ-EDGE-50` | yes |
-| `edge-90`  | 90 %            | 131,132       | 255.8 s | 513.9 tok/s | 9 tok at 20.8 tok/s | 69.5 GiB | `ZQ-EDGE-90` | yes |
-| `edge-99`  | 99 %            | 131,133       | 245.3 s | 535.7 tok/s | 9 tok at 21.0 tok/s | 69.4 GiB | `ZQ-EDGE-99` | yes |
+| `edge-90`  | 90 %            | 131,132       | 255.8 s | 513.9 tok/s | 9 tok at 20.8 tok/s | 69.6 GiB | `ZQ-EDGE-90` | yes |
+| `edge-99`  | 99 %            | 131,133       | 245.3 s | 535.7 tok/s | 9 tok at 21.0 tok/s | 69.5 GiB | `ZQ-EDGE-99` | yes |
 | `multi-10` | ten needles     | —             | —       | —           | —                   | —        | HTTP 503     | —   |
 
-The five single-needle cases generated 9 tokens each and stopped normally. The server log
-shows `multi-10` returning HTTP 503 after the watchdog had stopped the server on memory
-pressure at 01:42:46 UTC; the report records no timing for it.
+The five single-needle cases generated 9 tokens each and stopped normally. The run log
+records `multi-10: ERROR HTTP Error 503: Service Unavailable` at 01:42:46 UTC; the server log
+shows its task 380 had prefilled 12,293 tokens (9 %) when the watchdog cancelled it (`stop:
+cancel task, id_task = 380`) and the server cleaned up before exit. The report records no
+timing for `multi-10`.
 
 ## Unproved
 
