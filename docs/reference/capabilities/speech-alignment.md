@@ -52,11 +52,11 @@ The cause of the collapse is not established (position-encoding overflow is rule
 filmkit's own check does not test that times increase. Run on the 2026-12-23 alignments
 (2027-01-02, filmkit commit `8fc274a8`), it refused no pause on the Chinese collapsed whole
 alignment (0 refused, 174 repeated item starts); the English alignments were refused at long
-unmarked pauses that the chunked alignment shares (33 whole, 21 chunked). A consumer that
-relies on the times needs its own check that they increase. The five evaluations that load the aligner were run again on mlx-audio
-0.6.13 on 2026-12-23. On the real recordings the start of all 100 sentences is the same as in
-the first run, which used a release before 0.6.12; the times of the other words were not kept
-then and could not be compared.
+unmarked pauses (33 whole, 21 chunked, 7 of them in both). A consumer that relies on the times
+needs its own check that they increase. The five evaluations that load the aligner were run
+again on mlx-audio 0.6.13 on 2026-12-23. On the real recordings the start of all 100 sentences
+is the same as in the first run, which used a release before 0.6.12; the times of the other
+words were not kept then and could not be compared.
 
 ## Research
 

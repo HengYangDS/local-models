@@ -10,7 +10,7 @@ which are saved with every item.
 ## What Changes
 
 - A new research page records the run: the validation refused no pause on the Chinese collapsed
-  whole alignment, refused long unmarked pauses in English that the chunked alignment shares,
+  whole alignment, refused long unmarked pauses in English (33 whole, 21 chunked, 7 in both),
   and has no check on repeated start times.
 - The speech-alignment reference page's Limits states the measured result, and the page's
   informed_by and Research list, the research README and the CHANGELOG gain the entry.

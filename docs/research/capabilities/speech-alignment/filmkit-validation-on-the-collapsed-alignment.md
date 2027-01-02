@@ -8,7 +8,7 @@ relations:
 
 # filmkit's validation on the collapsed long-recording alignment (2027-01-02)
 
-The 2026-12-09 research page said, from reading filmkit's code, that filmkit's validation would
+The [2026-12-09 research page](forced-alignment.md) said, from reading filmkit's code, that filmkit's validation would
 pass a collapsed alignment: it checks that the aligned items cover the narration text and that
 every thought ends on an item boundary (`item_joins` in `narration/spoken_units.py`), and it
 judges each pause between adjacent words against its limit; no check tests that start times
@@ -36,17 +36,19 @@ and 0.4 s elsewhere.
   at 277.44 s; 174 items repeat the start of the item before). The validation refused no pause:
   0 refused, 4 unmarked pauses of 0.15 to 0.4 s listed for listening. The chunked alignment,
   which has no repeated start, is accepted too.
-- **English: what is refused is paused speech, not the collapse.** Both alignments are refused,
-  the whole one 33 times and the chunked one 21 times, at the same boundaries: the first is
-  1.22 s between HE and TELLS in `real-en.3` (1.16 s when chunked). The whole alignment has 7
-  repeated sentence starts from sentence 31 on (row 30, onset 244.83 s, pinned first at
-  240.88 s) and 200 repeated item starts, and the validation has no check that names them; the
-  chunked alignment has no repeated sentence start and the same refusals.
+- **English: refusals are pauses, not a collapse check.** Both alignments are refused at
+  unmarked pauses: 33 times whole and 21 times chunked; 7 boundaries are refused in both, 26
+  only in the whole and 14 only in the chunked. The first refusal of each is `real-en.3`
+  between HE and TELLS, 1.22 s whole and 1.16 s chunked. The whole alignment has 7 repeated
+  sentence starts from sentence 31 on (row 30, onset 244.83 s, pinned first at 240.88 s) and
+  200 repeated item starts, and the validation has no check that names them; the chunked
+  alignment has no repeated sentence start and 21 refusals of its own.
 - **Control: the same text without the sentence-end marks.** The raw corpus text has no mark
-  between sentences, so the 0.6 s gap between clips meets the pause limit: 46 refused in the
-  Chinese whole alignment and 59 chunked, 47 and 53 in English. These refusals sit at the joins
-  between sentences and disappear once the marks are there; writing 46 refused against 0, the
-  validation reads the pause at every unmarked boundary and nothing else.
+  between sentences, so the 0.6 s gap between clips exceeds the pause limit: 46 refused in the
+  Chinese whole alignment and 59 chunked, 47 and 53 in English. In Chinese these refusals sit at
+  the joins between sentences and disappear once the marks are there (46 and 59 to 0); in
+  English 33 and 21 remain. The refusals read the pause at every unmarked boundary and nothing
+  else.
 
 ## How it was run
 

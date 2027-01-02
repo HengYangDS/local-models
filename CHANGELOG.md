@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
-- On 2027-01-02 filmkit's narration pause validation was run on the 2026-12-23 real-recording alignments: it accepted the collapsed Chinese whole alignment (0 refused pauses, 174 repeated item starts) and refused English at long unmarked pauses that the chunked alignment shares (33 whole, 21 chunked).
+- On 2027-01-02 filmkit's narration pause validation was run on the 2026-12-23 real-recording alignments: it accepted the collapsed Chinese whole alignment (0 refused pauses, 174 repeated item starts) and refused English at long unmarked pauses (33 whole, 21 chunked, 7 in both).
 - On 2027-01-02 GLM-OCR alone read the multi-column book page the pipeline had read on 2026-12-23 (ticket 34281): 17.3 s, plain text, including the page header and footer and the diagram labels, which the pipeline keeps only as images; the readings differ in order in one band and in one word.
 - `local-models eval document-ocr glm --page PATH` reads one named page with GLM-OCR alone and no scoring, keeping the reply text and its time.
 - `llama-long-context` takes `--only NAME` to run one named case, such as `multi-10`, and records the name in the report.
