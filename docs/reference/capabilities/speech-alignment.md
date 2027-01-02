@@ -8,6 +8,7 @@ relations:
     - ../../research/capabilities/speech-alignment/forced-alignment.md
     - ../../research/capabilities/speech-alignment/alignment-on-mlx-audio-0-6-13.md
     - ../../research/capabilities/speech-alignment/onset-errors-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-alignment/filmkit-validation-on-the-collapsed-alignment.md
 ---
 
 # Speech alignment
@@ -48,9 +49,11 @@ sentence's first and last word with the acoustic onset and offset, without a mod
 ## Limits and unproved
 
 The cause of the collapse is not established (position-encoding overflow is ruled out).
-filmkit's own check does not test that times increase, so a collapsed result would pass it;
-this was read from its code, not run against a long recording. A consumer that relies on the
-times needs that check. The five evaluations that load the aligner were run again on mlx-audio
+filmkit's own check does not test that times increase. Run on the 2026-12-23 alignments
+(2027-01-02, filmkit commit `8fc274a8`), it refused no pause on the Chinese collapsed whole
+alignment (0 refused, 174 repeated item starts); the English alignments were refused at long
+unmarked pauses that the chunked alignment shares (33 whole, 21 chunked). A consumer that
+relies on the times needs its own check that they increase. The five evaluations that load the aligner were run again on mlx-audio
 0.6.13 on 2026-12-23. On the real recordings the start of all 100 sentences is the same as in
 the first run, which used a release before 0.6.12; the times of the other words were not kept
 then and could not be compared.
@@ -60,3 +63,4 @@ then and could not be compared.
 - [Forced alignment with Qwen3-ForcedAligner-0.6B (2026-12-09)](../../research/capabilities/speech-alignment/forced-alignment.md)
 - [Forced alignment on mlx-audio 0.6.13 (2026-12-23)](../../research/capabilities/speech-alignment/alignment-on-mlx-audio-0-6-13.md)
 - [Aligner sentence starts and ends against the acoustic waveform on mlx-audio 0.6.13 (2026-12-27)](../../research/capabilities/speech-alignment/onset-errors-on-mlx-audio-0-6-13.md)
+- [filmkit's validation on the collapsed long-recording alignment (2027-01-02)](../../research/capabilities/speech-alignment/filmkit-validation-on-the-collapsed-alignment.md)
