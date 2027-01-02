@@ -8,6 +8,7 @@ relations:
     - ../../research/capabilities/document-ocr/glm-ocr-original-reference.md
     - ../../research/capabilities/document-ocr/ocr.md
     - ../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md
+    - ../../research/capabilities/document-ocr/glm-ocr-alone-on-a-multi-column-page.md
 ---
 
 # Document OCR
@@ -31,7 +32,10 @@ GLM-OCR alone gave the same text for all nine versions of the page again on 2026
 (`build/evidence/ocr-glm-113912.out`). The pipeline ran a simple page end to end in 12 and 13
 seconds (2026-12-15, `build/evidence/ocr-e2e/`, and 2026-12-23,
 `build/evidence/glmocr-20261223/`) and a dense book page in 26 seconds, including server start.
-Its output for both pages is the same on mlx-vlm 0.8.6 as on 0.8.4. The original GLM-OCR
+Its output for both pages is the same on mlx-vlm 0.8.6 as on 0.8.4. GLM-OCR alone read the
+multi-column book page the pipeline had read on 2026-12-23 (2027-01-02, 17.3 s, plain text,
+page header and footer and the labels inside the diagrams included; the pipeline returns the
+diagrams as images). The original GLM-OCR
 checkpoint, through Transformers and MPS on 2026-10-12, returned one literal PNG with zero
 character errors against 28 reference characters
 (`build/evidence/local-ai-evals/20261012T1025-glm-original-reference-resume/`).
@@ -44,9 +48,10 @@ parsed regions, no model).
 
 ## Limits and unproved
 
-One prompt ("Text Recognition:") was tried; handwriting, stamps and folds are untested, and so
-are multi-column pages with GLM-OCR alone; the pipeline read one, with no reference text to
-score it; the pipeline's coordinates have no labelled boxes to compare with. GLM-OCR alone and
+One prompt ("Text Recognition:") was tried; handwriting, stamps and folds are untested.
+GLM-OCR alone read one multi-column book page (2027-01-02); the page has no reference text, so
+neither reading is scored, and the two differ in reading order in the band below its diagrams;
+the pipeline's coordinates have no labelled boxes to compare with. GLM-OCR alone and
 the pipeline were last run on mlx-vlm 0.8.6 (2026-12-23); the run of GLM-OCR alone on
 2026-12-17 used 0.8.5, and the earlier runs of both 0.8.4. `qwen4-35b-a3b` runs in Ollama and
 does not depend on mlx-vlm.
@@ -56,3 +61,4 @@ does not depend on mlx-vlm.
 - [GLM-OCR original checkpoint: one reference recognition (2026-10-12)](../../research/capabilities/document-ocr/glm-ocr-original-reference.md)
 - [Document parsing (OCR) with Qwen4, clean and degraded captures (2026-12-09)](../../research/capabilities/document-ocr/ocr.md)
 - [GLM-OCR and its pipeline on mlx-vlm 0.8.6 (2026-12-23)](../../research/capabilities/document-ocr/glm-ocr-on-mlx-vlm-0-8-6.md)
+- [GLM-OCR alone on a multi-column book page (2027-01-02)](../../research/capabilities/document-ocr/glm-ocr-alone-on-a-multi-column-page.md)

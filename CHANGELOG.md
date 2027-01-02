@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
+- On 2027-01-02 GLM-OCR alone read the multi-column book page the pipeline had read on 2026-12-23 (ticket 34281): 17.3 s, plain text, including the page header and footer and the diagram labels the pipeline returns as images; the readings differ in order in one band and in one word.
 - `local-models eval document-ocr glm --page PATH` reads one named page with GLM-OCR alone and no scoring, keeping the reply text and its time.
 - `llama-long-context` takes `--only NAME` to run one named case, such as `multi-10`, and records the name in the report.
 - On 2027-01-02 `llama-long-context` on `nemotron-3.5-super-vl-120b-a12b-q4-0` (ticket 29078) found the single needle at 0, 10, 50, 90 and 99 % of a 131,132- or 131,133-token prompt (245.3 to 269.0 s, 488.6 to 535.7 tokens a second prefilled, 69.5 to 70.4 GiB resident); the ten-needle prompt returned HTTP 503 after the server was stopped on memory pressure.
