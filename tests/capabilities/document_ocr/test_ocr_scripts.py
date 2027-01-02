@@ -45,16 +45,21 @@ def test_the_glm_script_uses_the_pinned_snapshot_and_refuses_a_missing_one(monke
         module.model_path()
 
 
-def fake_mlx_vlm(monkeypatch, reply="page text"):
+def fake_mlx_vlm(monkeypatch, reply="page text", loads=None):
     calls = []
+    loads = loads if loads is not None else []
 
     def generate(model, processor, prompt, **kwargs):
         calls.append({"prompt": prompt, **kwargs})
-        return types.SimpleNamespace(text=reply)
+        return types.SimpleNamespace(text=reply, finish_reason="stop")
+
+    def load(path):
+        loads.append(path)
+        return types.SimpleNamespace(config=object()), "processor"
 
     mlx_vlm = types.ModuleType("mlx_vlm")
     mlx_vlm.generate = generate
-    mlx_vlm.load = lambda path: (types.SimpleNamespace(config=object()), "processor")
+    mlx_vlm.load = load
     prompt_utils = types.ModuleType("mlx_vlm.prompt_utils")
     prompt_utils.apply_chat_template = lambda processor, config, prompt, num_images: prompt
     monkeypatch.setitem(sys.modules, "mlx_vlm", mlx_vlm)
@@ -78,7 +83,8 @@ def test_the_glm_page_option_reads_one_page_without_truth(monkeypatch, tmp_path)
     module.main()
     assert len(calls) == 1
     assert calls[0]["image"] == str(page)
-    assert calls[0]["max_tokens"] == module.PAGE_MAX_TOKENS
+    assert calls[0]["max_tokens"] == module.PAGE_MAX_TOKENS > module.MAX_TOKENS
+    assert calls[0]["prompt"] == module.PROMPT
     assert calls[0]["temperature"] == 0.0
     out = tmp_path / "ocr-glm"
     written = sorted(tmp_path.glob("ocr-glm-*.out"))
@@ -89,14 +95,21 @@ def test_the_glm_page_option_reads_one_page_without_truth(monkeypatch, tmp_path)
     row = report["rows"][0]
     assert row["text"] == "第一栏 floor 12"
     assert row["chars"] == len("第一栏 floor 12")
+    assert row["finish_reason"] == "stop"
     assert "char_accuracy" not in row
     assert "truth_chars" not in report
+    rows = [p for p in tmp_path.glob("ocr-glm-*.rows.jsonl")]
+    assert len(rows) == 1
+    assert [__import__("json").loads(line) for line in rows[0].read_text().splitlines()] == [row]
+    assert ("start", {"page": str(page), "model": str(tmp_path)}) in events
+    assert ("page", row) in events
 
 
 def test_the_glm_page_option_refuses_before_the_model_loads(monkeypatch, tmp_path):
     module = load("ocr_glm", monkeypatch)
-    calls = fake_mlx_vlm(monkeypatch)
-    module.model_path = lambda: tmp_path
+    loads = []
+    calls = fake_mlx_vlm(monkeypatch, loads=loads)
+    module.model_path = lambda: loads.append("model_path") or tmp_path
     monkeypatch.setattr(module.screen, "event", lambda name, **fields: None)
     monkeypatch.setattr(sys, "argv", ["ocr_glm.py", "--page", str(tmp_path / "missing.png")])
     with pytest.raises(SystemExit) as refused:
@@ -109,4 +122,5 @@ def test_the_glm_page_option_refuses_before_the_model_loads(monkeypatch, tmp_pat
         module.main()
     assert both.value.code == 2
     assert calls == []
+    assert loads == []
     assert not list(tmp_path.glob("ocr-glm-*.out"))

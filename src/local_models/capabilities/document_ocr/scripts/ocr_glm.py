@@ -79,12 +79,10 @@ def main() -> None:
         max_tokens = MAX_TOKENS
     from mlx_vlm import generate, load
 
-    screen.event(
-        "start",
-        truth_chars=None if truth is None else len(truth),
-        page=None if page is None else str(page),
-        model=str(model_path()),
-    )
+    if page is None:
+        screen.event("start", truth_chars=len(truth), model=str(model_path()))
+    else:
+        screen.event("start", page=str(page), model=str(model_path()))
     model, processor = load(str(model_path()))
     # mlx-vlm's generate takes an already formatted prompt: only apply_chat_template inserts the
     # template's <|image|> marker, which GlmOcrProcessor then expands into the page's patch tokens.
@@ -125,12 +123,13 @@ def main() -> None:
                     "page": str(page),
                     "seconds": round(seconds, 1),
                     "chars": len(result.text),
+                    "finish_reason": getattr(result, "finish_reason", None),
                     "text": result.text,
                 }
             with open(rows_path, "a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             rows.append(row)
-            screen.event("variant", **row)
+            screen.event("page" if page is not None else "variant", **row)
     finally:
         path = f"{OUT}-{stamp}.out"
         report = {"rows": rows}

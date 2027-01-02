@@ -1,7 +1,7 @@
 ## 1. Add the option
 
-- [ ] 1.1 Add `--page PATH` to `ocr_glm.py`, with the refusals and the page result; done when the default nine-variant run is unchanged in code and a page run writes its text with no score.
-- [ ] 1.2 Add tests for the option, its refusals and a page run reading no truth file; done when they pass.
+- [x] 1.1 Add `--page PATH` to `ocr_glm.py`, with the refusals and the page result; done when the default nine-variant run is unchanged in code and a page run writes its text with no score.
+- [x] 1.2 Add tests for the option, its refusals and a page run reading no truth file; done when they pass.
 
 ## 2. Measure and record
 
