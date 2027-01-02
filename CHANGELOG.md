@@ -85,6 +85,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Changed
 
+- The 2027-01-02 EmbeddingGemma 2 bf16 page now records that the other cached snapshot `914f7f89` holds the same files as `f9972ac` apart from `README.md` (sha256 compared), so it is the same weights and was not run.
 - `audio_eval.py` passes the model's language name `chinese` to the TTS call instead of `zh`, which the model ignores and leaves the language to detection.
 - **BREAKING** No tracked file name carries a date: measurement records and shortlists are
   renamed to their subject, with links and subjects updated. Daily retrospectives, working
