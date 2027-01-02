@@ -8,6 +8,7 @@ relations:
     - ../../research/capabilities/speech-synthesis/original-tts-source-and-controls.md
     - ../../research/capabilities/speech-synthesis/tts-round-trip.md
     - ../../research/capabilities/speech-synthesis/round-trip-on-mlx-audio-0-6-13.md
+    - ../../research/capabilities/speech-synthesis/cloned-voice-round-trip.md
 ---
 
 # Speech synthesis
@@ -21,7 +22,8 @@ Read text aloud, optionally in a cloned voice. Status in the catalog: `chosen`; 
 show a gain of the release) and clones a voice from a short sample. Transcribed back by
 `qwen3-asr-0-6b`, five Chinese sentences came back at a 2.63% character error rate, the one
 difference being a written form ("IP68" came back as 「I P 六十八」, the number in Chinese
-numerals).
+numerals). With a voice cloned from a 4.02-second FLEURS Chinese clip the same five sentences
+came back at 2.63% too, the one difference again 「IP68」 as 「IP六十八」.
 
 ## Measured on this host
 
@@ -31,7 +33,10 @@ three runs. The audio for a text is not the same from run to run. Samples in
 `build/evidence/tts/`. The peak memory of about 6.2 GB comes from the 2026-12-09 survey's
 summary table; no file under `tts/` holds it. The original `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`
 (revision `0c0e3051…`) has its 13 source files verified; one load on 2026-10-12 stopped on a
-resource guard before any waveform (`build/evidence/local-ai-evals/`).
+resource guard before any waveform (`build/evidence/local-ai-evals/`). On 2027-01-02
+`clone-round-trip` (ticket 67418) and `round-trip` in the next ticket (70409), both with the
+language name `chinese` now passed, gave the same 2.63% over 114 characters; the cloned audio
+ran 4.16 to 5.92 s a sentence (RTF 0.73 to 1.04) against 3.44 to 5.36 s (0.57 to 0.80).
 
 ## Run it
 
@@ -41,12 +46,15 @@ Chinese reference clip.
 
 ## Limits and unproved
 
-Five sentences in one voice. The cloning claim (a 3-second reference) is the model's published
-capability, used by filmkit; no clone quality was scored here. The 2026-12-09 run used an
-mlx-audio release before 0.6.12.
+Five sentences; the default voice and one voice cloned from a 4.02-second FLEURS clip (the
+published claim is a 3-second reference). Voice similarity to the reference was not scored: no
+speaker verification model is on this host, and nobody listened. The 2026-12-09 run used an
+mlx-audio release before 0.6.12; the runs before 2027-01-02 passed `zh`, which the model
+ignores, and from 2027-01-02 the language name `chinese` is passed.
 
 ## Research
 
 - [Original Qwen3-TTS-CustomVoice source, controls and one stopped load (2026-10-12)](../../research/capabilities/speech-synthesis/original-tts-source-and-controls.md)
 - [TTS round trip with Qwen3 on mlx-audio (2026-12-09)](../../research/capabilities/speech-synthesis/tts-round-trip.md)
 - [Speech synthesis round trip on mlx-audio 0.6.13 (2026-12-23)](../../research/capabilities/speech-synthesis/round-trip-on-mlx-audio-0-6-13.md)
+- [Cloned-voice round trip with Qwen3-TTS (2027-01-02)](../../research/capabilities/speech-synthesis/cloned-voice-round-trip.md)

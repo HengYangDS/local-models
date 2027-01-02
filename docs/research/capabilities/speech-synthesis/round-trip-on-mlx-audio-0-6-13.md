@@ -45,4 +45,5 @@ at `eae2b51f`.
 ## Unproved
 
 Five sentences in one voice. Nobody listened to the samples for this page, and neither the quality
-of a cloned voice nor the peak memory was measured.
+of a cloned voice nor the peak memory was measured; a cloned voice was run later, on 2027-01-02
+([cloned-voice round trip](cloned-voice-round-trip.md)), and the peak memory still was not.
