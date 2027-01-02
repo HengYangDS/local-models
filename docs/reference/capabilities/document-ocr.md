@@ -51,9 +51,9 @@ parsed regions, no model).
 One prompt ("Text Recognition:") was tried; handwriting, stamps and folds are untested.
 GLM-OCR alone read one multi-column book page (2027-01-02); the page has no reference text, so
 neither reading is scored, and the two differ in reading order in the band below its diagrams;
-the pipeline's coordinates have no labelled boxes to compare with. GLM-OCR alone and
-the pipeline were last run on mlx-vlm 0.8.6 (2026-12-23); the run of GLM-OCR alone on
-2026-12-17 used 0.8.5, and the earlier runs of both 0.8.4. `qwen4-35b-a3b` runs in Ollama and
+the pipeline's coordinates have no labelled boxes to compare with. GLM-OCR alone was last run
+on mlx-vlm 0.8.6 on 2027-01-02 and the pipeline on 0.8.6 on 2026-12-23; the run of GLM-OCR
+alone on 2026-12-17 used 0.8.5, and the earlier runs of both 0.8.4. `qwen4-35b-a3b` runs in Ollama and
 does not depend on mlx-vlm.
 
 ## Research

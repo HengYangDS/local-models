@@ -37,11 +37,11 @@ characters.
 - **Reading order below the two diagrams.** GLM-OCR alone takes the two captions (图版… and
   正文页…) one after the other, then the paragraphs row by row, so 部件的另外两种样子 comes
   before 未作答. The pipeline reads the left column first (未作答, 作品未作答), then the right
-  (正文页, 部件的另外两种样子). Both run from the title to 下一步 and the footer.
+  (正文页, 部件的另外两种样子). Both run from the title to the 下一步 column; only GLM-OCR alone reads the footer.
 - **The diagrams.** GLM-OCR alone transcribes the labels inside them: the three node names with
   their counts (智能体入口, 任务地图, 章程) and the legend. The pipeline returns the diagram
   areas as three images and keeps only the text around them. The four column names, printed in
-  each of the two diagrams, appear once in the reply.
+  each of the two diagrams, appear once as diagram labels in the reply.
 - **The margins.** GLM-OCR alone reads the page header and the footer. The pipeline's run did
   not pass the config that keeps headers and footers.
 - **One word.** On the image the legend reads 类别标记和名字; GLM-OCR alone reads it so, the
@@ -59,7 +59,8 @@ characters.
 ## Evidence
 
 - `build/evidence/ocr-glm-044411.out` and `ocr-glm-044411.rows.jsonl`; the ticket log is
-  `build/evidence/ocr-glm/page-20270102.ticket.log` and `.log.out`.
+  `build/evidence/ocr-glm/page-20270102.ticket.log` and
+  `page-20270102.ticket.log.out`.
 - `build/evidence/glmocr-20261223/p2-reordered/book-p2.md` and `book-p2.json`, the pipeline's
   reordered reading and its regions.
 - The page image `build/runtime/work/glmocr/book-p2.png`.
