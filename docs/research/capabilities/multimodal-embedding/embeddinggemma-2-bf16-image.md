@@ -34,15 +34,17 @@ the 20-passage Chinese text set, and the 500 audio clips.
   images fewer), and the same 95.0% on the 100-image English row; the text row is full in both.
 - **The bf16 audio rows equal the 2026-12-09 bf16 run** (English 20.8% and 52.2%, Chinese 18.6%
   and 49.8%), a second run of that task.
-- **One run each.** No repeats were made; whether the differences are noise is not established.
-  On 100 images one image is one point.
+- **The bf16 rows are one run each; the 4-bit rows repeat an earlier run.** The bf16 image and
+  text rows were not repeated; the 4-bit image and text rows repeat the 2026-12-09 numbers
+  (85.2% and 98.6%, 100%). Whether the differences are noise is not established. On 100 images
+  one image is one point.
 
 ## How it was run
 
 - Ticket 45071: queued 15:51:53, admitted 15:52:18, released 15:54:17 (UTC+8), exit 0, in the
   main checkout.
 - The bf16 snapshot is `google/embeddinggemma-2`, revision `f9972ac` (the cache's main revision,
-  1.49 GB), the one the 2026-12-09 bf16 audio run used; the other cached snapshot `914f7f89` was
+  the weights file 1.49 GB), the one the 2026-12-09 bf16 audio run used; the other cached snapshot `914f7f89` was
   not run.
 - The 4-bit column is ticket 21221, `cross-modal --zh-captions`, result `mmembed-071534.out`.
 
@@ -55,7 +57,9 @@ the 20-passage Chinese text set, and the 500 audio clips.
 
 ## Unproved
 
-- One run per precision; no repeats and no variance.
+- One bf16 run for the image and text rows, with no repeat or variance estimate.
 - Video retrieval (the model card has this task) is untested, and the Chinese captions are one
   model's translations, not human captions.
+- The 4-bit column (ticket 21221) and the bf16 column (ticket 45071) come from two separate
+  tickets, not run back to back in one ticket.
 - The other cached bf16 snapshot `914f7f89` was not run.

@@ -44,8 +44,9 @@ the Chinese captions of the 100-image fixture.
 
 Video retrieval (the model card has this task) was not tested. Chinese image retrieval was
 measured on 100 images against 500 captions translated by `qwen4:35b-a3b-q4_K_M`, not human
-captions, and the report keeps no per-image rows; the image and text tasks have one 4-bit and
-one bf16 run each (2027-01-02), with no repeats. The challenger `jina-embeddings-v5-omni-small`
+captions, and the report keeps no per-image rows; the image and text tasks have 4-bit and bf16
+numbers (2027-01-02) from separate tickets, the bf16 rows run once each; the two precisions were
+not run back to back in one ticket. The challenger `jina-embeddings-v5-omni-small`
 was not measured. The original-pipeline pilot's record marks quality and consumer admission
 false and leaves the whole-pipeline peak and numerical equivalence to the reference serving
 stack unproved; its video input was two identical frames.
