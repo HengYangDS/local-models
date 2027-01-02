@@ -1,4 +1,8 @@
-"""rerank_eval: the reranker choice, the score order and the snapshot refusal."""
+"""rerank_eval: the reranker choice, the score order, the pair scores and the snapshot refusal."""
+
+import contextlib
+import sys
+import types
 
 import pytest
 
@@ -39,3 +43,42 @@ def test_a_missing_snapshot_is_refused(monkeypatch, tmp_path):
     monkeypatch.setenv("HF_HUB_CACHE", str(tmp_path))
     with pytest.raises(SystemExit, match="snapshot not found"):
         rerank_eval.load_reranker("mmarco")
+
+
+def test_cross_scores_returns_one_logit_per_doc_in_batches(monkeypatch):
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(no_grad=contextlib.nullcontext))
+    docs = [f"d{i}" for i in range(20)]
+    values = {doc: float(int(doc[1:]) % 7) for doc in docs}
+
+    class Logits:
+        def __init__(self, rows):
+            self.rows = rows
+
+        def squeeze(self, dim):
+            assert dim == -1
+            return self
+
+        def tolist(self):
+            return self.rows
+
+    class Tokenizer:
+        def __init__(self):
+            self.sizes = []
+            self.options = None
+
+        def __call__(self, queries, chunk, **options):
+            assert queries == ["q"] * len(chunk)
+            self.sizes.append(len(chunk))
+            self.options = options
+            return {"pairs": list(chunk)}
+
+    class Network:
+        def __call__(self, pairs):
+            return types.SimpleNamespace(logits=Logits([values[p] for p in pairs]))
+
+    tokenizer = Tokenizer()
+    scores = rerank_eval.cross_scores(tokenizer, Network(), "q", docs)
+    assert scores == [values[d] for d in docs]
+    assert tokenizer.sizes == [16, 4]
+    assert tokenizer.options["max_length"] == 512 and tokenizer.options["truncation"]
+    assert rerank_eval.by_score(scores, docs)[0] == "d6"

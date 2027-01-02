@@ -83,6 +83,26 @@ def by_score(scores, docs):
     return [docs[i] for i in sorted(range(len(docs)), key=lambda i: -scores[i])]
 
 
+def cross_scores(tokenizer, network, query, docs, batch=16):
+    """One logit per (query, doc) pair from a transformers sequence classifier, in doc order."""
+    import torch
+
+    scores = []
+    for start in range(0, len(docs), batch):
+        chunk = docs[start : start + batch]
+        enc = tokenizer(
+            [query] * len(chunk),
+            chunk,
+            padding=True,
+            truncation=True,
+            max_length=512,
+            return_tensors="pt",
+        )
+        with torch.no_grad():
+            scores.extend(network(**enc).logits.squeeze(-1).tolist())
+    return scores
+
+
 def load_reranker(name):
     """A rerank(query, docs) returning the docs in ranked order, for the named reranker."""
     model = catalog.load().models[RERANKERS[name]]
@@ -95,29 +115,12 @@ def load_reranker(name):
         from rerank import MLXReranker
 
         return MLXReranker().rerank
-    import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(str(snapshot))
     network = AutoModelForSequenceClassification.from_pretrained(str(snapshot)).eval()
 
-    def rerank(query, docs):
-        scores = []
-        for start in range(0, len(docs), 16):
-            batch = docs[start : start + 16]
-            enc = tokenizer(
-                [query] * len(batch),
-                batch,
-                padding=True,
-                truncation=True,
-                max_length=512,
-                return_tensors="pt",
-            )
-            with torch.no_grad():
-                scores.extend(network(**enc).logits.squeeze(-1).tolist())
-        return by_score(scores, docs)
-
-    return rerank
+    return lambda query, docs: by_score(cross_scores(tokenizer, network, query, docs), docs)
 
 
 def parser():

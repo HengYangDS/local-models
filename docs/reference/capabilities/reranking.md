@@ -45,8 +45,9 @@ NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queri
 ## Run it
 
 `local-models eval reranking recall` (ticket, hindsight-embed); `--hard` for the distractor set,
-`--embed <model>` for another Ollama embedding and `--instruct` to write the task instruction into
-the query.
+`--embed <model>` for another Ollama embedding, `--instruct` to write the task instruction into
+the query, and `--reranker mmarco` to score the same candidates with the cross-encoder Hindsight
+uses.
 
 ## Limits and unproved
 
