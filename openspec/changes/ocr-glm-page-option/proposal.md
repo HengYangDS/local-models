@@ -28,6 +28,4 @@ None.
 
 - `src/local_models/capabilities/document_ocr/scripts/ocr_glm.py`
 - `tests/capabilities/document_ocr/test_ocr_scripts.py`
-- `docs/reference/capabilities/document-ocr.md`
-- `docs/research/capabilities/document-ocr/`
 - `CHANGELOG.md`
