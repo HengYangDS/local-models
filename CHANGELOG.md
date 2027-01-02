@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 ### Added
 
 - `local-models eval reranking recall --reranker mmarco` scores the same candidates with `mmarco-minilm-l12`, the cross-encoder Hindsight uses (default `jina` unchanged); both snapshots come from the catalog.
-- On 2027-01-02 `mmarco-minilm-l12` ran the same reranking sets as the chosen jina reranker: 19 of 20 clean targets first (jina 20), and after the 0.6B shortlist of the 202 passages 11 of 20 first and 19 of 20 in the top five (jina 13 and 19).
+- On 2027-01-02 `mmarco-minilm-l12` ran the same reranking sets as the chosen jina reranker: 19 of 20 clean targets first (jina 20), and after each of the four `--hard` shortlists 11 of 20 first and 19 of 20 in the top five (jina 13, 12, 12 and 12 first, 19, 19, 19 and 20 in the top five).
 - On 2027-01-02 the bf16 original `google/embeddinggemma-2` (ticket 45071) ran the image and text tasks too: 83.6% first and 98.2% top five on 500 images, 80.0% and 100% on the 100-image Chinese row, 95.0% and 100% on the 100-image English row, 100% on the text row; its audio rows equal the 2026-12-09 bf16 run.
 - On 2027-01-02 `embeddinggemma-2-4bit` scored 100 Flickr8k images against 500 Chinese captions translated by `qwen4:35b-a3b-q4_K_M` (ticket 21221): 87.0% first and 100% top five, against 95.0% first and 100% top five for the English captions of the same images; the 500-image English row stayed 85.2% and 98.6%.
 - `local-models eval multimodal-embedding cross-modal --zh-captions` also scores the Chinese captions of a 100-image Flickr8k fixture (translated by `qwen4:35b-a3b-q4_K_M`) against the images, and the English captions of the same images in the same run.
