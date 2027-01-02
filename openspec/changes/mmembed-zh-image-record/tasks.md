@@ -5,5 +5,5 @@
 
 ## 2. Check
 
-- [ ] 2.1 Have the change read by a reader who has not seen it; done when each finding is answered.
+- [x] 2.1 Have the change read by a reader who has not seen it; done when each finding is answered.
 - [x] 2.2 Run `mise run check`; done when it exits 0.

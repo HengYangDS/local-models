@@ -18,8 +18,8 @@ Map text, images and audio into one vector space. Status in the catalog: `chosen
 
 `embeddinggemma-2-4bit` puts text, images and audio in one space. Image to caption is solid
 (85.2% first, 98.6% in the top five among 2,500 English captions; on 100 images with 500
-translated Chinese captions 87.0% first and 100% top five, against 95.0% first for the English
-captions of the same images); audio to label is weak (21.8% with English labels, 15.6% with
+translated Chinese captions 87.0% first and 100% top five, against 95.0% first and 100% top five
+for the English captions of the same images); audio to label is weak (21.8% with English labels, 15.6% with
 Chinese). No consumer uses it.
 
 ## Measured on this host

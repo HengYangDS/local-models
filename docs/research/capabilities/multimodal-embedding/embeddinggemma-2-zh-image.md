@@ -9,7 +9,7 @@ relations:
 # EmbeddingGemma 2, 4-bit: Chinese image captions (2027-01-02)
 
 The 2026-12-09 page measured the picture-to-text task on English captions only and left Chinese
-image retrieval untested. On 2027-01-02 the model read 100 Flickr8k images against 500 Simplified
+image retrieval for this run. On 2027-01-02 the model read 100 Flickr8k images against 500 Simplified
 Chinese captions and against the English captions of the same images in one run. `qwen4:35b-a3b-q4_K_M`
 in Ollama translated the English captions into Chinese first (100 batch replies, 5 lines each,
 no per-caption fallback, 139.9 s; fixture `fixtures/flickr8k-captions-zh.json`).
@@ -48,9 +48,10 @@ no per-caption fallback, 139.9 s; fixture `fixtures/flickr8k-captions-zh.json`).
 
 ## Evidence
 
-- `build/evidence/mmembed/results/mmembed-071534.out` and `zh-image-20270102.ticket.log(.out)`.
-- `build/evidence/mmembed/zh-captions-065007.out` and `zh-captions-20270102.ticket.log(.out)`;
-  the script `build/evidence/mmembed/translate_zh_captions.py`.
+- `build/evidence/mmembed/results/mmembed-071534.out`, `build/evidence/mmembed/zh-image-20270102.ticket.log`
+  and `zh-image-20270102.ticket.log.out`.
+- `build/evidence/mmembed/zh-captions-065007.out`, `build/evidence/mmembed/zh-captions-20270102.ticket.log`
+  and `zh-captions-20270102.ticket.log.out`; the script `build/evidence/mmembed/translate_zh_captions.py`.
 - `fixtures/flickr8k-captions-zh.json` (source, model and prompt in its header).
 
 ## Unproved
