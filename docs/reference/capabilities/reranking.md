@@ -26,7 +26,8 @@ first, against 13 after the 0.6B plain shortlist. Its licence is CC-BY-NC-4.0: n
 use; for that, use Qwen3-Reranker-0.6B or bge-reranker (Apache-2.0), neither measured here.
 Hindsight uses `mmarco-minilm-l12`, its own choice. On 2027-01-02 it was measured on the same
 sets: 19 of 20 clean targets first (jina 20) and, after the 0.6B shortlist of the 202 passages,
-11 of 20 first and 19 of 20 in the top five (jina 13 and 19), at a median of 56 ms per query.
+11 of 20 first and 19 of 20 in the top five (jina 13 and 19); the median was 49 ms on the clean
+set and 56 ms on the hard set.
 
 ## Measured on this host
 

@@ -77,4 +77,5 @@ kind of figure. It does not record which question was the slowest, so the 1,023 
   same first place and top five again on 2026-12-12.
 - The embedding got the bare question, while the
   [text-embedding page](../../../reference/capabilities/text-embedding.md) advises an instruction. Reranking that shortlist was not measured.
-- No other reranker was measured, and neither was `mmarco-minilm-l12`, the one Hindsight uses.
+- No other reranker was measured in this run, and neither was `mmarco-minilm-l12`, the one
+  Hindsight uses; it was run later, on 2027-01-02 ([mmarco](reranking-mmarco.md)).

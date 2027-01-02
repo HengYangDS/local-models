@@ -28,7 +28,7 @@ The jina rows on the same sets, from the earlier pages: clean 20/20 first; `--ha
 in ticket 79386 with the same counts; p50 20 ms, p95 42 ms).
 
 - On the clean set mmarco put 19 of 20 right answers first. One question missed first place:
-  「登录不上提示账号异常怎么办」 (p05) ranked p16 first.
+  「登录不上提示账号异常怎么办」 (p05), p16 ranked first instead of the target p05.
 - On `--hard` the shortlist held 7 first places and 19 in the top five, the same embedding
   counts as the 2026-12-23 jina run. After mmarco 11 of 20 were first (jina 13) and 19 of 20
   stayed in the top five.
@@ -39,15 +39,15 @@ in ticket 79386 with the same counts; p50 20 ms, p95 42 ms).
 Each run alone in a host ticket. Times are UTC+8; the tickets are not compared with the earlier
 jina runs.
 
-| Step     | Report                            | Ticket | Queued   | Admitted | Released |
-| -------- | --------------------------------- | ------ | -------- | -------- | -------- |
-| clean    | `recall-mmarco-20270102.out`      | 13037  | 16:39:51 | 16:39:51 | 16:39:56 |
-| `--hard` | `recall-mmarco-hard-20270102.out` | 13655  | 16:40:13 | 16:40:13 | 16:40:25 |
+| Step     | Report                                       | Ticket | Queued   | Admitted | Released |
+| -------- | -------------------------------------------- | ------ | -------- | -------- | -------- |
+| clean    | `recall-mmarco-20270102.ticket.log.out`      | 13037  | 16:39:51 | 16:39:51 | 16:39:56 |
+| `--hard` | `recall-mmarco-hard-20270102.ticket.log.out` | 13655  | 16:40:14 | 16:40:13 | 16:40:25 |
 
 ## Evidence
 
-- `build/evidence/reranking/recall-mmarco-20270102.out` and `.ticket.log`;
-  `recall-mmarco-hard-20270102.out` and `.ticket.log`, holding the rerank@1 (and for `--hard`,
+- `build/evidence/reranking/recall-mmarco-20270102.ticket.log.out` and `.ticket.log`;
+  `recall-mmarco-hard-20270102.ticket.log.out` and `.ticket.log`, holding the rerank@1 (and for `--hard`,
   embed@1, embed@5, rerank@1 and rerank@5) lines, the load time and the missed questions.
 - The jina rows are on [Reranking measured again (2026-12-23)](reranking-measured-again.md) and
   [Reranking after weaker shortlists (2026-12-31)](reranking-weaker-shortlists.md).
