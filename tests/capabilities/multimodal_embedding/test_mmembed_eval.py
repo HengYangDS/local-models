@@ -93,7 +93,7 @@ def test_the_report_names_the_model_that_ran_and_the_event_omits_the_rows(
         ["--audio-only", "--per-class", "3", "--model", "custom/model"],
     )
     assert report["model"] == "custom/model" and scored["model"] == "custom/model"
-    assert set(scored) == {"event"} | (set(report) - {"audio_rows"})
+    assert set(scored) == {"time", "level", "event"} | (set(report) - {"audio_rows"})
     assert "audio_rows" in report
     assert report["clips"] == 6 and asked == [3]
 
@@ -107,6 +107,96 @@ def test_smoke_asks_for_two_clips(monkeypatch, tmp_path, capsys):
 def test_per_class_must_be_positive(monkeypatch, tmp_path):
     module, _ = load(monkeypatch, tmp_path)
     monkeypatch.setattr(sys, "argv", ["mmembed_eval.py", "--per-class", "0"])
+    with pytest.raises(SystemExit) as error:
+        module.main()
+    assert error.value.code == 2
+
+
+def zh_load(monkeypatch, tmp_path, names, zh_names):
+    """The module with a fake Embedder that maps an image and its captions to the same vector."""
+    module, _ = load(monkeypatch, tmp_path)
+    import numpy as np
+
+    dim = 8
+
+    def vec(name):
+        v = np.zeros(dim)
+        v[int(name[1:-4])] = 1.0
+        return v
+
+    class Embedder:
+        def __init__(self, model):
+            self.name, self.path, self.load_s, self.audio_tokens = model, f"/snap/{model}", 0.1, 1
+            self.image_tokens = [4]
+
+        def audio(self, wavs):
+            return np.eye(dim)[: len(wavs)]
+
+        def image(self, images):
+            return np.stack([vec(name) for name in images])
+
+        def text(self, texts, batch=16):
+            out = []
+            for text in texts:
+                body = text
+                for prefix in (module.DOC_PREFIX, module.QUERY_PREFIX):
+                    if text.startswith(prefix):
+                        body = text[len(prefix) :]
+                head = body.split(" ")[0]
+                known = head in names and body.startswith(head + " ")
+                out.append(vec(head) if known else np.zeros(dim))
+            return np.stack(out)
+
+    monkeypatch.setattr(module, "Embedder", Embedder)
+    monkeypatch.setattr(
+        module,
+        "esc_cases",
+        lambda per_class: [
+            {"path": f"{i}.wav", "category": c}
+            for i, c in enumerate(["dog", "rain", "dog", "rain", "dog", "rain"])
+        ],
+    )
+    monkeypatch.setattr(
+        module,
+        "flickr_cases",
+        lambda limit: [
+            {"image": n, "captions": [f"{n} en one", f"{n} en two"], "name": n} for n in names
+        ],
+    )
+    fixture = {
+        "images": [{"name": n, "captions": [f"{n} 中文一", f"{n} 中文二"]} for n in zh_names]
+    }
+    monkeypatch.setattr(module.fixtures, "load", lambda name: fixture)
+    return module
+
+
+NAMES = ["i0.jpg", "i1.jpg", "i2.jpg", "i3.jpg", "i4.jpg"]
+
+
+def test_zh_captions_score_the_fixture_images_and_their_english_captions(
+    monkeypatch, tmp_path, capsys
+):
+    module = zh_load(monkeypatch, tmp_path, NAMES, NAMES[:3])
+    monkeypatch.setattr(sys, "argv", ["mmembed_eval.py", "--zh-captions", "--per-class", "3"])
+    module.main()
+    report = json.loads(next(tmp_path.glob("mmembed-*.out")).read_text())
+    wanted = {"n": 3, "recall@1": 1.0, "recall@5": 1.0, "median_rank": 1}
+    assert report["image_zh"] == {"images": 3, "captions": 6, **wanted}
+    assert report["image_en_same_images"] == {"images": 3, "captions": 6, **wanted}
+    assert report["image"]["n"] == 5
+
+
+def test_the_default_report_has_no_chinese_rows(monkeypatch, tmp_path, capsys):
+    module = zh_load(monkeypatch, tmp_path, NAMES, NAMES[:3])
+    monkeypatch.setattr(sys, "argv", ["mmembed_eval.py", "--per-class", "3"])
+    module.main()
+    report = json.loads(next(tmp_path.glob("mmembed-*.out")).read_text())
+    assert "image_zh" not in report and "image_en_same_images" not in report
+
+
+def test_zh_captions_refuse_a_run_with_no_fixture_image(monkeypatch, tmp_path):
+    module = zh_load(monkeypatch, tmp_path, NAMES, [])
+    monkeypatch.setattr(sys, "argv", ["mmembed_eval.py", "--zh-captions", "--per-class", "3"])
     with pytest.raises(SystemExit) as error:
         module.main()
     assert error.value.code == 2

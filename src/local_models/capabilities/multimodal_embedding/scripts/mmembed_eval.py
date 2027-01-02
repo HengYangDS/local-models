@@ -322,6 +322,14 @@ def rank_report(emb_q: np.ndarray, emb_c: np.ndarray, correct: np.ndarray) -> di
     return recall(scores, correct)
 
 
+def best_of(scores: np.ndarray, owner: list[int]) -> dict:
+    """Recall of each query against its own item, a hit being any of the item's candidates."""
+    best = np.full((len(scores), max(owner) + 1), -2.0)
+    for j, item in enumerate(owner):
+        best[:, item] = np.maximum(best[:, item], scores[:, j])
+    return recall(best, np.arange(best.shape[1]))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="two clips, two pictures, two queries")
@@ -334,6 +342,11 @@ def main() -> None:
         "--model", default=MODEL, help="HF repo or local path of the embedding model"
     )
     parser.add_argument("--audio-only", action="store_true", help="score the sound task only")
+    parser.add_argument(
+        "--zh-captions",
+        action="store_true",
+        help="also score the Chinese captions of the fixture's images, and their English captions",
+    )
     args = parser.parse_args()
     if args.per_class < 1:
         parser.error("--per-class must be at least 1")
@@ -434,6 +447,42 @@ def main() -> None:
     r_image = recall(best, np.arange(len(images)))
     screen.event("image_text", images=len(images), captions=len(all_captions), **r_image)
 
+    r_image_zh = r_image_en_same = None
+    if args.zh_captions:
+        fixture = fixtures.load("flickr8k-captions-zh")
+        by_name = {entry["name"]: entry for entry in fixture["images"]}
+        rows = [
+            (i, by_name[case["name"]]) for i, case in enumerate(images) if case["name"] in by_name
+        ]
+        if not rows:
+            parser.error(
+                "--zh-captions: none of the loaded images is in the Chinese caption fixture"
+            )
+        idx = [i for i, _ in rows]
+        zh_texts, zh_owner = [], []
+        for k, (_, entry) in enumerate(rows):
+            for caption in entry["captions"]:
+                zh_texts.append(DOC_PREFIX + caption)
+                zh_owner.append(k)
+        zh_scores = image_emb[idx] @ e.text(zh_texts, batch=32).T
+        r_image_zh = {
+            "images": len(rows),
+            "captions": len(zh_texts),
+            **best_of(zh_scores, zh_owner),
+        }
+        # The English captions of the same images, from the scores already computed for the task.
+        position = {i: k for k, i in enumerate(idx)}
+        en_cols = [j for j, owner_index in enumerate(owner) if owner_index in position]
+        en_scores = scores[np.ix_(idx, en_cols)]
+        en_owner = [position[owner[j]] for j in en_cols]
+        r_image_en_same = {
+            "images": len(rows),
+            "captions": len(en_cols),
+            **best_of(en_scores, en_owner),
+        }
+        screen.event("image_text_zh", **r_image_zh)
+        screen.event("image_text_en_same_images", **r_image_en_same)
+
     passages, queries = PASSAGES[:2], QUERIES
     if not args.smoke:
         passages = PASSAGES
@@ -461,6 +510,9 @@ def main() -> None:
         "mlx_peak_gb": round(mx.get_peak_memory() / 1e9, 2),
         "peak_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2),
     }
+    if r_image_zh is not None:
+        report["image_zh"] = r_image_zh
+        report["image_en_same_images"] = r_image_en_same
     stamp = time.strftime("%H%M%S", time.gmtime())
     path = f"{OUT}/mmembed-{stamp}.out"
     with open(path, "w") as fh:
