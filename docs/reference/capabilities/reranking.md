@@ -26,9 +26,9 @@ first, against 13 after the 0.6B plain shortlist. Its licence is CC-BY-NC-4.0: n
 use; for that, use Qwen3-Reranker-0.6B or bge-reranker (Apache-2.0), neither measured here.
 Hindsight uses `mmarco-minilm-l12`, its own choice. On 2027-01-02 it was measured on the same
 sets: 19 of 20 clean targets first (jina 20) and, after each of the four shortlists of the 202
-passages, 11 of 20 first and 19 of 20 in the top five (jina 13, 12, 12 and 12 first, and 19,
-19, 19 and 20 in the top five); the median was 49 ms on the clean set and 56 to 66 ms on the
-hard sets.
+passages, 11 of 20 first and 19 of 20 in the top five (0.6B plain, 0.6B instruct, 8b plain,
+8b instruct: jina 13, 12, 12 and 12 first, and 19, 19, 19 and 20 in the top five); the median
+was 49 ms on the clean set and 56 to 66 ms on the hard sets.
 
 ## Measured on this host
 
@@ -47,8 +47,8 @@ and 19 of 20 in the top five (p50 56 ms, p95 71 ms). The same day mmarco ran the
 shortlists, each in its own ticket: 8b plain (53808) 8 first and 16 top five before, 11 and
 19 after (p50 58 ms, p95 191 ms); 8b instruct (54111) 7 and 18 before, 11 and 19 after (66,
 79 ms); 0.6B instruct (54486) 8 and 19 before, 11 and 19 after (61, 75 ms). Evidence:
-`build/evidence/reranking/`, and
-`build/evidence/loose/retr_hard.json` for the order before reranking.
+`build/evidence/reranking/`, and `build/evidence/loose/retr_hard.json` for the order before
+reranking.
 
 A 2026-10-12 native pilot of the same checkpoint passed a six-query authored corpus (mean
 NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queries

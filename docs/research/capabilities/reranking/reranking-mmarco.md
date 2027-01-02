@@ -42,8 +42,8 @@ plain and 8b instruct shortlists 12/20 first, with 19, 19 and 20 of 20 in the to
   top-five count stayed 19 and the first places rose from 7 and 8 to 11.
 - The embedding counts in this run match the 2026-12-31 table for the same query forms (0.6b
   plain 7 and 19, 0.6b instruct 8 and 19, 8b plain 8 and 16, 8b instruct 7 and 18).
-- The model loaded in 3.5 s on the clean set and 2.8, 3.1, 3.7 and 3.1 s on the four `--hard`
-  shortlists.
+- The model loaded in 3.5 s on the clean set and 2.8 s (0.6b plain), 3.1 s (0.6b instruct),
+  3.7 s (8b plain) and 3.1 s (8b instruct) on the four `--hard` shortlists.
 
 ## How it was run
 
@@ -54,7 +54,7 @@ jina runs.
 | ----------------------- | --------------------------------------------------------- | ------ | -------- | -------- | -------- |
 | clean                   | `recall-mmarco-20270102.ticket.log.out`                   | 13037  | 16:39:51 | 16:39:51 | 16:39:56 |
 | `--hard`, 0.6b plain    | `recall-mmarco-hard-20270102.ticket.log.out`              | 13655  | 16:40:14 | 16:40:13 | 16:40:25 |
-| `--hard`, 8b plain      | `recall-mmarco-hard-8b-20270102.ticket.log.out`           | 53808  | 17:07:23 | 17:07:23 | 17:07:40 |
+| `--hard`, 8b plain      | `recall-mmarco-hard-8b-20270102.ticket.log.out`           | 53808  | 17:07:24 | 17:07:23 | 17:07:40 |
 | `--hard`, 8b instruct   | `recall-mmarco-hard-8b-instruct-20270102.ticket.log.out`  | 54111  | 17:07:45 | 17:07:45 | 17:08:00 |
 | `--hard`, 0.6b instruct | `recall-mmarco-hard-06b-instruct-20270102.ticket.log.out` | 54486  | 17:08:06 | 17:08:06 | 17:08:21 |
 
