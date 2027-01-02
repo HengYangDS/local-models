@@ -11,8 +11,8 @@
 - [x] 1.2 Rebind the repository runtime to 0.3.0-beta.4 with `ethos hook install` and record the
       rollback digest; done when `ethos status --json` reports 0.3.0-beta.4 with no required gap.
       (2027-01-02: `ethos hook install --root <lane> --runtime
-    ~/.local/share/mise/installs/github-heng-yang-ds-ethos/0.3.0-beta.4/runtime/c702b6cd26cc4443
-    --reason "rebind-ethos-0-3-0-beta-4: pin moves to 0.3.0-beta.4 under R-68"` reported
+  ~/.local/share/mise/installs/github-heng-yang-ds-ethos/0.3.0-beta.4/runtime/c702b6cd26cc4443
+  --reason "rebind-ethos-0-3-0-beta-4: pin moves to 0.3.0-beta.4 under R-68"` reported
       installed with runtime digest `c702b6cd26cc44437b1305e523e15da6ead111a96f13dd573f06c6488861ba95`;
       `ethos status --json` reports runtime 0.3.0-beta.4 with no required gap.)
 - [x] 1.3 Record the move under `Unreleased` in `CHANGELOG.md`; done when the format check
