@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
+- `local-models eval speech-synthesis clone-round-trip` speaks the five Chinese sentences in a voice cloned from a 4.02-second FLEURS Chinese reference clip (`fixtures/tts/clone-reference.wav`) and scores the ASR round trip; `audio_eval.py` takes `--clone`, and the default `round-trip` is unchanged.
 - `local-models eval reranking recall --reranker mmarco` scores the same candidates with `mmarco-minilm-l12`, the cross-encoder Hindsight uses (default `jina` unchanged); both snapshots come from the catalog.
 - On 2027-01-02 `mmarco-minilm-l12` ran the same reranking sets as the chosen jina reranker: 19 of 20 clean targets first (jina 20), and after each of the four `--hard` shortlists 11 of 20 first and 19 of 20 in the top five (0.6B plain, 0.6B instruct, 8b plain, 8b instruct: jina 13, 12, 12 and 12 first, 19, 19, 19 and 20 in the top five).
 - On 2027-01-02 the bf16 original `google/embeddinggemma-2` (ticket 45071) ran the image and text tasks too: 83.6% first and 98.2% top five on 500 images, 80.0% and 100% on the 100-image Chinese row, 95.0% and 100% on the 100-image English row, 100% on the text row; its audio rows equal the 2026-12-09 bf16 run.

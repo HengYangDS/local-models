@@ -35,7 +35,8 @@ resource guard before any waveform (`build/evidence/local-ai-evals/`).
 
 ## Run it
 
-`local-models eval speech-synthesis round-trip` (ticket, mlx-audio).
+`local-models eval speech-synthesis round-trip` (ticket, mlx-audio); `clone-round-trip` speaks the
+same sentences in the voice of a 4.02-second FLEURS Chinese reference clip.
 
 ## Limits and unproved
 

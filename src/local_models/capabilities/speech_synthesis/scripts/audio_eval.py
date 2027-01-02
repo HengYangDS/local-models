@@ -3,6 +3,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # siblings, under -I
 sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  # src/
+import argparse
 import json
 import re
 import time
@@ -12,8 +13,8 @@ from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_model as load_asr
 from mlx_audio.tts.utils import load_model as load_tts
 
-from local_models.core import screen
-from local_models.core.paths import evidence
+from local_models.core import fixtures, screen
+from local_models.core.paths import FIXTURES, evidence
 
 TTS_MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
 ASR_MODEL = "mlx-community/Qwen3-ASR-0.6B-bf16"
@@ -26,6 +27,19 @@ SENTENCES = [
     "会议改到明天下午三点，地点还是十二楼的大会议室。",
     "如果你需要开发票，请在订单详情页填写公司名称和税号。",
 ]
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--clone",
+    action="store_true",
+    help="speak the sentences in the voice of the fixture's FLEURS reference clip",
+)
+args = parser.parse_args()
+ref = {}
+if args.clone:
+    spec = fixtures.load("tts/clone-reference")
+    ref = {"ref_audio": str(FIXTURES / "tts" / "clone-reference.wav"), "ref_text": spec["text"]}
 
 
 def norm(s):
@@ -65,7 +79,7 @@ screen.info(f"TTS load {time.perf_counter() - t0:.1f}s")
 paths, durs = [], []
 for i, text in enumerate(SENTENCES, 1):
     t = time.perf_counter()
-    chunks = list(tts.generate(text=text, lang_code="zh", verbose=False))
+    chunks = list(tts.generate(text=text, lang_code="zh", verbose=False, **ref))
     gen = time.perf_counter() - t
     audio = np.concatenate([np.array(c.audio).reshape(-1) for c in chunks])
     sr = chunks[0].sample_rate
@@ -74,7 +88,16 @@ for i, text in enumerate(SENTENCES, 1):
     write_wav(p, audio, sr)
     paths.append(p)
     durs.append(dur)
-    append_row({"part": "tts", "i": i, "gen_s": round(gen, 2), "dur_s": round(dur, 2), "path": p})
+    append_row(
+        {
+            "part": "tts",
+            "i": i,
+            "clone": args.clone,
+            "gen_s": round(gen, 2),
+            "dur_s": round(dur, 2),
+            "path": p,
+        }
+    )
     screen.info(f"TTS {i}: {gen:.2f}s for {dur:.2f}s audio  RTF={gen / dur:.2f}  chars={len(text)}")
 
 t0 = time.perf_counter()

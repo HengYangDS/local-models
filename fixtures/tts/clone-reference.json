@@ -1,0 +1,12 @@
+{
+  "text": "然而在这方面，申根区有点像一个国家。",
+  "audio_sha256": "696cd462b89050d9317bd26f0f3dbcdb151863f3d8ae965e6d21010c3d2b1398",
+  "duration_seconds": 4.02,
+  "sample_rate": 16000,
+  "channels": 1,
+  "gender": "FEMALE",
+  "corpus": "FLEURS cmn_hans_cn test split, clip 12537777433733171491.wav",
+  "source": "https://huggingface.co/datasets/google/fleurs",
+  "licence": "CC-BY-4.0",
+  "purpose": "reference clip for the cloned-voice round-trip evaluation"
+}

@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from local_models.core import paths
+from local_models.core import fixtures, paths
 
 SCRIPT = Path(paths.scripts("speech-synthesis")) / "audio_eval.py"
 
 
-def test_rows_survive_a_failure_at_the_next_item(monkeypatch, tmp_path):
+def load(monkeypatch, tmp_path):
     class Array(list):
         def reshape(self, *shape):
             return self
@@ -34,6 +34,15 @@ def test_rows_survive_a_failure_at_the_next_item(monkeypatch, tmp_path):
         ("mlx_audio.tts.utils", tts_utils),
     ):
         monkeypatch.setitem(sys.modules, name, module)
+    stub.write = lambda path, audio, sr: Path(path).write_bytes(b"")
+    monkeypatch.setattr(paths, "evidence", lambda name: str(tmp_path))
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    return stub, stt_utils, tts_utils
+
+
+def test_rows_survive_a_failure_at_the_next_item(monkeypatch, tmp_path):
+    stub, stt_utils, tts_utils = load(monkeypatch, tmp_path)
+    monkeypatch.setattr(sys, "argv", ["audio_eval.py"])
 
     class TTS:
         def generate(self, text, lang_code, verbose):
@@ -48,14 +57,58 @@ def test_rows_survive_a_failure_at_the_next_item(monkeypatch, tmp_path):
                 raise RuntimeError("model died")
             return SimpleNamespace(text="请把收货地址改成杭州市滨江区江南大道三百八十八号")
 
-    stub.write = lambda path, audio, sr: Path(path).write_bytes(b"")
     tts_utils.load_model = lambda model: TTS()
     stt_utils.load_model = lambda model: ASR()
-    monkeypatch.setattr(paths, "evidence", lambda name: str(tmp_path))
-    monkeypatch.setattr(sys, "path", list(sys.path))
     with pytest.raises(RuntimeError, match="model died"):
         runpy.run_path(str(SCRIPT), run_name="__main__")
     files = list(tmp_path.glob("audio_eval-*.rows.jsonl"))
     rows = [json.loads(line) for line in files[0].read_text(encoding="utf-8").splitlines()]
     assert [r["part"] for r in rows].count("tts") == 5
     assert [r["part"] for r in rows].count("asr") == 1
+
+
+def test_clone_round_trip_speaks_in_the_fixture_voice(monkeypatch, tmp_path):
+    stub, stt_utils, tts_utils = load(monkeypatch, tmp_path)
+    monkeypatch.setattr(sys, "argv", ["audio_eval.py", "--clone"])
+    calls = []
+
+    class TTS:
+        def generate(self, **kwargs):
+            calls.append(kwargs)
+            return [SimpleNamespace(audio=[0.0, 0.0, 0.0, 0.0], sample_rate=4)]
+
+    class ASR:
+        def generate(self, audio, language):
+            return SimpleNamespace(text="请把收货地址改成杭州市滨江区江南大道三百八十八号")
+
+    tts_utils.load_model = lambda model: TTS()
+    stt_utils.load_model = lambda model: ASR()
+    runpy.run_path(str(SCRIPT), run_name="__main__")
+    spec = fixtures.load("tts/clone-reference")
+    assert len(calls) == 5
+    assert all(c["ref_text"] == spec["text"] for c in calls)
+    assert all(c["ref_audio"].endswith("fixtures/tts/clone-reference.wav") for c in calls)
+    files = list(tmp_path.glob("audio_eval-*.rows.jsonl"))
+    rows = [json.loads(line) for line in files[0].read_text(encoding="utf-8").splitlines()]
+    assert all(r["clone"] for r in rows if r["part"] == "tts")
+
+
+def test_the_default_round_trip_passes_no_reference(monkeypatch, tmp_path):
+    stub, stt_utils, tts_utils = load(monkeypatch, tmp_path)
+    monkeypatch.setattr(sys, "argv", ["audio_eval.py"])
+    calls = []
+
+    class TTS:
+        def generate(self, **kwargs):
+            calls.append(kwargs)
+            return [SimpleNamespace(audio=[0.0, 0.0, 0.0, 0.0], sample_rate=4)]
+
+    class ASR:
+        def generate(self, audio, language):
+            return SimpleNamespace(text="会议改到明天下午三点地点还是十二楼的大会议室")
+
+    tts_utils.load_model = lambda model: TTS()
+    stt_utils.load_model = lambda model: ASR()
+    runpy.run_path(str(SCRIPT), run_name="__main__")
+    assert len(calls) == 5
+    assert all("ref_audio" not in c and "ref_text" not in c for c in calls)
