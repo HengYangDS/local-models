@@ -102,10 +102,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
   configuration for a named tool. Research is grouped by axis under
   `docs/research/capabilities/`, `docs/research/scenarios/` and `docs/research/workstation/`,
   and each directory keeps one index.
-- The repository moves to ETHOS 0.3.0-beta.3 (`rebind-ethos-0-3-0-beta-3`): the pin in
-  `.config/mise/config.toml` and the `.config/mise/mise.lock` entry move from 0.3.0-beta.2,
-  which brings the change-scope gate fix, the rebuilt-tag publication fix and the rule-derived
-  selection reasons.
+- The repository moves to ETHOS 0.3.0-beta.4 (`rebind-ethos-0-3-0-beta-4`): the pin in
+  `.config/mise/config.toml` and the `.config/mise/mise.lock` entry move from 0.3.0-beta.3,
+  which brings the default forge template set, the `document-role-home` obligation, `style`
+  among the commit types, and the fixes to spec-free Change acceptance and commit-range
+  admission.
 - `docs/guides/running-on-this-host.md` notes that `queue-ticket.py` runs the command in the foreground under the ticket and how to start it detached and wait for its `RELEASED` line in the `--log` file when a background task may be ended before the ticket is released.
 - `openspec/config.yaml` gains the paradigm's shared design rule on derived measures and
   protected outcomes. The third-party tools move to the latest stable releases the 24-hour age
