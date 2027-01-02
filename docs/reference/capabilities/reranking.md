@@ -9,6 +9,7 @@ relations:
     - ../../research/capabilities/reranking/reranking.md
     - ../../research/capabilities/reranking/reranking-measured-again.md
     - ../../research/capabilities/reranking/reranking-weaker-shortlists.md
+    - ../../research/capabilities/reranking/reranking-mmarco.md
 ---
 
 # Reranking
@@ -23,7 +24,9 @@ for 95% of the questions, and reranking leaves that unchanged. After the weaker 
 `qwen3-embedding:8b` it also put 19 or 20 of 20 in the top five (16 and 18 before) and 12 of 20
 first, against 13 after the 0.6B plain shortlist. Its licence is CC-BY-NC-4.0: no commercial
 use; for that, use Qwen3-Reranker-0.6B or bge-reranker (Apache-2.0), neither measured here.
-Hindsight uses `mmarco-minilm-l12`, its own choice.
+Hindsight uses `mmarco-minilm-l12`, its own choice. On 2027-01-02 it was measured on the same
+sets: 19 of 20 clean targets first (jina 20) and, after the 0.6B shortlist of the 202 passages,
+11 of 20 first and 19 of 20 in the top five (jina 13 and 19), at a median of 56 ms per query.
 
 ## Measured on this host
 
@@ -35,8 +38,11 @@ first. The slowest query took 1,023 ms on the first set and 53 ms on the second.
 equal those of 2026-12-09. On 2026-12-31, each in its own ticket, the reranker saw the top-20
 shortlist of `qwen3-embedding:8b` (plain: 8 first, 16 top five; instruction: 7 and 18) and of
 the 0.6B with the instruction (8 and 19); after reranking they were 12 first and 19, 12 and 20,
-and 12 and 19. Evidence: `build/evidence/reranking/`, and `build/evidence/loose/retr_hard.json`
-for the order before reranking.
+and 12 and 19. On 2027-01-02 `mmarco-minilm-l12`, each set in its own ticket (13037 clean,
+13655 `--hard`), put 19 of 20 clean targets first (p50 49 ms, p95 182 ms) and, after the 0.6B
+plain shortlist of the 202 passages (7 first and 19 top five before reranking), 11 of 20 first
+and 19 of 20 in the top five (p50 56 ms, p95 71 ms). Evidence: `build/evidence/reranking/`, and
+`build/evidence/loose/retr_hard.json` for the order before reranking.
 
 A 2026-10-12 native pilot of the same checkpoint passed a six-query authored corpus (mean
 NDCG@5 0.9914) and stopped on SciFact at a resource ceiling after 17 of 20 queries
@@ -54,8 +60,9 @@ uses.
 Twenty questions in one language on one self-made corpus are few; the counts say what happened
 here and no more. The 2026-12-23 comparison before reranking used the order kept from the
 earlier run; the 2026-12-31 runs count the embedding's own first place and top five in the same
-run. `multilingual-e5-small` was not reranked: Ollama does not serve it on this host. No other
-reranker was measured, and neither was `mmarco-minilm-l12`, the one Hindsight uses. The
+run. `multilingual-e5-small` was not reranked: Ollama does not serve it on this host. No reranker
+other than `jina-reranker-v3-5` and `mmarco-minilm-l12`, the one Hindsight uses, was measured;
+each mmarco row is one run and only the 0.6B plain shortlist was reranked with it. The
 2026-10-12 SciFact pilot stopped after 17 of 20 queries with quality not evaluated, so no
 SciFact quality figure is used. After the 0.6B shortlist the gain is at the first place only:
 the right answer is already in the top five for 95% of the questions.
@@ -66,3 +73,4 @@ the right answer is already in the top five for 95% of the questions.
 - [Retrieval with near distractors, and reranking (2026-12-09)](../../research/capabilities/reranking/reranking.md)
 - [Reranking measured again, with evidence kept (2026-12-23)](../../research/capabilities/reranking/reranking-measured-again.md)
 - [Reranking after weaker shortlists (2026-12-31)](../../research/capabilities/reranking/reranking-weaker-shortlists.md)
+- [Reranking with mmarco-minilm-l12 (2027-01-02)](../../research/capabilities/reranking/reranking-mmarco.md)
