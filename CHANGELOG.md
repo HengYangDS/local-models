@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 ### Added
 
 - `audio_eval.py` writes a `memory` row with the MLX peak and the process peak RSS of a speech-synthesis run.
+- On 2027-01-02 that row recorded an MLX peak of 8.08 GB and a process peak RSS of 3.33 GB for `round-trip` (ticket 26352), and 8.66 GB and 6.32 GB for `clone-round-trip` (ticket 27751); both runs scored 2.63% character error rate.
 - `local-models eval speech-synthesis clone-round-trip` runs the five-sentence round trip in a voice cloned from a 4.02-second FLEURS Chinese reference clip (`fixtures/tts/clone-reference.wav`); `audio_eval.py` takes `--clone`.
 - On 2027-01-02 `clone-round-trip` (ticket 67418) scored the same 2.63% character error rate as `round-trip` in the next ticket (70409): the one difference in both was 「IP68」, written as 「IP六十八」 by the cloned voice's transcript and 「 IP 六十八」 by the default voice's; the cloned voice made longer audio for each sentence (4.16 to 5.92 s against 3.44 to 5.36 s).
 - `local-models eval reranking recall --reranker mmarco` scores the same candidates with `mmarco-minilm-l12`, the cross-encoder Hindsight uses (default `jina` unchanged); both snapshots come from the catalog.

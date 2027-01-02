@@ -9,6 +9,7 @@ relations:
     - ../../research/capabilities/speech-synthesis/tts-round-trip.md
     - ../../research/capabilities/speech-synthesis/round-trip-on-mlx-audio-0-6-13.md
     - ../../research/capabilities/speech-synthesis/cloned-voice-round-trip.md
+    - ../../research/capabilities/speech-synthesis/round-trip-peak-memory.md
 ---
 
 # Speech synthesis
@@ -31,7 +32,10 @@ Two runs on mlx-audio 0.6.13 on 2026-12-23 gave the same character error rate as
 of 2026-12-09, from the same difference. Load 2.1 to 4.3 s; 1.2 to 3.1 s per sentence over the
 three runs. The audio for a text is not the same from run to run. Samples in
 `build/evidence/tts/`. The peak memory of about 6.2 GB comes from the 2026-12-09 survey's
-summary table; no file under `tts/` holds it. The original `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`
+summary table; no file under `tts/` holds it. On 2027-01-02 the `memory` row gave an MLX peak of
+8.08 GB and a process peak RSS of 3.33 GB for `round-trip` (ticket 26352), and 8.66 GB and
+6.32 GB for `clone-round-trip` (ticket 27751); both values cover TTS and ASR in one process. The
+original `Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice`
 (revision `0c0e3051…`) has its 13 source files verified; one load on 2026-10-12 stopped on a
 resource guard before any waveform (`build/evidence/local-ai-evals/`). On 2027-01-02
 `clone-round-trip` (ticket 67418) and `round-trip` in the next ticket (70409), both with the
@@ -59,3 +63,4 @@ ignores, and from 2027-01-02 the language name `chinese` is passed.
 - [TTS round trip with Qwen3 on mlx-audio (2026-12-09)](../../research/capabilities/speech-synthesis/tts-round-trip.md)
 - [Speech synthesis round trip on mlx-audio 0.6.13 (2026-12-23)](../../research/capabilities/speech-synthesis/round-trip-on-mlx-audio-0-6-13.md)
 - [Cloned-voice round trip with Qwen3-TTS (2027-01-02)](../../research/capabilities/speech-synthesis/cloned-voice-round-trip.md)
+- [Round-trip peak memory (2027-01-02)](../../research/capabilities/speech-synthesis/round-trip-peak-memory.md)

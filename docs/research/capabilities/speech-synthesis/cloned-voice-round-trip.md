@@ -62,4 +62,5 @@ Qwen3-TTS-12Hz-1.7B-Base-bf16 and Qwen3-ASR-0.6B-bf16 through mlx-audio.
   reference. One run each.
 - Voice similarity to the reference was not scored: no speaker verification model is on this
   host. The round trip says the cloned voice speaks the words, not how close its timbre is.
-- Nobody listened to the samples, and peak memory was not measured.
+- Nobody listened to the samples. Peak memory was measured later on 2027-01-02
+  ([round-trip peak memory](round-trip-peak-memory.md)).
