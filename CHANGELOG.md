@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 
 ### Added
 
+- On 2027-01-02 `embeddinggemma-2-4bit` scored 100 Flickr8k images against 500 Chinese captions translated by `qwen4:35b-a3b-q4_K_M` (ticket 21221): 87.0% first and 100% top five, against 95.0% first and 100% top five for the English captions of the same images; the 500-image English row stayed 85.2% and 98.6%.
 - `local-models eval multimodal-embedding cross-modal --zh-captions` also scores the Chinese captions of a 100-image Flickr8k fixture (translated by `qwen4:35b-a3b-q4_K_M`) against the images, and the English captions of the same images in the same run.
 - On 2027-01-02 filmkit's narration pause validation was run on the 2026-12-23 real-recording alignments: it accepted the collapsed Chinese whole alignment (0 refused pauses, 174 repeated item starts) and refused English at long unmarked pauses (33 whole, 21 chunked, 7 in both).
 - On 2027-01-02 GLM-OCR alone read the multi-column book page the pipeline had read on 2026-12-23 (ticket 34281): 17.3 s, plain text, including the page header and footer and the diagram labels, which the pipeline keeps only as images; the readings differ in order in one band and in one word.
