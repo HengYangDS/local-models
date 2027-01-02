@@ -12,8 +12,8 @@
 ## Decisions
 
 - **Compare every file's sha256:** every file under `914f7f89` equals the one under `f9972ac`
-  except `README.md`, which only the first snapshot has; `model.safetensors` is the same
-  `197a3296…` in both.
+  except `README.md` and `.gitattributes`, which only the first snapshot has;
+  `model.safetensors` is the same `197a3296…` in both.
 
 ## Risks / Trade-offs
 

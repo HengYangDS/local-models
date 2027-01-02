@@ -4,7 +4,7 @@
 
 The EmbeddingGemma 2 bf16 page lists the other cached snapshot `914f7f89` as not run. A
 file-by-file sha256 comparison shows both cached snapshots hold identical files apart from
-`README.md`, so the other snapshot is the same weights and needs no run.
+`README.md` and `.gitattributes`, so the other snapshot is the same weights and needs no run.
 
 ## What Changes
 

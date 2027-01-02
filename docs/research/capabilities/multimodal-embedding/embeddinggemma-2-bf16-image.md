@@ -46,8 +46,8 @@ the 20-passage Chinese text set, and the 500 audio clips.
 - The bf16 snapshot is `google/embeddinggemma-2`, revision `f9972ac` (the cache's main revision,
   the weights file 1.49 GB), the one the 2026-12-09 bf16 audio run used. The other cached
   snapshot `914f7f89` holds the same files: every file under it equals the one under `f9972ac`
-  except `README.md`, which only `914f7f89` has, and `model.safetensors` is the same
-  `197a3296…` in both. It is the same weights, so it was not run.
+  except `README.md` and `.gitattributes`, which only `914f7f89` has; `model.safetensors`
+  is the same `197a3296…` in both. It is the same weights, so it was not run.
 - The 4-bit column is ticket 21221, `cross-modal --zh-captions`, result `mmembed-071534.out`.
 
 ## Evidence
