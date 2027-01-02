@@ -21,5 +21,7 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Check the repository on 0.3.0-beta.4; done when `mise run check` passes and
-      `ethos prove --readiness --execute` passes.
+- [x] 2.1 Check the repository on 0.3.0-beta.4; done when `mise run check` passes and
+      `ethos prove --readiness --execute` passes. (2027-01-02: `mise run check` exited 0 with
+      all 6 activities complete; `ethos prove --readiness --execute` reports pass with no
+      required gap.)
