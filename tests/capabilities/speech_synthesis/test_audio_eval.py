@@ -35,6 +35,10 @@ def load(monkeypatch, tmp_path):
     ):
         monkeypatch.setitem(sys.modules, name, module)
     stub.write = lambda path, audio, sr: Path(path).write_bytes(b"")
+    mx = types.ModuleType("mlx.core")
+    mx.get_peak_memory = lambda: 6_200_000_000
+    monkeypatch.setitem(sys.modules, "mlx", types.ModuleType("mlx"))
+    monkeypatch.setitem(sys.modules, "mlx.core", mx)
     monkeypatch.setattr(paths, "evidence", lambda name: str(tmp_path))
     monkeypatch.setattr(sys, "path", list(sys.path))
     return stub, stt_utils, tts_utils
@@ -91,6 +95,8 @@ def test_clone_round_trip_speaks_in_the_fixture_voice(monkeypatch, tmp_path):
     files = list(tmp_path.glob("audio_eval-*.rows.jsonl"))
     rows = [json.loads(line) for line in files[0].read_text(encoding="utf-8").splitlines()]
     assert all(r["clone"] for r in rows if r["part"] == "tts")
+    memory = [r for r in rows if r["part"] == "memory"]
+    assert len(memory) == 1 and memory[0]["clone"] is True and memory[0]["mlx_peak_gb"] == 6.2
 
 
 def test_the_default_round_trip_passes_no_reference(monkeypatch, tmp_path):

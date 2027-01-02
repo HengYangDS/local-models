@@ -6,8 +6,10 @@ sys.path.insert(0, os.path.abspath(os.path.join(__file__, "../../../../..")))  #
 import argparse
 import json
 import re
+import resource
 import time
 
+import mlx.core as mx
 import numpy as np
 from mlx_audio.audio_io import write as write_wav
 from mlx_audio.stt.utils import load_model as load_asr
@@ -132,3 +134,9 @@ total_n = sum(r["chars"] for r in rows if r["part"] == "asr")
 if not total_n:
     raise SystemExit("no ASR result was scored")
 screen.info(f"overall CER = {total_c / total_n:.2%} over {total_n} chars")
+mlx_peak = round(mx.get_peak_memory() / 1e9, 2)
+peak_rss = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)
+append_row(
+    {"part": "memory", "clone": args.clone, "mlx_peak_gb": mlx_peak, "peak_rss_gb": peak_rss}
+)
+screen.info(f"mlx peak {mlx_peak:.2f} GB  peak rss {peak_rss:.2f} GB")
