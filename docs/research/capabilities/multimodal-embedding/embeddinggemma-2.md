@@ -37,4 +37,4 @@ Relation to the model card: the card gives 69.5 MRR@10 for MSEB audio retrieval.
 
 One run takes 51 seconds (500 audio clips + 500 images + 2500 captions + 40 texts). Script `src/local_models/capabilities/multimodal_embedding/scripts/mmembed_eval.py`, separate environment `mmembed/.venv` (mlx-vlm 0.8.4), results in `mmembed/results/`.
 
-**Unproved**: video retrieval (the model card has this task) was not tested; the image task used English captions only, and Chinese image retrieval was measured later, on 2027-01-02 ([Chinese image captions](embeddinggemma-2-zh-image.md)); the image and text tasks have 4-bit numbers only, and bf16 was tested on audio only.
+**Unproved**: video retrieval (the model card has this task) was not tested; the image task used English captions only, and Chinese image retrieval was measured later, on 2027-01-02 ([Chinese image captions](embeddinggemma-2-zh-image.md)); the image and text tasks have 4-bit numbers only (bf16 rerun on 2027-01-02, [bf16](embeddinggemma-2-bf16-image.md)).

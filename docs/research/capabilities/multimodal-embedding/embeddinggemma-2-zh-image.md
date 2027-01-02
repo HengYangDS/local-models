@@ -60,5 +60,6 @@ no per-caption fallback, 139.9 s; fixture `fixtures/flickr8k-captions-zh.json`).
   captions were not written or scored.
 - 100 images and 500 captions, not the full 500 images; which 13 images miss the first place is
   not in the report, which keeps no per-image rows.
-- The image and text tasks have 4-bit numbers only; bf16 was run on audio only.
+- The image and text tasks have 4-bit numbers here; bf16 ran on them on 2027-01-02
+  ([bf16](embeddinggemma-2-bf16-image.md)).
 - Video retrieval (the model card has this task) is still untested.
