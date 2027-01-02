@@ -123,6 +123,24 @@ def test_long_context_exits_nonzero_when_every_case_errors(
     assert len(record["cases"]) == 6 and all("error" in case for case in record["cases"])
 
 
+def test_long_context_only_runs_the_named_case(tmp_path, monkeypatch, fake_environment, one_report):
+    out = fake_environment()
+    assert llama_longctx.main(["m", "--ctx", "20", "--only", "multi-10"]) == 0
+    record = one_report(out, "llama-longctx-m")
+    assert record["only"] == "multi-10"
+    assert [case["name"] for case in record["cases"]] == ["multi-10"]
+
+
+def test_long_context_refuses_an_unknown_only_name(
+    tmp_path, monkeypatch, fake_environment, one_report
+):
+    out = fake_environment()
+    with pytest.raises(SystemExit) as error:
+        llama_longctx.main(["m", "--ctx", "20", "--only", "edge-40"])
+    assert error.value.code == 2
+    assert not list(out.glob("llama-longctx-m-*.json"))
+
+
 def test_long_context_refuses_a_server_without_tokenize(
     tmp_path, monkeypatch, fake_environment, one_report
 ):

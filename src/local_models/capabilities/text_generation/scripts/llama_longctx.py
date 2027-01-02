@@ -14,6 +14,7 @@ summary JSON and server log sit beside it; the watchdog stops the server at the 
 stop line.
 
 Usage: local-models eval text-generation llama-long-context <model> [--ctx N] [--port N]
+[--only NAME]
 """
 
 import os
@@ -89,6 +90,7 @@ def main(argv=None) -> int:
     parser.add_argument("model", help="catalog model name whose runtime is llama-cpp")
     parser.add_argument("--ctx", type=int, default=CTX, help="context size in tokens")
     parser.add_argument("--port", type=int, default=0, help="port to serve on; default a free one")
+    parser.add_argument("--only", help="run only this case, for example multi-10")
     args = parser.parse_args(argv)
 
     target = harness.resolve(args.model)
@@ -96,6 +98,10 @@ def main(argv=None) -> int:
     filler = fixtures.load("long-context-filler")["filler"]
     if not filler:
         raise SystemExit("fixtures/long-context-filler.json: empty filler")
+    if args.only is not None:
+        known = [name for name, *_ in cases(filler, 0, 1.0)]
+        if args.only not in known:
+            parser.error(f"--only: {args.only!r} is not one of {', '.join(known)}")
     harness.OUT.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     stem = f"llama-longctx-{args.model}-{stamp}"
@@ -116,6 +122,7 @@ def main(argv=None) -> int:
         "chars_per_token": None,
         "sources": harness.sources(__file__, harness.__file__),
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
+        "only": args.only,
         "load_seconds": None,
         "cases": [],
         "peak_rss_bytes": None,
@@ -141,6 +148,8 @@ def main(argv=None) -> int:
             )
             per_token = record["chars_per_token"]
             for name, pos, text, codes, question, max_tokens in cases(filler, args.ctx, per_token):
+                if args.only is not None and name != args.only:
+                    continue
                 prompt = text + "\n\n" + question
                 try:
                     data, wall = harness.ask(
