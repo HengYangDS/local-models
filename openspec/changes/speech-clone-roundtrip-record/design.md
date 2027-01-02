@@ -11,8 +11,9 @@
 
 ## Decisions
 
-- **Both tickets are cited, and the two are compared only on the counts:** the rounds of
-  2026-12-09 and 2026-12-23 rested on the same 2.63% figure with the language left to detection.
+- **Both tickets are cited, one after the other:** each sentence is paired between them
+  (durations and real-time factor), and the RTF is not compared with the runs of December,
+  which rested on the same 2.63% figure with the language left to detection.
 
 ## Risks / Trade-offs
 

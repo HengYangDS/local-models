@@ -27,20 +27,21 @@ the language to detection.
   「这款耳机支持IP68防水，单次充电可以续航八个小时。」: the cloned voice came back as
   「IP六十八」 and the default voice as 「 IP 六十八」, the number in Chinese numerals. The other
   four sentences came back exactly in both.
-- The cloned audio ran longer for each sentence (4.16 to 5.92 s against 3.44 to 5.36 s) and
-  took more time per second of audio (RTF 0.73 to 1.04 against 0.57 to 0.80) in these two
-  tickets.
-- Neither run's RTF is compared with the 0.26 to 0.58 of 2026-12-23: the tickets differ and the
-  load on the host then was not recorded.
+- Across the two tickets the cloned voice made longer audio for each of the five sentences
+  (4.16 to 5.92 s against 3.44 to 5.36 s) and had the higher real-time factor on each (1.04
+  against 0.80, 0.85 against 0.79, 0.86 against 0.79, 0.85 against 0.60 and 0.73 against 0.57).
+  The tickets ran one after the other, with loads 5.19 and 4.45 on the host at queueing.
+- Neither run's RTF is compared with the 0.26 to 0.58 of 2026-12-23: the tickets differ, and
+  for 2026-12-23 it was not known whether another held ticket used the GPU.
 - The character error rate equals that of the 2026-12-09 and 2026-12-23 default-voice runs.
 
 ## How it was run
 
-Each run alone in a host ticket. Times are UTC+8.
+Each run alone in a host ticket. Times are UTC+8, read from each `.ticket.log`.
 
 | Step               | Report                                     | Ticket | Queued   | Admitted | Released |
 | ------------------ | ------------------------------------------ | ------ | -------- | -------- | -------- |
-| `clone-round-trip` | `clone-round-trip-20270102.ticket.log.out` | 67418  | 19:30:30 | 19:30:29 | 19:30:57 |
+| `clone-round-trip` | `clone-round-trip-20270102.ticket.log.out` | 67418  | 19:30:29 | 19:30:29 | 19:30:57 |
 | `round-trip`       | `round-trip-20270102.ticket.log.out`       | 70409  | 19:31:13 | 19:31:13 | 19:31:34 |
 
 Qwen3-TTS-12Hz-1.7B-Base-bf16 and Qwen3-ASR-0.6B-bf16 through mlx-audio.
