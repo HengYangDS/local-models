@@ -13,7 +13,7 @@ attempt should run only `multi-10`.
 ## Decisions
 
 - **`--only NAME` filters the existing case list.** The names come from `cases()`, so the
-  refusal lists them; the report gains an `only` field.
+  refusal lists them before the model loads; the report gains an `only` field.
 
 ## Risks / Trade-offs
 

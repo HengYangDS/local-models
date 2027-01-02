@@ -138,7 +138,8 @@ def test_long_context_refuses_an_unknown_only_name(
     with pytest.raises(SystemExit) as error:
         llama_longctx.main(["m", "--ctx", "20", "--only", "edge-40"])
     assert error.value.code == 2
-    assert not list(out.glob("llama-longctx-m-*.json"))
+    assert not list(out.glob("llama-longctx-m-*"))
+    assert not (tmp_path / "server.pid").exists()
 
 
 def test_long_context_refuses_a_server_without_tokenize(

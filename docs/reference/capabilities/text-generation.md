@@ -101,7 +101,7 @@ reads up to 1M tokens of context. Hindsight and opencode run `qwen3-8-27b` and
 `ollama run qwen4:35b-a3b-q4_K_M` for direct use; llama.cpp's `llama-server` for the longest
 contexts. Evaluations: `local-models eval text-generation smoke` and `long-context` (against
 Ollama), `llama-smoke <model>` (starts `llama-server` on a catalog `llama-cpp` package),
-`llama-long-context <model> [--ctx N]` (the needle prompts through `llama-server`, 131,072
+`llama-long-context <model> [--ctx N] [--only NAME]` (the needle prompts through `llama-server`, 131,072
 tokens of the model's own tokenizer by default), `llama-reasoning <model>` (the math question
 at each level of the thinking switch the chat template renders: Qwen4's `reasoning_effort`,
 Nemotron's `medium_effort` with `enable_thinking`, or `enable_thinking` alone) and `answer-score <target> ...` (the four smoke answers scored by a
