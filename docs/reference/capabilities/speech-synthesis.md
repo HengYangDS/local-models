@@ -19,12 +19,13 @@ Read text aloud, optionally in a cloned voice. Status in the catalog: `chosen`; 
 ## Conclusion
 
 `qwen3-tts-1-7b` reads text aloud and clones a voice from a short sample; its real-time factor
-was 0.26 to 0.52 in the runs of December 2026, 0.57 to 0.80 in the default voice and 0.73 to
-1.04 in a cloned voice on 2027-01-02. Transcribed back by
+was 0.26 to 0.52 in the runs of December 2026 and 0.31 to 1.04 across the four runs of
+2027-01-02. Transcribed back by
 `qwen3-asr-0-6b`, five Chinese sentences came back at a 2.63% character error rate, the one
 difference being a written form ("IP68" came back as 「I P 六十八」, the number in Chinese
 numerals). With a voice cloned from a 4.02-second FLEURS Chinese clip the same five sentences
-came back at 2.63% too, the one difference again 「IP68」 as 「IP六十八」.
+came back at 2.63% too, the one difference again 「IP68」 written with the number in Chinese
+numerals.
 
 ## Measured on this host
 
@@ -41,7 +42,9 @@ resource guard before any waveform (`build/evidence/local-ai-evals/`). On 2027-0
 `clone-round-trip` (ticket 67418) and `round-trip` in the next ticket (70409), both with the
 language name `chinese` now passed, gave the same 2.63% over 114 characters; the cloned voice made longer audio for each
 sentence (4.16 to 5.92 s against 3.44 to 5.36 s) and had the higher real-time factor on each
-(0.73 to 1.04 against 0.57 to 0.80).
+(0.73 to 1.04 against 0.57 to 0.80). The repeat in tickets 26352 (default) and 27751 (cloned)
+gave real-time factors of 0.53 to 0.85 and 0.31 to 0.44; across the four runs the load was 1.5
+to 4.0 s and a sentence took 1.4 to 6.2 s.
 
 ## Run it
 

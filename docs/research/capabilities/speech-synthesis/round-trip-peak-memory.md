@@ -24,10 +24,10 @@ in back-to-back tickets.
 - Both memory values cover TTS and ASR in one process and do not say which model holds the
   peak.
 - Both runs scored 2.63% over 114 characters; the one difference in each was sentence 2,
-  「IP68」, written as 「 I P 六十八」 by the default voice and 「IP 六十八」 by the cloned voice.
-- The MLX peak is above the about 6.2 GB of the 2026-12-09 survey's summary table. The two
-  were not measured by the same recorded method: the survey's figure has no file under `tts/`,
-  and the new value covers both models.
+  「IP68」, written as 「 I P 六十八」 by the default voice and 「 IP 六十八」 by the cloned voice.
+- The about 6.2 GB of the 2026-12-09 survey's summary table and the new MLX peak cannot be
+  compared: the survey's method is not recorded and its figure has no file under `tts/`, and
+  the new value covers both models.
 - The two runs' process peak RSS differs (3.33 against 6.32 GB); each is one run.
 
 ## How it was run
